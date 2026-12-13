@@ -40,6 +40,28 @@ func TestSocialProviderValidate(t *testing.T) {
 		{name: "apple, which signs its secret", provider: apple()},
 		{name: "a provider whose endpoints are its own", provider: custom()},
 		{
+			name: "google with its apps' client ids",
+			provider: func() SocialProvider {
+				p := google()
+				p.NativeClientIDs = StringList{"ios.apps.googleusercontent.com"}
+				return p
+			}(),
+		},
+		{
+			name:     "apple with its app's bundle id",
+			provider: func() SocialProvider { p := apple(); p.NativeClientIDs = StringList{"com.example.app"}; return p }(),
+		},
+		{
+			name:     "app client ids for a kind whose tokens cannot be checked",
+			provider: func() SocialProvider { p := custom(); p.NativeClientIDs = StringList{"keycloak-app"}; return p }(),
+			want:     "native_client_ids: OpenID Connect does not publish keys to check an app's id_token with",
+		},
+		{
+			name:     "a blank app client id",
+			provider: func() SocialProvider { p := google(); p.NativeClientIDs = StringList{" "}; return p }(),
+			want:     "native_client_ids: each is 1 to 255 characters",
+		},
+		{
 			name:     "a kind nobody has",
 			provider: func() SocialProvider { p := google(); p.Kind = "myspace"; return p }(),
 			want:     "kind must be one of: google, apple, yandex, vk, telegram, oidc",
@@ -209,5 +231,20 @@ func TestAProviderLinksByAddressOnlyWhenAllowed(t *testing.T) {
 				t.Errorf("LinksByAddress() = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+// Only kinds whose provider publishes its keys and names its issuer take an
+// app's id_token: nothing else vouches for a token that did not come from
+// this server's own exchange with the provider.
+func TestOnlyCheckableKindsTakeAppTokens(t *testing.T) {
+	want := map[SocialKind]bool{SocialGoogle: true, SocialApple: true, SocialTelegram: true}
+	for _, spec := range SocialSpecs {
+		if got := spec.NativeTokens(); got != want[spec.Kind] {
+			t.Errorf("%s takes app tokens = %v, want %v", spec.Kind, got, want[spec.Kind])
+		}
+		if spec.AppTokens && !spec.NativeTokens() {
+			t.Errorf("%s says it takes app tokens but publishes no keys or issuer", spec.Kind)
+		}
 	}
 }

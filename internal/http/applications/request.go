@@ -61,6 +61,14 @@ type applicationRequest struct {
 	AndroidApps               *[]model.AndroidApp `json:"android_apps"`
 	Scopes                    *[]string           `json:"scopes"`
 	RequirePushedRequests     *bool               `json:"require_pushed_authorization_requests"`
+	NativeSignIn              *bool               `json:"native_sign_in"`
+	// App attestation of native sign-ins. The decryption key is written
+	// only: sent, it replaces the kept one, sealed; "" removes it.
+	AppAttestation               *string `json:"app_attestation"`
+	AttestationAllowsDevelopment *bool   `json:"attestation_allows_development"`
+	PlayIntegrityDecryptionKey   *string `json:"play_integrity_decryption_key" validate:"omitnil,max=128"`
+	PlayIntegrityVerificationKey *string `json:"play_integrity_verification_key" validate:"omitnil,max=512"`
+	PlayIntegrityDeviceVerdict   *string `json:"play_integrity_device_verdict"`
 
 	AccessTokenLifetime  *int `json:"access_token_lifetime"`
 	IDTokenLifetime      *int `json:"id_token_lifetime"`

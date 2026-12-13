@@ -193,7 +193,8 @@ sequenceDiagram
 
 An iOS or Android app. It has no credential, and signs in through the system
 browser (`ASWebAuthenticationSession`, Custom Tabs), never an embedded web
-view (RFC 8252).
+view (RFC 8252) — or, for the organisation's own app, from its own screens
+(below).
 
 - **Register:**
   - profile `native`;
@@ -224,6 +225,26 @@ sequenceDiagram
     M->>V: POST /oauth2/token (code, verifier)
     V-->>M: tokens
 ```
+
+### Signing in from the app's own screens
+
+The organisation's own app may draw its own sign-in, sign-up, password
+reset and code screens instead (ADR 0027): turn on "Sign in from the app's
+own screens" on the application (`native_sign_in`; native and desktop
+only). The app starts with `POST /api/v1/native/start`, which answers what
+its login flow allows, calls the native sign-in API for each step, and gets
+the code in the answer, which it exchanges at the token endpoint with its
+PKCE verifier as above. Social providers go through the system browser, or
+hand over the ID token of Google's, Apple's or Telegram's own SDK. The API
+docs' "Native sign-in" article has every call.
+
+Its client ID is public, so a script can call the same API. **App
+attestation** (`app_attestation`, a native app only) has Apple's App Attest
+or Google's Play Integrity vouch for each start: the app asks
+`POST /api/v1/native/challenge` for a challenge, has it attested, and sends
+the result in `attestation` with its start. Start on `monitor`, which only
+counts, and move to `required` once the builds that attest are the ones in
+use.
 
 ### The person's own account, from the app
 

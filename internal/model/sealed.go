@@ -13,6 +13,10 @@ func (p SocialProvider) PrivateKeyWhere() jose.Context {
 	return jose.Bind("social_providers", "private_key", p.ID)
 }
 
+func (a Application) PlayIntegrityDecryptionKeyWhere() jose.Context {
+	return jose.Bind("applications", "play_integrity_decryption_key", a.ID)
+}
+
 func (c SSOConnection) ClientSecretWhere() jose.Context {
 	return jose.Bind("sso_connections", "client_secret", c.ID)
 }

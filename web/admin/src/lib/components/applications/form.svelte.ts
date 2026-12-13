@@ -21,6 +21,9 @@ export class ApplicationForm {
 	origins = $state('');
 	iosAppIds = $state('');
 	android = $state('');
+	/** A Play Integrity decryption key typed to replace the kept one; empty keeps it. */
+	playDecryptionKey = $state('');
+	hasPlayDecryptionKey = $state(false);
 	accessMinutes = $state('60');
 	idMinutes = $state('60');
 	refreshDays = $state('30');
@@ -45,6 +48,11 @@ export class ApplicationForm {
 		this.origins = (input.allowed_origins ?? []).join('\n');
 		this.iosAppIds = (input.ios_app_ids ?? []).join('\n');
 		this.android = androidLines(input.android_apps ?? []);
+		this.playDecryptionKey = '';
+		this.hasPlayDecryptionKey =
+			from !== null && 'has_play_integrity_decryption_key' in from
+				? from.has_play_integrity_decryption_key
+				: false;
 		this.accessMinutes = String(Math.round(input.access_token_lifetime / MINUTE));
 		this.idMinutes = String(Math.round(input.id_token_lifetime / MINUTE));
 		this.refreshDays = String(Math.round(input.refresh_token_lifetime / DAY));
@@ -66,6 +74,15 @@ export class ApplicationForm {
 		delete settings.jwks;
 		delete settings.jwks_uri;
 		delete settings.profile;
+		// The decryption key is written only: sent when one is typed, removed with the verification
+		// key, the two going together.
+		delete settings.play_integrity_decryption_key;
+		const verification = this.input.play_integrity_verification_key.trim();
+		if (this.playDecryptionKey.trim() !== '') {
+			settings.play_integrity_decryption_key = this.playDecryptionKey.trim();
+		} else if (verification === '') {
+			settings.play_integrity_decryption_key = '';
+		}
 		return {
 			...settings,
 			name: this.input.name.trim(),
@@ -76,6 +93,7 @@ export class ApplicationForm {
 			allowed_origins: this.machine ? [] : lines(this.origins),
 			ios_app_ids: lines(this.iosAppIds),
 			android_apps: androidApps(this.android),
+			play_integrity_verification_key: verification,
 			access_token_lifetime: Number(this.accessMinutes) * MINUTE,
 			id_token_lifetime: Number(this.idMinutes) * MINUTE,
 			refresh_token_lifetime: Number(this.refreshDays) * DAY,
@@ -94,8 +112,10 @@ function toggled<T extends string>(list: T[], value: T, on: boolean): T[] {
 function settingsOf(from: Application | ApplicationSettings | null): ApplicationSettings {
 	const settings = blank(from?.profile ?? 'web');
 	if (!from) return settings;
+	// An application read back never carries its decryption key, so `from` may lack a setting.
+	const source = from as Partial<Record<keyof ApplicationSettings, unknown>>;
 	for (const key of Object.keys(settings) as (keyof ApplicationSettings)[]) {
-		if (from[key] !== undefined) (settings as Record<string, unknown>)[key] = from[key];
+		if (source[key] !== undefined) (settings as Record<string, unknown>)[key] = source[key];
 	}
 	settings.login_flow_id = from.login_flow_id ?? '';
 	return settings;

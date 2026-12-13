@@ -35,6 +35,7 @@ import (
 	"github.com/a1i6ek/id/internal/http/mailsettings"
 	"github.com/a1i6ek/id/internal/http/mfa"
 	"github.com/a1i6ek/id/internal/http/middleware"
+	"github.com/a1i6ek/id/internal/http/native"
 	"github.com/a1i6ek/id/internal/http/oauth"
 	"github.com/a1i6ek/id/internal/http/organization"
 	"github.com/a1i6ek/id/internal/http/otp"
@@ -111,6 +112,7 @@ func newPublic(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slo
 		twoStep: twostep.New(twostep.Deps{SignIn: provider.SignIn, Log: log}),
 		profile: profile.New(profile.Deps{SignIn: provider.SignIn, Log: log, SecureCookies: cfg.SecureUserCookies}),
 		steps:   steps.New(steps.Deps{OAuth: provider.OAuth, Log: log}),
+		native:  native.New(native.Deps{OAuth: provider.OAuth, SignIn: provider.SignIn, Federation: provider.Federation, Log: log, Issuer: cfg.Issuer}),
 		hook:    phonehook.New(phonehook.Deps{Store: st, Sealer: sealer, Log: log}),
 		limit:   ratelimit.New(cfg.RateLimit).Shared(shared.SessionDB(), "public").Middleware(),
 		tokens:  ratelimit.New(cfg.RateLimit*TokenLimitMultiple).Shared(shared.SessionDB(), "token").Middleware(),
@@ -148,7 +150,7 @@ func newAdmin(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog
 		roles:        roles.New(roles.Deps{Store: st, Audit: recorder, Log: log}),
 		admins:       admins.New(admins.Deps{Store: st, Admin: service, Audit: recorder, Log: log}),
 		adminRoles:   adminroles.New(adminroles.Deps{Store: st, Audit: recorder, Log: log}),
-		applications: applications.New(applications.Deps{Store: st, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
+		applications: applications.New(applications.Deps{Store: st, Sealer: sealer, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
 		organization: organization.New(organization.Deps{Store: st, Audit: recorder, Log: log}),
 		social:       social.New(social.Deps{Store: st, Sealer: sealer, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
 		sso:          sso.New(sso.Deps{Store: st, Sealer: sealer, Federation: provider.Federation, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
@@ -199,6 +201,7 @@ type publicHandlers struct {
 	twoStep *twostep.Handler
 	profile *profile.Handler
 	steps   *steps.Handler
+	native  *native.Handler
 	hook    *phonehook.Handler
 	limit   gin.HandlerFunc
 	tokens  gin.HandlerFunc
@@ -343,6 +346,32 @@ func registerPublicRoutes(r *gin.Engine, h publicHandlers) {
 		own.POST("/two-step/passkeys/finish", h.twoStep.FinishPasskey)
 		own.DELETE("/two-step/factors/:id", h.limit, h.twoStep.RemoveFactor)
 		own.POST("/two-step/recovery-codes", h.limit, h.twoStep.NewRecoveryCodes)
+
+		// Native sign-in (ADR 0027): an application's own screens, which
+		// send no Origin and no cookie; every call names its sign-in by a
+		// handle in the body.
+		apps := v1.Group("/native", h.native.NoStore, h.limit)
+		apps.POST("/challenge", h.native.Challenge)
+		apps.POST("/start", h.native.Start)
+		apps.POST("/password", h.native.Password)
+		apps.POST("/register", h.native.Register)
+		apps.POST("/forgot-password", h.native.ForgotPassword)
+		apps.POST("/email", h.native.StartEmail)
+		apps.POST("/email/code", h.native.EmailCode)
+		apps.POST("/email/resend", h.native.ResendEmail)
+		apps.POST("/phone", h.native.StartPhone)
+		apps.POST("/phone/code", h.native.PhoneCode)
+		apps.POST("/phone/resend", h.native.ResendPhone)
+		apps.POST("/passkey", h.native.BeginPasskey)
+		apps.POST("/passkey/finish", h.native.FinishPasskey)
+		apps.POST("/social/:slug", h.native.AppToken)
+		apps.POST("/second-factor/options", h.native.SecondFactorOptions)
+		apps.POST("/second-factor", h.native.SecondFactor)
+		apps.POST("/second-factor/authenticator", h.native.BeginAuthenticator)
+		apps.POST("/second-factor/authenticator/confirm", h.native.ConfirmAuthenticator)
+		apps.POST("/second-factor/leave", h.native.LeaveSecondFactor)
+		apps.POST("/agreements", h.native.Agreements)
+		apps.POST("/consent", h.native.Consent)
 	}
 
 	r.NoRoute(notFound)

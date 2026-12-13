@@ -54,6 +54,15 @@ describe('rendering an article', () => {
 		expect(html).toContain('--syntax-token-');
 	});
 
+	it.each([
+		['swift', 'let verifier = UUID().uuidString', 'Swift'],
+		['kotlin', 'val verifier = randomVerifier()', 'Kotlin']
+	])('colours a mobile app’s %s', async (lang, code, name) => {
+		const { html } = await render('```' + lang + '\n' + code + '\n```', text);
+		expect(html).toContain(`<span>${name}</span>`);
+		expect(html).toContain('--syntax-token-');
+	});
+
 	it('escapes a plain text block', async () => {
 		const { html } = await render('```text\n<script>\n```', text);
 		expect(html).toContain('&lt;script&gt;');

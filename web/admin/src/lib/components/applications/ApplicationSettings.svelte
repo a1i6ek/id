@@ -20,6 +20,7 @@
 	import GeneralSection from './settings/GeneralSection.svelte';
 	import GrantsSection from './settings/GrantsSection.svelte';
 	import LifetimesSection from './settings/LifetimesSection.svelte';
+	import NativeSignInSection from './settings/NativeSignInSection.svelte';
 	import RedirectsSection from './settings/RedirectsSection.svelte';
 	import RolesSection from './settings/RolesSection.svelte';
 	import SignInSection from './settings/SignInSection.svelte';
@@ -97,6 +98,9 @@
 
 				{#if !form.machine}
 					<SignInSection {form} />
+					{#if form.input.profile === 'native' || form.input.profile === 'desktop'}
+						<NativeSignInSection {form} />
+					{/if}
 					<RolesSection {form} current={application} />
 				{/if}
 			</Disclosure>

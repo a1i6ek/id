@@ -155,6 +155,15 @@ func (s *Service) AnswerConsent(ctx context.Context, handle string, session *sig
 		return "", err
 	}
 
+	next, err := s.answerConsent(ctx, req, session, allow, client)
+	if err != nil {
+		return "", err
+	}
+
+	return s.location(req, handle, next), nil
+}
+
+func (s *Service) answerConsent(ctx context.Context, req *model.AuthorizationRequest, session *signin.Session, allow bool, client authreq.Client) (conclusion, error) {
 	details := map[string]any{"application": req.Application.Name, "scope": req.Scope}
 
 	if !allow {
@@ -163,17 +172,17 @@ func (s *Service) AnswerConsent(ctx context.Context, handle string, session *sig
 	}
 
 	if err := s.store.AllowScopes(ctx, session.User.ID, req.ApplicationID, strings.Fields(req.Scope)); err != nil {
-		return "", err
+		return conclusion{}, err
 	}
 	if req.ForceConsent {
 		if err := s.store.ConsentAsked(ctx, req); err != nil {
-			return "", err
+			return conclusion{}, err
 		}
 	}
 
 	s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.consent_given", client, details)
 
-	return s.finish(ctx, req, handle, session.User, &session.Record)
+	return s.conclude(ctx, req, session.User, &session.Record)
 }
 
 // AnswerAgreements records whether the user accepted the organization's
@@ -188,18 +197,27 @@ func (s *Service) AnswerAgreements(ctx context.Context, handle string, session *
 		return "", err
 	}
 
+	next, err := s.answerAgreements(ctx, req, session, accept, client)
+	if err != nil {
+		return "", err
+	}
+
+	return s.location(req, handle, next), nil
+}
+
+func (s *Service) answerAgreements(ctx context.Context, req *model.AuthorizationRequest, session *signin.Session, accept bool, client authreq.Client) (conclusion, error) {
 	if !accept {
 		s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.agreements_declined", client, nil)
 		return s.refuse(ctx, req, "the user did not accept the terms")
 	}
 
 	if err := s.store.AcceptAgreements(ctx, session.User, s.now()); err != nil {
-		return "", err
+		return conclusion{}, err
 	}
 
 	s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.agreements_accepted", client, nil)
 
-	return s.finish(ctx, req, handle, session.User, &session.Record)
+	return s.conclude(ctx, req, session.User, &session.Record)
 }
 
 // pendingFor is the sign-in waiting on a step page, when this is the session
@@ -219,16 +237,15 @@ func (s *Service) pendingFor(ctx context.Context, handle string, session *signin
 }
 
 // refuse ends a sign-in the user said no to, so the same request cannot be
-// answered again, and sends the browser back to the application with
-// access_denied.
-func (s *Service) refuse(ctx context.Context, req *model.AuthorizationRequest, description string) (string, error) {
+// answered again, and sends the application access_denied.
+func (s *Service) refuse(ctx context.Context, req *model.AuthorizationRequest, description string) (conclusion, error) {
 	if err := s.store.CompleteAuthorizationRequest(ctx, req, s.now()); errors.Is(err, store.ErrAlreadyUsed) {
-		return "", authreq.ErrRequestExpired
+		return conclusion{}, authreq.ErrRequestExpired
 	} else if err != nil {
-		return "", err
+		return conclusion{}, err
 	}
 
-	return s.authreq.RedirectError(req.RedirectURI, req.State, authreq.ErrAccessDenied, description), nil
+	return refused(authreq.ErrAccessDenied, description), nil
 }
 
 func (s *Service) stepPage(page, handle string) string {

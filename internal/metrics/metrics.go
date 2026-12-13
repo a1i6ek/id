@@ -32,6 +32,9 @@ var (
 	Tokens = counter("tokens_total",
 		"Token requests, by grant type and outcome: issued, or the OAuth error.",
 		"grant_type", "outcome")
+	NativeAttestations = counter("native_attestations_total",
+		"Native sign-ins that proved their app, or did not, by platform (apple, android, none), outcome (passed, missing, failed) and the application's mode (monitor, required).",
+		"platform", "outcome", "mode")
 	RateLimited = counter("rate_limited_total",
 		"Requests refused for coming too often, by limit.",
 		"limit")

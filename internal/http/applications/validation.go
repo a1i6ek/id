@@ -7,6 +7,8 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/a1i6ek/id/internal/crypto/attest"
+	"github.com/a1i6ek/id/internal/crypto/jose"
 	"github.com/a1i6ek/id/internal/http/respond"
 	"github.com/a1i6ek/id/internal/http/validate"
 	"github.com/a1i6ek/id/internal/model"
@@ -97,6 +99,11 @@ func (r *applicationRequest) applyTo(app *model.Application, creating bool) erro
 	app.IDTokenSigningAlg = trimmed(r.IDTokenSignedResponseAlg, app.IDTokenSigningAlg)
 	app.AllowDevelopmentRedirects = validate.Flag(r.AllowDevelopmentRedirects, app.AllowDevelopmentRedirects)
 	app.RequirePushedRequests = validate.Flag(r.RequirePushedRequests, app.RequirePushedRequests)
+	app.NativeSignIn = validate.Flag(r.NativeSignIn, app.NativeSignIn)
+	app.AppAttestation = model.AttestationMode(trimmed(r.AppAttestation, string(app.AppAttestation)))
+	app.AttestationAllowsDevelopment = validate.Flag(r.AttestationAllowsDevelopment, app.AttestationAllowsDevelopment)
+	app.PlayIntegrityVerificationKey = trimmed(r.PlayIntegrityVerificationKey, app.PlayIntegrityVerificationKey)
+	app.PlayIntegrityDeviceVerdict = model.DeviceVerdict(trimmed(r.PlayIntegrityDeviceVerdict, string(app.PlayIntegrityDeviceVerdict)))
 	app.AccessTokenLifetime = lifetime(r.AccessTokenLifetime, model.DefaultAccessTokenLifetime, app.AccessTokenLifetime)
 	app.IDTokenLifetime = lifetime(r.IDTokenLifetime, model.DefaultIDTokenLifetime, app.IDTokenLifetime)
 	app.RefreshTokenLifetime = lifetime(r.RefreshTokenLifetime, model.DefaultRefreshTokenLifetime, app.RefreshTokenLifetime)
@@ -123,6 +130,37 @@ func (r *applicationRequest) applyTo(app *model.Application, creating bool) erro
 		return respond.Invalid(err.Error())
 	}
 
+	return nil
+}
+
+// sealPlayKey keeps a sent Play Integrity decryption key, sealed to the
+// application's row, which a new application is given its id for; "" removes
+// it, and none sent keeps it. It runs before applyTo, which checks the two
+// Play keys go together.
+func (r *applicationRequest) sealPlayKey(sealer *jose.Sealer, app *model.Application) error {
+	if r.PlayIntegrityDecryptionKey == nil {
+		return nil
+	}
+	sent := strings.TrimSpace(*r.PlayIntegrityDecryptionKey)
+	if sent == "" {
+		app.PlayIntegrityDecryptionKey = nil
+		return nil
+	}
+
+	key, err := attest.ParsePlayDecryptionKey(sent)
+	if err != nil {
+		return respond.Invalid("play_integrity_decryption_key: the Play Console's decryption key, 32 bytes in base64")
+	}
+	if app.ID == uuid.Nil {
+		if app.ID, err = uuid.NewV7(); err != nil {
+			return err
+		}
+	}
+	sealed, err := sealer.SealFor(app.PlayIntegrityDecryptionKeyWhere(), key)
+	if err != nil {
+		return err
+	}
+	app.PlayIntegrityDecryptionKey = sealed
 	return nil
 }
 

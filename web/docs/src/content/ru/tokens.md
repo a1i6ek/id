@@ -300,7 +300,7 @@ Access token — это JWT (`typ: at+jwt`), claims которого говор�
 
 `roles` и `global_roles` появляются, только если запрошен scope `roles` и приложение передаёт роли ([Роли](/ru/roles#roles-in-tokens)). Как API проверяет токен — в разделе [Проверка токенов](/ru/validating-tokens).
 
-## Отзыв токена
+## Отзыв токена {#revoking-a-token}
 
 ```bash
 curl -s https://id.example.com/oauth2/revoke \

@@ -26,6 +26,10 @@ type AuthorizationRequest struct {
 	// ForceConsent is prompt=consent: the consent page is shown even when
 	// the user has allowed everything asked before.
 	ForceConsent bool `gorm:"not null"`
+	// Native says the application's own screens started it (ADR 0027): only
+	// the native sign-in API answers its Agreements and Consent, and only it
+	// hands the code back without a redirect.
+	Native bool `gorm:"not null;default:false"`
 	// SessionID is the session finish sent to the Agreements or Consent
 	// page, having met the flow; only that session may answer it. Ending the
 	// session unbinds the request rather than deleting it, so a fresh

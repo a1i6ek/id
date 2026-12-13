@@ -35,6 +35,12 @@ hosted sign-in pages and an admin panel.
   any OIDC; an account keeps the address and number its provider proved,
   or signs in through the provider alone with neither) and enterprise SSO
   (OIDC, SAML 2.0).
+- **Native sign-in:** the organisation's own mobile or desktop app may sign
+  people in from its own screens, under its login flow, and is handed a
+  PKCE-bound code (ADR 0027); social providers through the system browser
+  or the ID token of Google's, Apple's or Telegram's own SDK; App Attest
+  and Play Integrity prove the start comes from the genuine app on a real
+  device, monitored or required.
 - **Two-step verification:** authenticator apps and passkeys, optional or
   required per flow.
 - **Administration:** applications, APIs and scopes, users and roles, an
@@ -124,15 +130,15 @@ of their own, with `.env.prod`, beside your own Postgres, Redis and nginx (`DEPL
 
 ## Docs and endpoints
 
-| Where                               | What                                                                   |
-| ----------------------------------- | ---------------------------------------------------------------------- |
-| `/.well-known/openid-configuration` | Discovery: every endpoint and what it supports                         |
-| `/.well-known/jwks.json`            | The public signing keys                                                |
-| `web/docs` (`make dev`, :5175)      | Tokens, sessions, registration, roles and every endpoint, in en and ru |
-| `docs/clients.md`                   | Integrating each kind of application                                   |
-| `docs/threat-model.md`              | What is protected, and how                                             |
-| `docs/adr/`                         | Why things are the way they are                                        |
-| `DEPLOY.md`                         | A server, from DNS to backups                                          |
+| Where                               | What                                                                                |
+| ----------------------------------- | ----------------------------------------------------------------------------------- |
+| `/.well-known/openid-configuration` | Discovery: every endpoint and what it supports                                      |
+| `/.well-known/jwks.json`            | The public signing keys                                                             |
+| `web/docs` (`make dev`, :5175)      | Tokens, sessions, registration, roles, mobile apps and every endpoint, in en and ru |
+| `docs/clients.md`                   | Integrating each kind of application                                                |
+| `docs/threat-model.md`              | What is protected, and how                                                          |
+| `docs/adr/`                         | Why things are the way they are                                                     |
+| `DEPLOY.md`                         | A server, from DNS to backups                                                       |
 
 The provider's endpoints, on the id origin:
 

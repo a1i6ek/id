@@ -39,3 +39,4 @@ Each record has four parts:
 | [0023 The emailed-code sign-in folded into the setup](0023-emailed-code-folded-into-the-setup.md)              | Accepted; its fold marker changed by 0025                                  |
 | [0024 Hand-written API documentation](0024-hand-written-api-docs.md)                                           | Accepted                                                                   |
 | [0025 Social accounts without an address folded into the setup](0025-social-accounts-folded-into-the-setup.md) | Accepted                                                                   |
+| [0027 Native sign-in from an app's own screens](0027-native-sign-in.md)                                        | Accepted                                                                   |
