@@ -15,6 +15,8 @@ go.work.sum
 !.env.example
 *.pem
 *.key
+# Apple's public App Attest root, embedded in the binary.
+!internal/crypto/attest/apple_app_attestation_root_ca.pem
 
 # Logs (scripts/start.sh writes .logs/)
 /.logs/
