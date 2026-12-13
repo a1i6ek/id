@@ -7,18 +7,21 @@
 		openid: 'ri-user-line',
 		profile: 'ri-profile-line',
 		email: 'ri-mail-line',
+		phone: 'ri-phone-line',
 		offline_access: 'ri-time-line',
 		roles: 'ri-shield-user-line'
 	};
 </script>
 
 <script lang="ts">
-	import type { RequestedScope } from '#lib/api/index.js';
+	import type { RequestedScope, User } from '#lib/api/index.js';
 	import { useTranslator } from '#lib/i18n/index.js';
+	import { sharedValue } from '#lib/utils/scopes.js';
 
-	type Props = { scopes: RequestedScope[] };
+	/** user, when known, shows beside each scope what allowing it shares from the account. */
+	type Props = { scopes: RequestedScope[]; user?: User | null };
 
-	let { scopes }: Props = $props();
+	let { scopes, user = null }: Props = $props();
 
 	const t = useTranslator();
 
@@ -35,7 +38,17 @@
 	{#each scopes as scope (scope.name)}
 		<li>
 			<i class={standard[scope.name] ?? 'ri-key-2-line'} aria-hidden="true"></i>
-			<span>{describe(scope)}</span>
+			<div class="scope">
+				<span>{describe(scope)}</span>
+				{#if user}
+					{@const value = sharedValue(scope.name, user)}
+					{#if value}
+						<span class="value">{value}</span>
+					{:else if value === ''}
+						<span class="value none">{t('consent.scope_none')}</span>
+					{/if}
+				{/if}
+			</div>
 		</li>
 	{/each}
 </ul>
@@ -64,5 +77,21 @@
 
 	i {
 		color: var(--color-text-hint);
+	}
+
+	.scope {
+		display: grid;
+		min-width: 0;
+	}
+
+	.value {
+		overflow-wrap: anywhere;
+		font-weight: var(--font-weight-semibold);
+	}
+
+	.none {
+		color: var(--color-text-hint);
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-regular);
 	}
 </style>

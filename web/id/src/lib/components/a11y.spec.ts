@@ -17,6 +17,7 @@ import PhoneField from './ui/PhoneField.svelte';
 import PasskeyAdd from './account/PasskeyAdd.svelte';
 import PresenceCheck from './account/PresenceCheck.svelte';
 import RecoveryCodeSheet from './account/RecoveryCodeSheet.svelte';
+import ScopeList from './auth/ScopeList.svelte';
 import SessionList from './account/SessionList.svelte';
 import Alert from './ui/Alert.svelte';
 import Button from './ui/Button.svelte';
@@ -210,6 +211,29 @@ describe('the sign-in pages are usable without seeing them', () => {
 
 	it('a yes or no answer', () =>
 		expectAccessible(Decision, { yes: 'Allow', no: 'Deny', onanswer: nothing }));
+
+	it('what an application asks for, with what it would get', () =>
+		expectAccessible(ScopeList, {
+			scopes: [
+				{ name: 'openid', description: '' },
+				{ name: 'profile', description: '' },
+				{ name: 'email', description: '' },
+				{ name: 'phone', description: '' },
+				{ name: 'orders.read', description: 'Read your orders', api: 'Shop' }
+			],
+			user: {
+				id: '1',
+				created_at: '2026-01-01T00:00:00Z',
+				last_login_at: null,
+				first_name: 'Ada',
+				last_name: 'Lovelace',
+				username: 'ada',
+				email: '',
+				email_verified: false,
+				phone: '+996555123456',
+				phone_verified: true
+			}
+		}));
 
 	it('the terms to accept', () =>
 		expectAccessible(LegalLinkList, {

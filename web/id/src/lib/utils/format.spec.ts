@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { translator } from '#lib/i18n/index.js';
 import { base } from '#lib/i18n/messages.js';
-import { describeDevice, displayName, formatDate, initials, timeAgo } from './format';
+import { accountLabel, describeDevice, displayName, formatDate, initials, timeAgo } from './format';
 
 const english = translator(
 	() => base,
@@ -86,4 +86,22 @@ describe('displayName', () => {
 			'ada@example.test'
 		]
 	])('%s', (_, user, expected) => expect(displayName(user)).toBe(expected));
+});
+
+describe('accountLabel', () => {
+	const none = { first_name: '', last_name: '', email: '', phone: '', username: '' };
+	const cases: [string, typeof none, string][] = [
+		[
+			'the address first',
+			{ ...none, email: 'ada@example.com', phone: '+996555123456' },
+			'ada@example.com'
+		],
+		['the number without an address', { ...none, phone: '+996555123456' }, '+996555123456'],
+		['the name for a social-only account', { ...none, first_name: 'Ada', username: 'ada' }, 'Ada'],
+		['the username without a name', { ...none, username: 'ada' }, '@ada']
+	];
+
+	it.each(cases)('gives %s', (_, user, expected) => {
+		expect(accountLabel(user)).toBe(expected);
+	});
 });

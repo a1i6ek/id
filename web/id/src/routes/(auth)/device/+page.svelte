@@ -14,6 +14,7 @@
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
 	import { legalLinks } from '#lib/utils/legal.js';
 	import { secondFactorHref } from '#lib/utils/links.js';
+	import { accountLabel } from '#lib/utils/format.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -93,14 +94,14 @@
 		organization={data.organization}
 		application={data.device.application}
 		title={t('device.title')}
-		subtitle={t('device.subtitle', { email: data.user.email })}
+		subtitle={t('device.subtitle', { email: accountLabel(data.user) })}
 	>
 		{#if error}<Alert>{error}</Alert>{/if}
 
 		<DeviceOrigin origin={data.device.requested_from} />
 
 		<p class="asks">{t('device.asks', { app: data.device.application.name })}</p>
-		<ScopeList scopes={data.device.scopes} />
+		<ScopeList scopes={data.device.scopes} user={data.user} />
 
 		{#if askTerms}
 			<p>{t('device.agreements', { org: data.organization?.name ?? '' })}</p>
@@ -118,7 +119,7 @@
 	<AuthCard
 		organization={data.organization}
 		title={t('device.title')}
-		subtitle={t('device.subtitle', { email: data.user.email })}
+		subtitle={t('device.subtitle', { email: accountLabel(data.user) })}
 	>
 		{#if loadError}<Alert>{loadError}</Alert>{/if}
 

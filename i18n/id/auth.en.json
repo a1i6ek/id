@@ -160,10 +160,12 @@
       "openid": "Confirm who you are",
       "profile": "See your name",
       "email": "See your email address",
+      "phone": "See your phone number",
       "offline_access": "Stay connected while you are not using it",
       "roles": "See the roles you have",
       "api": "Use {api}: {scope}"
     },
+    "scope_none": "Not on your account, so nothing is shared",
     "never": "{app} never sees your password, and gets nothing that isn’t listed here."
   },
   "second_factor": {
