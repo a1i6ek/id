@@ -67,6 +67,10 @@ export class ApplicationForm {
 		this.input.scopes = toggled(this.input.scopes, scope, on);
 	}
 
+	/** The Android packages and iOS app IDs as typed, for the advice on the redirect's scheme. */
+	androidPackages = $derived(androidApps(this.android).map((app) => app.package_name));
+	iosApps = $derived(lines(this.iosAppIds));
+
 	/** What a save sends: every setting, and nothing of its credentials. */
 	toInput(): ApplicationInput {
 		const settings: ApplicationInput = { ...this.input };

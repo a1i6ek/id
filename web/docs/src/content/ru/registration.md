@@ -26,7 +26,7 @@ icon: ri-user-add-line
 
 ### Кодом по почте
 
-Сценарий по умолчанию. Отправка кода на новый адрес и его подтверждение создают аккаунт — отдельного шага регистрации нет:
+Предлагается сценарием по умолчанию, рядом с номером телефона. Отправка кода на новый адрес и его подтверждение создают аккаунт — отдельного шага регистрации нет:
 
 ```bash
 curl -s https://id.example.com/api/v1/account/login/email \
@@ -42,7 +42,7 @@ curl -s https://id.example.com/api/v1/account/login/code \
 
 ### Номером телефона
 
-То же самое с `POST /api/v1/account/login/phone` и `POST /api/v1/account/login/phone/code`. Новый номер создаёт аккаунт с номером и без адреса; номер хранится в формате E.164 (`+996555123456`) и сразу подтверждён.
+Тоже предлагается сценарием по умолчанию, когда на странице Phone в панели настроен Telegram или WhatsApp. То же самое с `POST /api/v1/account/login/phone` и `POST /api/v1/account/login/phone/code`. Новый номер создаёт аккаунт с номером и без адреса; номер хранится в формате E.164 (`+996555123456`) и сразу подтверждён.
 
 ### Паролем {#with-a-password}
 
@@ -191,7 +191,7 @@ curl -s https://admin.example.com/api/v1/admin/applications \
 | `desktop` | Desktop-приложение, CLI, телевизор  | Ничем (PKCE)                                                           | `authorization_code`, `refresh_token`, device code |
 | `machine` | Сервис, действующий от своего имени | Своим ключом (`private_key_jwt`; панель создаёт его) или client secret | Только `client_credentials`                        |
 
-Созданное через API приложение `web` или `machine` получает client secret, если запрос не передаёт `"token_auth_method": "private_key_jwt"` с открытыми ключами (`jwks` или `jwks_uri`). Секрет показывается **один раз**: если он потерян, замените его через `POST /api/v1/admin/applications/:id/secret`. Изменение (`PATCH /api/v1/admin/applications/:id`) меняет только указанные поля; настройка, недопустимая для профиля, отклоняется. Разрешите приложению вызывать API через `PUT /api/v1/admin/applications/:id/apis/:api` ([Справочник Admin API](/ru/admin-applications)).
+Приложение, через которое входят люди, начинает со scope `openid profile email phone`: у аккаунта есть адрес, номер или оба, и приложение получает то, что есть. Созданное через API приложение `web` или `machine` получает client secret, если запрос не передаёт `"token_auth_method": "private_key_jwt"` с открытыми ключами (`jwks` или `jwks_uri`). Секрет показывается **один раз**: если он потерян, замените его через `POST /api/v1/admin/applications/:id/secret`. Изменение (`PATCH /api/v1/admin/applications/:id`) меняет только указанные поля; настройка, недопустимая для профиля, отклоняется. Разрешите приложению вызывать API через `PUT /api/v1/admin/applications/:id/apis/:api` ([Справочник Admin API](/ru/admin-applications)).
 
 ### Динамическая регистрация (RFC 7591) {#dynamic-registration-rfc-7591}
 

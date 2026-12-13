@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { androidApps, androidLines, blank } from './applications';
+import { androidApps, androidLines, blank, scopes } from './applications';
 import { ApplicationForm } from './form.svelte';
 
 function filled(profile: Parameters<typeof blank>[0] = 'web'): ApplicationForm {
@@ -116,5 +116,18 @@ describe('Android builds as typed', () => {
 	it('writes them back one per line', () => {
 		const text = `com.example.app ${fingerprint.toUpperCase()}`;
 		expect(androidLines(androidApps(text))).toBe(text);
+	});
+});
+
+describe('scopes offered', () => {
+	it('lists every OpenID Connect scope the server takes (model.Scopes), phone included', () => {
+		expect(scopes.map((scope) => scope.value)).toEqual([
+			'openid',
+			'profile',
+			'email',
+			'phone',
+			'offline_access',
+			'roles'
+		]);
 	});
 });

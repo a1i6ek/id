@@ -27,6 +27,7 @@ icon: ri-apps-line
 | `POST /api/v1/admin/applications/:id/token-preview`     | `applications.read`                  | `{"user_id", "audience", "scope"}`: что будет в токене и почему                                          |
 | `GET /api/v1/admin/applications/:id/logs`               | `applications.read`                  | Его события: входы, токены, изменения                                                                    |
 | `GET /api/v1/admin/applications/:id/logout-deliveries`  | `applications.read`                  | Отправленные ему уведомления back-channel logout и их результат                                          |
+| `GET /api/v1/admin/applications/:id/mobile-config`      | `applications.read`                  | `config.json` мобильного приложения ([ниже](#mobile-config))                                             |
 
 ### Настройки
 
@@ -52,8 +53,47 @@ icon: ri-apps-line
 | `play_integrity_decryption_key`                                                                       | Только для записи: ключ расшифровки из Play Console, 32 байта в base64; `""` удаляет его. В ответах — `has_play_integrity_decryption_key`                                   |
 | `play_integrity_verification_key`                                                                     | Ключ проверки из Play Console: открытый ключ P-256, DER в base64                                                                                                            |
 | `play_integrity_device_verdict`                                                                       | Наименьший вердикт устройства Play Integrity: `basic`, `device` (по умолчанию) или `strong`                                                                                 |
-| `ios_app_ids`, `android_apps`, `allow_development_redirects`                                          | Passkeys мобильного приложения и `exp://` Expo Go во время разработки                                                                                                       |
+| `ios_app_ids`, `android_apps`                                                                         | Сборки мобильного приложения: для его passkeys и аттестации                                                                                                                 |
 | `id_token_signed_response_alg`                                                                        | `RS256`, `PS256` или `ES256`                                                                                                                                                |
+
+### config.json мобильного приложения {#mobile-config}
+
+`GET /api/v1/admin/applications/:id/mobile-config` отдаёт файл, с которым мобильное приложение выполняет вход (формат `id-mobile-config`, версия 1), вложением с именем `config.json`, без кэширования. Все значения в нём публичны: в нём нет секрета клиента, секрета провайдера, ключей Play Integrity и настроек почты.
+
+```json
+{
+	"format": "id-mobile-config",
+	"version": 1,
+	"issuer": "https://id.example.com",
+	"application": {
+		"client_id": "0b588543bd425ce62930f3b3005e4c38",
+		"name": "Shop",
+		"redirect_uri": "com.example.shop:/oauth2redirect",
+		"scopes": ["openid", "profile", "email", "phone", "offline_access"],
+		"native_sign_in": true
+	},
+	"android": { "package": "com.example.shop", "play_cloud_project_number": "" },
+	"ios": { "bundle_id": "com.example.shop", "team_id": "ABCDE12345" },
+	"social": [
+		{
+			"slug": "telegram",
+			"kind": "telegram",
+			"name": "Telegram",
+			"app_client_id": "7491884325"
+		}
+	]
+}
+```
+
+- `android_package` и `ios_app_id` в запросе выбирают сборку — один из `android_apps` и `ios_app_ids` приложения; без них — первые. `ios` пуст, если iOS app ID не указаны.
+- `application.redirect_uri` — первый redirect URI с собственной схемой приложения; `scopes` — его разрешённые scopes.
+- `social` — включённые провайдеры, которые предлагает его вход, тот же список, что отдаёт `POST /api/v1/native/start`, в том же порядке, у каждого `app_client_id` — `client_id` провайдера. Куда собственное приложение провайдера возвращает сборку (например, App Link Telegram), хранит само приложение.
+
+| Проблема                                  | Когда                                                |
+| ----------------------------------------- | ---------------------------------------------------- |
+| `409 application_not_mobile`              | Это не мобильное приложение (`native`)               |
+| `409 application_no_private_use_redirect` | Ни один redirect URI не использует собственную схему |
+| `400 application_build_unknown`           | `android_package` или `ios_app_id` не из его списка  |
 
 ## API
 

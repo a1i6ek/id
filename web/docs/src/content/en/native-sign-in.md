@@ -20,7 +20,7 @@ An application usually sends people to the sign-in page in a browser and gets a 
 
 ## Turning it on
 
-In the admin panel, open the application (a **native** or **desktop** one) → **Settings** → **Advanced**:
+In the admin panel, open the application (a **native** or **desktop** one) → **Settings** → **Sign-in**:
 
 1. **Native sign-in** → turn on **Sign in from the app's own screens** (`native_sign_in` on `PATCH /api/v1/admin/applications/:id`).
 2. **Sign-in page** → choose its **Login flow**. The flow decides everything the app may offer: which ways in (password, emailed code, phone, social), registration, password reset, two-step verification, agreements and consent. The section under the switch lists what the chosen flow allows.
@@ -83,7 +83,7 @@ The client ID of a mobile app is public: anyone can read it out of the app and c
 | iOS      | App Attest (`DCAppAttestService`) | A key made in the Secure Enclave, certified by Apple for one of the app's **iOS app IDs**; then each assertion signed with it, its counter rising                                                                  |
 | Android  | Play Integrity (classic request)  | The token decrypted and verified with the keys from the Play Console; the nonce, the time, a listed **package** signed with a listed **certificate**, recognised by Play, on a device meeting the verdict required |
 
-Set it under **Settings** → **Advanced** → **Native sign-in** (a **native** application):
+Set it under **Settings** → **Sign-in** → **Native sign-in** (a **native** application):
 
 - **App attestation** (`app_attestation`): `off`; `monitor`, which checks what comes and counts it in the `native_attestations_total` metric but refuses nothing; or `required`, which refuses a start that does not prove itself. Turn on `monitor` first, release builds that attest, and require it once the counts show they are the ones in use.
 - **Accept development builds** (`attestation_allows_development`): App Attest's development environment, and Android builds Play does not know. Off for a released app.

@@ -31,22 +31,21 @@ type applicationResponse struct {
 	// stops working; nil when it already has.
 	PreviousSecretUntil *time.Time `json:"previous_secret_until"`
 
-	TokenAuthMethod           model.AuthMethod `json:"token_auth_method"`
-	GrantTypes                []string         `json:"grant_types"`
-	ResponseTypes             []string         `json:"response_types"`
-	RedirectURIs              []string         `json:"redirect_uris"`
-	PostLogoutRedirectURIs    []string         `json:"post_logout_redirect_uris"`
-	AllowedOrigins            []string         `json:"allowed_origins"`
-	AllowDevelopmentRedirects bool             `json:"allow_development_redirects"`
-	IOSAppIDs                 []string         `json:"ios_app_ids"`
-	AndroidApps               []androidApp     `json:"android_apps"`
-	BackchannelLogoutURI      string           `json:"backchannel_logout_uri"`
-	JWKS                      *jwkSet          `json:"jwks"`
-	JWKSURI                   string           `json:"jwks_uri"`
-	IDTokenSignedResponseAlg  string           `json:"id_token_signed_response_alg"`
-	Scopes                    []string         `json:"scopes"`
-	RequirePushedRequests     bool             `json:"require_pushed_authorization_requests"`
-	NativeSignIn              bool             `json:"native_sign_in"`
+	TokenAuthMethod          model.AuthMethod `json:"token_auth_method"`
+	GrantTypes               []string         `json:"grant_types"`
+	ResponseTypes            []string         `json:"response_types"`
+	RedirectURIs             []string         `json:"redirect_uris"`
+	PostLogoutRedirectURIs   []string         `json:"post_logout_redirect_uris"`
+	AllowedOrigins           []string         `json:"allowed_origins"`
+	IOSAppIDs                []string         `json:"ios_app_ids"`
+	AndroidApps              []androidApp     `json:"android_apps"`
+	BackchannelLogoutURI     string           `json:"backchannel_logout_uri"`
+	JWKS                     *jwkSet          `json:"jwks"`
+	JWKSURI                  string           `json:"jwks_uri"`
+	IDTokenSignedResponseAlg string           `json:"id_token_signed_response_alg"`
+	Scopes                   []string         `json:"scopes"`
+	RequirePushedRequests    bool             `json:"require_pushed_authorization_requests"`
+	NativeSignIn             bool             `json:"native_sign_in"`
 
 	AppAttestation                string `json:"app_attestation"`
 	AttestationAllowsDevelopment  bool   `json:"attestation_allows_development"`
@@ -82,37 +81,36 @@ type applicationResponse struct {
 
 func newApplicationResponse(app model.Application, roles int64, issuer string) applicationResponse {
 	return applicationResponse{
-		Issuer:                    issuer,
-		ID:                        app.ID,
-		Name:                      app.Name,
-		Description:               app.Description,
-		Profile:                   app.Profile,
-		LogoURL:                   app.LogoURL,
-		WebsiteURL:                app.WebsiteURL,
-		PrivacyURL:                app.PrivacyURL,
-		TermsURL:                  app.TermsURL,
-		ClientID:                  app.ClientID,
-		ClientIDIssuedAt:          app.CreatedAt.Unix(),
-		HasSecret:                 app.HasSecret() && app.ClientSecretHash != "",
-		SecretHint:                app.SecretHint,
-		SecretCreatedAt:           app.SecretCreatedAt,
-		PreviousSecretUntil:       previousSecretUntil(app),
-		TokenAuthMethod:           app.TokenAuthMethod,
-		GrantTypes:                nonNil(app.GrantTypes),
-		ResponseTypes:             app.ResponseTypes(),
-		RedirectURIs:              nonNil(app.RedirectURIs),
-		PostLogoutRedirectURIs:    nonNil(app.PostLogoutRedirectURIs),
-		AllowedOrigins:            nonNil(app.AllowedOrigins),
-		AllowDevelopmentRedirects: app.AllowDevelopmentRedirects,
-		IOSAppIDs:                 nonNil(app.IOSAppIDs),
-		AndroidApps:               androidAppsOf(app.AndroidApps),
-		BackchannelLogoutURI:      app.BackchannelLogoutURI,
-		JWKS:                      jwksOf(app),
-		JWKSURI:                   app.JWKSURI,
-		IDTokenSignedResponseAlg:  app.IDTokenSigningAlg,
-		Scopes:                    nonNil(app.Scopes),
-		RequirePushedRequests:     app.RequirePushedRequests,
-		NativeSignIn:              app.NativeSignIn,
+		Issuer:                   issuer,
+		ID:                       app.ID,
+		Name:                     app.Name,
+		Description:              app.Description,
+		Profile:                  app.Profile,
+		LogoURL:                  app.LogoURL,
+		WebsiteURL:               app.WebsiteURL,
+		PrivacyURL:               app.PrivacyURL,
+		TermsURL:                 app.TermsURL,
+		ClientID:                 app.ClientID,
+		ClientIDIssuedAt:         app.CreatedAt.Unix(),
+		HasSecret:                app.HasSecret() && app.ClientSecretHash != "",
+		SecretHint:               app.SecretHint,
+		SecretCreatedAt:          app.SecretCreatedAt,
+		PreviousSecretUntil:      previousSecretUntil(app),
+		TokenAuthMethod:          app.TokenAuthMethod,
+		GrantTypes:               nonNil(app.GrantTypes),
+		ResponseTypes:            app.ResponseTypes(),
+		RedirectURIs:             nonNil(app.RedirectURIs),
+		PostLogoutRedirectURIs:   nonNil(app.PostLogoutRedirectURIs),
+		AllowedOrigins:           nonNil(app.AllowedOrigins),
+		IOSAppIDs:                nonNil(app.IOSAppIDs),
+		AndroidApps:              androidAppsOf(app.AndroidApps),
+		BackchannelLogoutURI:     app.BackchannelLogoutURI,
+		JWKS:                     jwksOf(app),
+		JWKSURI:                  app.JWKSURI,
+		IDTokenSignedResponseAlg: app.IDTokenSigningAlg,
+		Scopes:                   nonNil(app.Scopes),
+		RequirePushedRequests:    app.RequirePushedRequests,
+		NativeSignIn:             app.NativeSignIn,
 
 		AppAttestation:                string(app.AppAttestation),
 		AttestationAllowsDevelopment:  app.AttestationAllowsDevelopment,
@@ -314,4 +312,75 @@ func newLogResponse(events []model.AuditLog) logResponse {
 
 type logResponse struct {
 	Logs []logEntry `json:"logs"`
+}
+
+// mobileConfigResponse is a mobile app's config.json, in the id-mobile-config
+// format its app reads: every key is the format's, and each value public.
+type mobileConfigResponse struct {
+	Format      string            `json:"format"`
+	Version     int               `json:"version"`
+	Issuer      string            `json:"issuer"`
+	Application mobileApplication `json:"application"`
+	Android     mobileAndroid     `json:"android"`
+	IOS         mobileIOS         `json:"ios"`
+	Social      []mobileSocial    `json:"social"`
+}
+
+type mobileApplication struct {
+	ClientID     string   `json:"client_id"`
+	Name         string   `json:"name"`
+	RedirectURI  string   `json:"redirect_uri"`
+	Scopes       []string `json:"scopes"`
+	NativeSignIn bool     `json:"native_sign_in"`
+}
+
+type mobileAndroid struct {
+	Package string `json:"package"`
+	// PlayCloudProjectNumber is not stored here yet: the app sets it for
+	// builds not installed from Play.
+	PlayCloudProjectNumber string `json:"play_cloud_project_number"`
+}
+
+type mobileIOS struct {
+	BundleID string `json:"bundle_id"`
+	TeamID   string `json:"team_id"`
+}
+
+// mobileSocial is a provider the application's sign-in offers, with the
+// client its SDK signs in as. Where the provider's own app sends each build
+// back to (Telegram's App Link, say) is the app's to keep, not this server's.
+type mobileSocial struct {
+	Slug        string           `json:"slug"`
+	Kind        model.SocialKind `json:"kind"`
+	Name        string           `json:"name"`
+	AppClientID string           `json:"app_client_id"`
+}
+
+func newMobileConfig(app model.Application, issuer, redirect, androidPackage, iosAppID string, social []mobileSocial) mobileConfigResponse {
+	teamID, bundleID := model.SplitIOSAppID(iosAppID)
+	return mobileConfigResponse{
+		Format:  model.MobileConfigFormat,
+		Version: model.MobileConfigVersion,
+		Issuer:  issuer,
+		Application: mobileApplication{
+			ClientID:     app.ClientID,
+			Name:         app.Name,
+			RedirectURI:  redirect,
+			Scopes:       nonNil(app.Scopes),
+			NativeSignIn: app.NativeSignIn,
+		},
+		Android: mobileAndroid{Package: androidPackage},
+		IOS:     mobileIOS{BundleID: bundleID, TeamID: teamID},
+		Social:  social,
+	}
+}
+
+// newMobileSocial is a provider the sign-in offers, as its app signs in.
+func newMobileSocial(provider model.SocialProvider) mobileSocial {
+	return mobileSocial{
+		Slug:        provider.Slug,
+		Kind:        provider.Kind,
+		Name:        provider.Name,
+		AppClientID: provider.ClientID,
+	}
 }

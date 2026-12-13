@@ -94,6 +94,7 @@
     "scope_openid": "Sign you in",
     "scope_profile": "See your name",
     "scope_email": "See your email address",
+    "scope_phone": "See your phone number",
     "scope_offline": "Stay signed in when you are away",
     "scope_roles": "See your roles",
     "disconnected": "{app} disconnected",

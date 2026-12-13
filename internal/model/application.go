@@ -69,10 +69,6 @@ type Application struct {
 	// endpoints from for it (AllowsOrigin); empty, a web or SPA application
 	// allows its redirect URIs' origins.
 	AllowedOrigins []string `gorm:"type:jsonb;serializer:json" json:"allowed_origins"`
-	// AllowDevelopmentRedirects lets a native app register Expo Go's exp://
-	// addresses while it is developed. They name a developer's machine on
-	// their network, so a released app turns it off.
-	AllowDevelopmentRedirects bool `gorm:"not null;default:false" json:"allow_development_redirects"`
 	// IOSAppIDs (TEAMID.bundle.id) and AndroidApps are a mobile app's
 	// builds, published from the sign-in origin (apple-app-site-association,
 	// assetlinks.json) so the app may offer the sign-in pages' passkeys.
@@ -212,7 +208,8 @@ func (p Profile) AuthMethods() []AuthMethod {
 // starts with, so making one takes a name and, for one that signs users in,
 // where to send them back (ADR 0013). A web app and a machine get a secret
 // (ADR 0015), a public client nothing; every client uses PKCE, which needs
-// no setting.
+// no setting. One that signs people in may ask for their address and their
+// number alike: an account has either, or both.
 func NewApplication(profile Profile) Application {
 	app := Application{
 		Profile:                    profile,
@@ -227,7 +224,7 @@ func NewApplication(profile Profile) Application {
 		RefreshTokenLifetime:       DefaultRefreshTokenLifetime,
 		RefreshTokenIdleLifetime:   DefaultRefreshTokenIdleLifetime,
 		GrantTypes:                 []string{GrantAuthorizationCode, GrantRefreshToken},
-		Scopes:                     []string{ScopeOpenID, ScopeProfile, ScopeEmail},
+		Scopes:                     []string{ScopeOpenID, ScopeProfile, ScopeEmail, ScopePhone},
 		TokenAuthMethod:            AuthNone,
 	}
 
@@ -368,7 +365,6 @@ func (a *Application) Normalize() {
 	}
 
 	if a.Profile != ProfileNative {
-		a.AllowDevelopmentRedirects = false
 		a.IOSAppIDs, a.AndroidApps = nil, nil
 	}
 	for i := range a.IOSAppIDs {
@@ -613,17 +609,13 @@ func (a Application) checkRedirectURI(raw string) error {
 		}
 		return fmt.Errorf("%q must use https, unless it is on localhost", raw)
 	case "exp", "exps":
-		// Expo Go, while a native app is developed: the scheme is Expo Go's
-		// own, and PKCE, which a native app always uses, keeps a code that
-		// reaches another app useless to it. The address is a developer's
-		// machine, so only an app marked as in development may have one.
-		switch {
-		case kind != ProfileNative:
-			return fmt.Errorf("%q must use https", raw)
-		case !a.AllowDevelopmentRedirects:
-			return fmt.Errorf("%q is Expo Go's, for development: allow development redirects on this application to register it, and turn them off before it is released", raw)
+		// Expo Go's: the scheme is shared by every app it runs, and the
+		// address names a developer's machine. A development build, of Expo,
+		// Flutter or a native app, has the app's own scheme instead.
+		if kind == ProfileNative {
+			return fmt.Errorf("%q is Expo Go's, which any app it runs answers: use the app's own private-use scheme, such as com.example.shop:/callback, which its development builds have too", raw)
 		}
-		return nil
+		return fmt.Errorf("%q must use https", raw)
 	default:
 		// A private-use scheme is a reverse domain name, so it has a dot in
 		// it and cannot be mistaken for javascript: or data:.

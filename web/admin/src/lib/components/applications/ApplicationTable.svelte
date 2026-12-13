@@ -1,8 +1,17 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { resolve } from '$app/paths';
 	import type { Application } from '#lib/api/index.js';
-	import { Badge, CellText, Code, type Column, DataTable, Tag } from '#lib/components/ui/index.js';
+	import {
+		Badge,
+		CellText,
+		Code,
+		type Column,
+		CopyButton,
+		DataTable,
+		Tag
+	} from '#lib/components/ui/index.js';
+	import { formatDateTime, formatRelative } from '#lib/utils/format.js';
+	import ApplicationMark from './ApplicationMark.svelte';
 	import { ADMIN_CLI, profiles } from './applications';
 
 	type Props = {
@@ -26,17 +35,12 @@
 	}: Props = $props();
 
 	const columns: Column[] = [
-		{ key: 'name', label: 'Name', min: '14rem', grow: true },
-		{ key: 'type', label: 'Profile', min: '10rem' },
-		{ key: 'client_id', label: 'Client ID', min: '12rem' },
-		{ key: 'redirect_uris', label: 'Redirect URIs', min: '14rem' },
-		{ key: 'roles', label: 'Roles', min: '5rem', align: 'end' },
+		{ key: 'name', label: 'Application', min: '16rem', grow: true },
+		{ key: 'type', label: 'Type', min: '10rem' },
+		{ key: 'client_id', label: 'Client ID', min: '15rem' },
+		{ key: 'last_used_at', label: 'Last used', min: '8rem' },
 		{ key: 'status', label: 'Status', min: '7rem' }
 	];
-
-	function roles(application: Application): string {
-		return `${resolve('/(panel)/roles')}?application=${application.id}`;
-	}
 </script>
 
 <DataTable
@@ -52,48 +56,38 @@
 	{onSelect}
 >
 	{#snippet row(application)}
-		{@const kind = profiles[application.profile]}
 		<td>
-			<CellText title={application.name} detail={application.description || undefined}>
-				{#if application.client_id === ADMIN_CLI}
-					<Badge>Built-in</Badge>
-				{/if}
-			</CellText>
-		</td>
-
-		<td>
-			<span class="type">
-				<i class={kind.icon} aria-hidden="true"></i>
-				{kind.label}
-			</span>
-		</td>
-
-		<td>
-			<span class="client">
-				<Code tone="quiet" truncate title={application.client_id}>{application.client_id}</Code>
-			</span>
-		</td>
-
-		<td>
-			{#if application.redirect_uris.length > 0}
-				<span class="uris">
-					<span class="uri" title={application.redirect_uris.join('\n')}>
-						{application.redirect_uris[0]}
-					</span>
-					{#if application.redirect_uris.length > 1}
-						<span class="more">+{application.redirect_uris.length - 1}</span>
+			<span class="identity">
+				<ApplicationMark {application} />
+				<CellText title={application.name} detail={application.description || undefined}>
+					{#if application.client_id === ADMIN_CLI}
+						<Badge>Built-in</Badge>
 					{/if}
+				</CellText>
+			</span>
+		</td>
+
+		<td>
+			<span class="type">{profiles[application.profile].label}</span>
+		</td>
+
+		<td>
+			<!-- Copying the ID is not opening the application. -->
+			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+			<span class="client" onclick={(event) => event.stopPropagation()}>
+				<Code tone="quiet" truncate title={application.client_id}>{application.client_id}</Code>
+				<CopyButton value={application.client_id} label={`${application.name}'s client ID`} />
+			</span>
+		</td>
+
+		<td>
+			{#if application.last_used_at}
+				<span class="when" title={formatDateTime(application.last_used_at)}>
+					{formatRelative(application.last_used_at)}
 				</span>
 			{:else}
-				<span class="empty">—</span>
+				<span class="never">Never</span>
 			{/if}
-		</td>
-
-		<td class="end">
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a class="count" href={roles(application)} onclick={(event) => event.stopPropagation()}>
-				{application.role_count}
-			</a>
 		</td>
 
 		<td>
@@ -105,53 +99,36 @@
 </DataTable>
 
 <style>
-	.type {
-		display: inline-flex;
+	.identity {
+		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--space-3);
+		min-width: 0;
+	}
+
+	.identity > :global(.cell-text) {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.type {
 		color: var(--color-text-hint);
+		white-space: nowrap;
 	}
 
 	.client {
 		display: inline-flex;
-		max-width: 12rem;
-	}
-
-	.uris {
-		display: inline-flex;
 		align-items: center;
 		gap: var(--space-1);
+		max-width: 15rem;
 	}
 
-	.uri {
-		display: inline-block;
-		max-width: 16rem;
-		overflow: hidden;
-		font-family: var(--font-family-mono);
-		font-size: var(--font-size-md);
-		text-overflow: ellipsis;
+	.when {
+		color: var(--color-text);
 		white-space: nowrap;
 	}
 
-	.more {
-		color: var(--color-text-hint);
-		font-size: var(--font-size-md);
-	}
-
-	.empty {
+	.never {
 		color: var(--color-text-disabled);
-	}
-
-	.count {
-		color: var(--color-text);
-		font-family: var(--font-family-mono);
-		font-size: var(--font-size-md);
-		text-decoration: underline;
-		text-decoration-color: var(--color-border);
-		text-underline-offset: 3px;
-	}
-
-	.count:hover {
-		text-decoration-color: currentcolor;
 	}
 </style>

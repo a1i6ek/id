@@ -190,12 +190,10 @@ export type GrantType =
 	| 'client_credentials'
 	| 'urn:ietf:params:oauth:grant-type:device_code';
 
-export type Scope = 'openid' | 'profile' | 'email' | 'offline_access' | 'roles';
+export type Scope = 'openid' | 'profile' | 'email' | 'phone' | 'offline_access' | 'roles';
 
 export type Application = {
 	access_token_lifetime: number;
-	/** A native app in development may register Expo Go's exp:// addresses. */
-	allow_development_redirects: boolean;
 	allow_registration: boolean;
 	/**
 	 * The origins a browser may call the provider's endpoints from for this application. Empty, a
@@ -284,8 +282,6 @@ export type AndroidApp = {
  */
 export type ApplicationInput = {
 	access_token_lifetime?: number;
-	/** A native app in development may register Expo Go's exp:// addresses. */
-	allow_development_redirects?: boolean;
 	allow_registration?: boolean;
 	/**
 	 * The origins a browser may call the provider's endpoints from for this application. Empty, a
@@ -701,6 +697,42 @@ export type APIExchangeRule = {
 };
 
 /** A back-channel logout notice owed to an application, and how it went. */
+/** A mobile app's config.json (id-mobile-config, version 1): what its build ships, every value public. */
+export type MobileConfig = {
+	format: 'id-mobile-config';
+	version: 1;
+	issuer: string;
+	application: MobileConfigApplication;
+	android: MobileConfigAndroid;
+	ios: MobileConfigIOS;
+	social: MobileConfigSocial[];
+};
+
+export type MobileConfigApplication = {
+	client_id: string;
+	name: string;
+	redirect_uri: string;
+	scopes: string[];
+	native_sign_in: boolean;
+};
+
+export type MobileConfigAndroid = {
+	package: string;
+	play_cloud_project_number: string;
+};
+
+export type MobileConfigIOS = {
+	bundle_id: string;
+	team_id: string;
+};
+
+export type MobileConfigSocial = {
+	slug: string;
+	kind: SocialKind;
+	name: string;
+	app_client_id: string;
+};
+
 export type LogoutDelivery = {
 	created_at: string;
 	delivered_at: string | null;
@@ -848,6 +880,8 @@ export type SocialSpec = {
 	token_url: string;
 	userinfo_url: string;
 };
+
+export type AppPlatform = 'android' | 'ios';
 
 export type SocialProvider = {
 	allow_registration: boolean;

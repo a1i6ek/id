@@ -52,16 +52,14 @@ type applicationRequest struct {
 	BackchannelLogoutURI   *string   `json:"backchannel_logout_uri" validate:"omitnil,max=512"`
 	// A private_key_jwt client's public keys, as a JWK Set, or the address
 	// it publishes them at. Giving one clears the other.
-	JWKS                     *jwkSet `json:"jwks"`
-	JWKSURI                  *string `json:"jwks_uri" validate:"omitnil,max=512"`
-	IDTokenSignedResponseAlg *string `json:"id_token_signed_response_alg"`
-	// AllowDevelopmentRedirects lets a native app register exp:// addresses.
-	AllowDevelopmentRedirects *bool               `json:"allow_development_redirects"`
-	IOSAppIDs                 *[]string           `json:"ios_app_ids" validate:"omitnil,dive,max=255"`
-	AndroidApps               *[]model.AndroidApp `json:"android_apps"`
-	Scopes                    *[]string           `json:"scopes"`
-	RequirePushedRequests     *bool               `json:"require_pushed_authorization_requests"`
-	NativeSignIn              *bool               `json:"native_sign_in"`
+	JWKS                     *jwkSet             `json:"jwks"`
+	JWKSURI                  *string             `json:"jwks_uri" validate:"omitnil,max=512"`
+	IDTokenSignedResponseAlg *string             `json:"id_token_signed_response_alg"`
+	IOSAppIDs                *[]string           `json:"ios_app_ids" validate:"omitnil,dive,max=255"`
+	AndroidApps              *[]model.AndroidApp `json:"android_apps"`
+	Scopes                   *[]string           `json:"scopes"`
+	RequirePushedRequests    *bool               `json:"require_pushed_authorization_requests"`
+	NativeSignIn             *bool               `json:"native_sign_in"`
 	// App attestation of native sign-ins. The decryption key is written
 	// only: sent, it replaces the kept one, sealed; "" removes it.
 	AppAttestation               *string `json:"app_attestation"`

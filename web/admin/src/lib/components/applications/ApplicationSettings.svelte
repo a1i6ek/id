@@ -10,8 +10,9 @@
 		Button,
 		ConfirmDialog,
 		DangerZone,
-		Disclosure,
-		notify
+		TabList,
+		notify,
+		type Tab
 	} from '#lib/components/ui/index.js';
 	import { keys } from '#lib/query/index.js';
 	import { typedConfirmation } from '#lib/utils/format.js';
@@ -20,6 +21,7 @@
 	import GeneralSection from './settings/GeneralSection.svelte';
 	import GrantsSection from './settings/GrantsSection.svelte';
 	import LifetimesSection from './settings/LifetimesSection.svelte';
+	import MobileAppSection from './settings/MobileAppSection.svelte';
 	import NativeSignInSection from './settings/NativeSignInSection.svelte';
 	import RedirectsSection from './settings/RedirectsSection.svelte';
 	import RolesSection from './settings/RolesSection.svelte';
@@ -33,6 +35,28 @@
 	const form = new ApplicationForm();
 
 	let saving = $state(false);
+	let part = $state('general');
+
+	/** The settings in parts, each what one profile has; a save sends every part. */
+	const parts = $derived.by<Tab[]>(() => {
+		const profile = application.profile;
+		if (profile === 'machine') {
+			return [
+				{ value: 'general', label: 'General', icon: 'ri-information-line' },
+				{ value: 'tokens', label: 'Tokens', icon: 'ri-timer-line' }
+			];
+		}
+		return [
+			{ value: 'general', label: 'General', icon: 'ri-information-line' },
+			{ value: 'redirects', label: 'Redirects', icon: 'ri-arrow-go-back-line' },
+			...(profile === 'native'
+				? [{ value: 'mobile', label: 'Mobile app', icon: 'ri-smartphone-line' }]
+				: []),
+			{ value: 'sign-in', label: 'Sign-in', icon: 'ri-login-box-line' },
+			{ value: 'tokens', label: 'Tokens', icon: 'ri-timer-line' },
+			{ value: 'roles', label: 'Roles', icon: 'ri-shield-user-line' }
+		];
+	});
 	let confirmingDelete = $state(false);
 	let deleting = $state(false);
 
@@ -78,32 +102,25 @@
 	<!-- The fieldset is made again per application: Chrome does not lay a fieldset's container-query
 	     sections out again when siblings between them are removed. -->
 	{#key application.id}
+		<TabList tabs={parts} bind:value={part} label="Settings" />
 		<fieldset disabled={!editable}>
-			<GeneralSection {form} />
-
-			{#if !form.machine}
+			{#if part === 'general'}
+				<GeneralSection {form} />
+			{:else if part === 'redirects'}
 				<RedirectsSection {form} />
-			{/if}
-
-			<Disclosure
-				title="Advanced"
-				description={form.machine
-					? 'How long its tokens last. The default suits almost every service.'
-					: 'Grants, scopes, token lifetimes, the sign-in flow and roles. The defaults suit almost every app.'}
-			>
-				{#if !form.machine}
-					<GrantsSection {form} />
+			{:else if part === 'mobile'}
+				<MobileAppSection {form} />
+			{:else if part === 'sign-in'}
+				<SignInSection {form} />
+				{#if form.input.profile === 'native' || form.input.profile === 'desktop'}
+					<NativeSignInSection {form} />
 				{/if}
+				<GrantsSection {form} />
+			{:else if part === 'tokens'}
 				<LifetimesSection {form} />
-
-				{#if !form.machine}
-					<SignInSection {form} />
-					{#if form.input.profile === 'native' || form.input.profile === 'desktop'}
-						<NativeSignInSection {form} />
-					{/if}
-					<RolesSection {form} current={application} />
-				{/if}
-			</Disclosure>
+			{:else if part === 'roles'}
+				<RolesSection {form} current={application} />
+			{/if}
 		</fieldset>
 	{/key}
 

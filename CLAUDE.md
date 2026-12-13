@@ -103,7 +103,8 @@ every new case.
 - **Redirects** are exact-matched URIs (`Application.AllowsRedirect`; a
   desktop app's `127.0.0.1`/`[::1]` on any port, never `localhost`) or paths
   checked by `safePath` / `safeNext`. A `request` object or `registration`
-  parameter is refused, never ignored.
+  parameter is refused, never ignored. Expo Go's `exp://` is refused for
+  every application: a development build has the app's own scheme.
 - **Every client uses PKCE (S256)**, confidential ones too.
 - **Client profiles** (web, spa, native, desktop, machine; ADR 0005, 0012, 0013)
   decide what an application may use, applied on every save (`Normalize`,
@@ -136,7 +137,9 @@ every new case.
   (`CompareDummyPassword`); failures and taken addresses answer alike.
 - **Emailed-code sign-in** (`signin/logincode.go`, step `email_code`) is a
   way in of its own, not a check after the password; the default flow
-  offers it first, the password instead. It follows the phone sign-in's
+  offers it and the phone code first (both on by default; a phone code
+  shows once a channel is set up), the password instead. Applications that
+  sign people in start with the `phone` scope beside `email`. It follows the phone sign-in's
   rules: a code to any address, throttled per address and network, one per
   address per resend wait (`store.CreateLoginCode`); the account is looked
   up only once the code is proved, a new address makes one
@@ -199,6 +202,13 @@ every new case.
   both are verified here, against Apple's root (shipped) and the Play
   Console's keys (the decryption key sealed), never by calling out. Monitor
   counts (`native_attestations_total`) and refuses nothing.
+  **A mobile app's config.json** (`GET …/applications/:id/mobile-config`)
+  holds public values only (a test lists its keys); its `social` is
+  `federation.OfferedSocial`, the native start's own list, each with the
+  provider's client ID. A provider's own app redirects (Telegram's App
+  Link) are the app's to keep: the server stores none, and
+  `assetlinks.json` and `apple-app-site-association` publish only the
+  applications' builds, for passkeys.
 - **Introspection** answers a token's own confidential client, or one listed
   for the token's API (`api_introspectors`). **Token exchange** only as a
   `token_exchange_rules` row allows, never widening scopes or lifetime.
@@ -373,9 +383,11 @@ same change**, in both languages:
   `ads.css` holds its `--ds-*` tokens (generated, never edited),
   `themes.css` maps the panel's names onto them (page #fff light, #0f0f0f
   dark), and buttons (`.control`), fields, checkboxes, toggles, tabs,
-  tables, tags and lozenges follow its components' specs. Text is Fira
-  Sans and code Fira Code, both shipped (`fonts.css`, checked by
-  `fonts.spec.ts`). Type is set by role: `font: var(--font-heading-xl…xs)`
+  tables, tags and lozenges follow its components' specs. Text is Google
+  Sans and code Google Sans Code in every app, each app shipping its own
+  copy (`fonts.css`, checked by `fonts.spec.ts`); code is set with
+  `font-family: var(--font-family-mono)`, never a `font:` shorthand after
+  it. Type is set by role: `font: var(--font-heading-xl…xs)`
   (semibold, 24/32 to 12/16) and `--font-body-lg`, `--font-body`,
   `--font-body-sm` (regular), built from the `--font-size-*`,
   `--font-weight-*` and `--line-height-*` tokens; Stylelint refuses a raw

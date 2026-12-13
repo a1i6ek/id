@@ -37,7 +37,7 @@ Both cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` with the `__Host-` pre
 
 Every sign-in endpoint takes the handle as `request`. Without one, the person signs in to their account page only.
 
-### With an emailed code (the default)
+### With an emailed code (a default)
 
 ```bash
 # 1. Send a code. The answer is the same whether or not the address has an account.
@@ -79,7 +79,7 @@ curl -s https://id.example.com/api/v1/account/login \
 
 A wrong address and a wrong password answer alike (`invalid_credentials`), and an unknown address costs as long as a known one.
 
-### With a phone number
+### With a phone number (a default)
 
 ```bash
 curl -s https://id.example.com/api/v1/account/login/phone \

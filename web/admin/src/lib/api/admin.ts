@@ -15,6 +15,7 @@ import type {
 	APIIntrospector,
 	APIExchangeRule,
 	LogoutDelivery,
+	MobileConfig,
 	APILogEntry,
 	APIAccess,
 	APIInput,
@@ -519,6 +520,15 @@ export const applicationsApi = {
 			`/admin/applications/${id}/logout-deliveries`,
 			fetcher
 		),
+
+	/** A mobile app's config.json, for one Android package and one iOS app ID (else the first of each). */
+	mobileConfig: (id: string, builds: { android_package?: string; ios_app_id?: string } = {}) => {
+		const query = new URLSearchParams();
+		if (builds.android_package) query.set('android_package', builds.android_package);
+		if (builds.ios_app_id) query.set('ios_app_id', builds.ios_app_id);
+		const suffix = query.size > 0 ? `?${query}` : '';
+		return api.get<MobileConfig>(`/admin/applications/${id}/mobile-config${suffix}`);
+	},
 
 	apiAccess: (id: string, fetcher?: Fetch) =>
 		api.get<{ apis: APIAccess[] }>(`/admin/applications/${id}/apis`, fetcher),

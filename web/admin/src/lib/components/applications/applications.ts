@@ -185,6 +185,7 @@ export const scopes: { value: Scope; description: string }[] = [
 	{ value: 'openid', description: 'Sign in with OpenID Connect and get an ID token' },
 	{ value: 'profile', description: "The user's name" },
 	{ value: 'email', description: "The user's address and whether it is verified" },
+	{ value: 'phone', description: "The user's phone number and whether it is verified" },
 	{ value: 'offline_access', description: 'A refresh token, to stay signed in' },
 	{ value: 'roles', description: "The user's roles in this application" }
 ];
@@ -210,14 +211,13 @@ export function blank(profile: ApplicationProfile): ApplicationSettings {
 		redirect_uris: [],
 		post_logout_redirect_uris: [],
 		allowed_origins: [],
-		allow_development_redirects: false,
 		ios_app_ids: [],
 		android_apps: [],
 		backchannel_logout_uri: '',
 		jwks: null,
 		jwks_uri: '',
 		id_token_signed_response_alg: 'RS256',
-		scopes: machine ? [] : ['openid', 'profile', 'email'],
+		scopes: machine ? [] : ['openid', 'profile', 'email', 'phone'],
 		require_pushed_authorization_requests: false,
 		native_sign_in: false,
 		app_attestation: 'off',
@@ -259,3 +259,43 @@ export function lines(text: string): string[] {
 }
 
 export const ADMIN_CLI = 'admin-cli';
+
+/** A redirect URI's scheme when it is the app's own (a reverse domain name, so
+    with a dot, which https and Expo Go's exp never have), else ''. */
+export function privateUseScheme(uri: string): string {
+	const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(uri.trim())?.[1]?.toLowerCase() ?? '';
+	return scheme.includes('.') ? scheme : '';
+}
+
+/**
+ * What a mobile app's redirect URIs miss, as RFC 8252 §7.1 advises: one with
+ * the app's own scheme, the reverse domain of one of its packages or bundle
+ * IDs. Advice only: the server takes any reverse-domain scheme.
+ */
+export function redirectSchemeWarning(
+	redirects: string[],
+	androidPackages: string[],
+	iosAppIds: string[]
+): string | undefined {
+	const schemes = redirects.map(privateUseScheme).filter(Boolean);
+	if (schemes.length === 0) {
+		return 'No redirect URI uses the app’s own scheme, such as com.example.app:/oauth2redirect. A sign-in in the browser has nowhere in the app to come back to, and config.json cannot be exported.';
+	}
+
+	const builds = [...androidPackages, ...iosAppIds.map((id) => id.slice(id.indexOf('.') + 1))].map(
+		(id) => id.trim().toLowerCase()
+	);
+	if (builds.length === 0) return undefined;
+
+	const matches = schemes.some((scheme) =>
+		builds.some((build) => build === scheme || build.startsWith(`${scheme}.`))
+	);
+	return matches
+		? undefined
+		: `None of the app’s own schemes (${schemes.join(', ')}) is the reverse domain of one of its packages or bundle IDs. RFC 8252 advises one that is, such as ${builds[0]}:/oauth2redirect, so no other app claims it.`;
+}
+
+/** An application's builds as picker options, in the order it lists them. */
+export function buildChoices(builds: string[]): { value: string; label: string }[] {
+	return [...new Set(builds)].map((build) => ({ value: build, label: build }));
+}

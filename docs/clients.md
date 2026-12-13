@@ -199,9 +199,9 @@ view (RFC 8252) — or, for the organisation's own app, from its own screens
 - **Register:**
   - profile `native`;
   - a claimed `https` redirect (Universal Links or App Links), or a
-    private-use scheme such as `com.example.app:/callback`;
-  - Expo Go's `exp://` only while in development, with "Allow development
-    redirects" on.
+    private-use scheme such as `com.example.app:/callback`, which a
+    development build (Expo, Flutter, native) has too; Expo Go's `exp://`
+    is refused, since every app Expo Go runs answers it.
 - **Sign in:** as the SPA does, through the system browser, with PKCE; the
   sign-in library exchanges the code.
 - **Keep the tokens** in the platform's keychain or keystore.

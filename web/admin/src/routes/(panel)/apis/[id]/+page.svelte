@@ -4,7 +4,8 @@
 	import { resolve } from '$app/paths';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { pageTitle } from '#lib/brand.js';
-	import { Badge, CopyButton, Note, PageHeader, Tabs } from '#lib/components/ui/index.js';
+	import { DetailHeader, Note, Tabs, Tag, Thumb } from '#lib/components/ui/index.js';
+	import { apiIcon } from '#lib/components/apis/scopes.js';
 	import { can } from '#lib/permissions.js';
 	import { apiOptions } from '#lib/query/index.js';
 	import ApiApplications from '#lib/components/apis/ApiApplications.svelte';
@@ -49,8 +50,9 @@
 			icon: 'ri-apps-line',
 			count: api.application_count
 		},
+		{ value: 'trust', label: 'Introspection and exchange', icon: 'ri-exchange-line' },
 		{ value: 'validation', label: 'Token validation', icon: 'ri-code-s-slash-line' },
-		{ value: 'advanced', label: 'Advanced', icon: 'ri-settings-3-line' },
+		{ value: 'settings', label: 'Settings', icon: 'ri-settings-3-line' },
 		{ value: 'logs', label: 'Logs', icon: 'ri-file-list-line' }
 	]);
 </script>
@@ -58,40 +60,33 @@
 <svelte:head><title>{pageTitle(api.name, 'APIs')}</title></svelte:head>
 
 <div class="page">
-	<div class="heading">
-		<PageHeader crumbs={['Dashboard', { label: 'APIs', href: resolve('/(panel)/apis') }, api.name]}>
-			{#snippet meta()}
-				{#if api.enforce_roles}
-					<Badge tone="success">
-						<i class="ri-shield-check-line" style:font-size="12px" aria-hidden="true"></i>
-						Role-based access
-					</Badge>
-				{/if}
-				{#if api.system}
-					<Badge>Built-in</Badge>
-				{/if}
-				<Badge>{api.signing_algorithm}</Badge>
-			{/snippet}
-		</PageHeader>
+	<DetailHeader
+		trail={[{ label: 'APIs', href: resolve('/(panel)/apis') }]}
+		title={api.name}
+		identifier={{ value: api.identifier, label: 'Identifier (audience)' }}
+		description={api.description || undefined}
+	>
+		{#snippet mark()}
+			<Thumb icon={apiIcon(api)} size="lg" />
+		{/snippet}
+		{#snippet tags()}
+			{#if api.system}
+				<Tag tone="neutral">Built-in</Tag>
+			{/if}
+			<Tag tone={api.enforce_roles ? 'success' : 'neutral'} dot>
+				{api.enforce_roles ? 'Access by roles' : 'Access by application'}
+			</Tag>
+		{/snippet}
+	</DetailHeader>
 
-		<div class="identifier">
-			<code title="Identifier (audience)">{api.identifier}</code>
-			<CopyButton value={api.identifier} label="identifier" />
-		</div>
-
-		{#if api.description}
-			<p class="description">{api.description}</p>
-		{/if}
-
-		{#if api.system}
-			<Note>
-				{api.system === 'admin'
-					? 'This is the server’s own admin API. Its scopes are the admin permissions: allow an application some of them — such as admin-cli — and its client credentials token can call the matching admin routes.'
-					: 'This is the server’s own account API. An application allowed its scopes can call a signed-in user’s account routes with that user’s access token.'}
-				Its identifier and scopes are the server’s, and it cannot be deleted.
-			</Note>
-		{/if}
-	</div>
+	{#if api.system}
+		<Note>
+			{api.system === 'admin'
+				? 'This is the server’s own admin API. Its scopes are the admin permissions: allow an application some of them — such as admin-cli — and its client credentials token can call the matching admin routes.'
+				: 'This is the server’s own account API. An application allowed its scopes can call a signed-in user’s account routes with that user’s access token.'}
+			Its identifier and scopes are the server’s, and it cannot be deleted.
+		</Note>
+	{/if}
 
 	<Tabs {tabs} bind:value={() => tab, show} label="API sections">
 		{#snippet panel(value)}
@@ -109,10 +104,11 @@
 						title="Check its tokens"
 						description="How this API checks the access tokens it is sent, in each language: made from its identifier, issuer, signing algorithm and scopes."
 					/>
-				{:else if value === 'advanced'}
-					<ApiSettings {api} {editable} />
+				{:else if value === 'trust'}
 					<ApiIntrospectors {api} {editable} />
 					<ApiExchangeRules {api} {editable} />
+				{:else if value === 'settings'}
+					<ApiSettings {api} {editable} />
 					{#if editable}
 						<div class="danger"><ApiDelete {api} /></div>
 					{/if}
@@ -133,38 +129,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-4);
-	}
-
-	.heading {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-1);
-	}
-
-	.heading :global(.meta i) {
-		margin-right: var(--nudge-2);
-		vertical-align: -1px;
-	}
-
-	.identifier {
-		display: flex;
-		align-items: center;
-		gap: var(--space-1);
-		min-width: 0;
-	}
-
-	.identifier code {
-		overflow-wrap: anywhere;
-		color: var(--color-text-hint);
-		font-family: var(--font-family-mono);
-		font-size: var(--font-size-md);
-	}
-
-	.description {
-		margin: var(--space-1) 0 0;
-		max-width: 75ch;
-		color: var(--color-text-hint);
-		font-size: var(--font-size-md);
 	}
 
 	.panel {

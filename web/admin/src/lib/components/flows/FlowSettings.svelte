@@ -171,48 +171,50 @@
 
 <form onsubmit={save}>
 	<fieldset disabled={!editable}>
-		<Panel title="About this flow" icon="ri-information-line">
-			<FieldGrid>
-				<Input
-					label="Name"
-					value={draft.name}
-					oninput={(event) => rename(event.currentTarget.value)}
-					maxlength={100}
-					required
-				/>
-				<Input
-					label="Identifier"
-					bind:value={draft.slug}
-					oninput={() => (slugTouched = true)}
-					readOnly={!creating}
-					maxlength={64}
-					hint={creating
-						? 'Lower case letters, numbers and dashes. It cannot change later.'
-						: 'Set when the flow was made.'}
-				/>
-			</FieldGrid>
-			<Textarea label="Description" bind:value={draft.description} maxlength={500} rows={2} />
+		<div class="wide">
+			<Panel title="About this flow" icon="ri-information-line">
+				<FieldGrid>
+					<Input
+						label="Name"
+						value={draft.name}
+						oninput={(event) => rename(event.currentTarget.value)}
+						maxlength={100}
+						required
+					/>
+					<Input
+						label="Identifier"
+						bind:value={draft.slug}
+						oninput={() => (slugTouched = true)}
+						readOnly={!creating}
+						maxlength={64}
+						hint={creating
+							? 'Lower case letters, numbers and dashes. It cannot change later.'
+							: 'Set when the flow was made.'}
+					/>
+				</FieldGrid>
+				<Textarea label="Description" bind:value={draft.description} maxlength={500} rows={2} />
 
-			<SwitchField
-				label="On"
-				description={draft.is_default
-					? 'The default flow is always on.'
-					: 'Off, its applications fall back to the default flow.'}
-				bind:checked={draft.is_enabled}
-				disabled={draft.is_default}
-			/>
-			<SwitchField
-				label="Default flow"
-				description={!creating && flow!.is_default
-					? 'Applications with no flow of their own use this one. Make another flow the default to change it.'
-					: 'Applications with no flow of their own use the default.'}
-				bind:checked={draft.is_default}
-				disabled={!creating && flow!.is_default}
-				onChange={(on) => {
-					if (on) draft.is_enabled = true;
-				}}
-			/>
-		</Panel>
+				<SwitchField
+					label="On"
+					description={draft.is_default
+						? 'The default flow is always on.'
+						: 'Off, its applications fall back to the default flow.'}
+					bind:checked={draft.is_enabled}
+					disabled={draft.is_default}
+				/>
+				<SwitchField
+					label="Default flow"
+					description={!creating && flow!.is_default
+						? 'Applications with no flow of their own use this one. Make another flow the default to change it.'
+						: 'Applications with no flow of their own use the default.'}
+					bind:checked={draft.is_default}
+					disabled={!creating && flow!.is_default}
+					onChange={(on) => {
+						if (on) draft.is_enabled = true;
+					}}
+				/>
+			</Panel>
+		</div>
 
 		<Panel title="Signing in" icon="ri-login-box-line">
 			<SwitchField
@@ -392,6 +394,23 @@
 		margin: 0;
 		padding: 0;
 		border: 0;
+	}
+
+	/* Side by side where there is room: each panel is a handful of switches. */
+	@container (min-width: 60rem) {
+		fieldset {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: start;
+		}
+
+		.wide {
+			grid-column: 1 / -1;
+		}
+	}
+
+	form {
+		container-type: inline-size;
 	}
 
 	.problem {

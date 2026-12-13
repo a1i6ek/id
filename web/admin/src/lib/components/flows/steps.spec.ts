@@ -15,6 +15,7 @@ describe('a flow edited with switches', () => {
 		expect(withStep(NEW_FLOW.steps, 'social', false)).toEqual([
 			'identifier',
 			'email_code',
+			'phone_code',
 			'password'
 		]);
 	});

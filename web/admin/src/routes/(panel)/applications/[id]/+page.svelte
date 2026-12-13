@@ -4,7 +4,8 @@
 	import { resolve } from '$app/paths';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { ADMIN_API_PATH, pageTitle } from '#lib/brand.js';
-	import { Badge, CopyButton, PageHeader, Tabs, type Tab } from '#lib/components/ui/index.js';
+	import { DetailHeader, Tabs, Tag, type Tab } from '#lib/components/ui/index.js';
+	import ApplicationMark from '#lib/components/applications/ApplicationMark.svelte';
 	import { can } from '#lib/permissions.js';
 	import { applicationAccessOptions, applicationOptions } from '#lib/query/index.js';
 	import ApplicationActivity from '#lib/components/applications/ApplicationActivity.svelte';
@@ -14,6 +15,7 @@
 	import ApplicationSettings from '#lib/components/applications/ApplicationSettings.svelte';
 	import ClientSetup from '#lib/components/applications/ClientSetup.svelte';
 	import MachineSetup from '#lib/components/applications/MachineSetup.svelte';
+	import MobileConfigExport from '#lib/components/applications/MobileConfigExport.svelte';
 	import TokenPreviewPanel from '#lib/components/applications/TokenPreviewPanel.svelte';
 	import { profiles } from '#lib/components/applications/applications.js';
 	import type { PageData } from './$types';
@@ -61,34 +63,27 @@
 <svelte:head><title>{pageTitle(application.name, 'Applications')}</title></svelte:head>
 
 <div class="page">
-	<div class="heading">
-		<PageHeader
-			crumbs={[
-				'Dashboard',
-				{ label: 'Applications', href: resolve('/(panel)/applications') },
-				application.name
-			]}
-		>
-			{#snippet meta()}
-				<Badge>
-					<i class={kind.icon} style:font-size="12px" aria-hidden="true"></i>
-					{kind.label}
-				</Badge>
-				{#if !application.is_enabled}
-					<Badge>Disabled</Badge>
-				{/if}
-			{/snippet}
-		</PageHeader>
-
-		<div class="identifier">
-			<code title="Client ID">{application.client_id}</code>
-			<CopyButton value={application.client_id} label="client ID" />
-		</div>
-
-		{#if application.description}
-			<p class="description">{application.description}</p>
-		{/if}
-	</div>
+	<DetailHeader
+		trail={[{ label: 'Applications', href: resolve('/(panel)/applications') }]}
+		title={application.name}
+		identifier={{ value: application.client_id, label: 'Client ID' }}
+		description={application.description || undefined}
+	>
+		{#snippet mark()}
+			<ApplicationMark {application} size="lg" />
+		{/snippet}
+		{#snippet tags()}
+			<Tag tone="neutral">{kind.label}</Tag>
+			<Tag tone={application.is_enabled ? 'success' : 'neutral'} dot>
+				{application.is_enabled ? 'Enabled' : 'Disabled'}
+			</Tag>
+		{/snippet}
+		{#snippet actions()}
+			{#if application.profile === 'native'}
+				<MobileConfigExport {application} />
+			{/if}
+		{/snippet}
+	</DetailHeader>
 
 	<Tabs {tabs} bind:value={() => tab, show} label="Application sections">
 		{#snippet panel(value)}
@@ -124,38 +119,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-4);
-	}
-
-	.heading {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-1);
-	}
-
-	.heading :global(.meta i) {
-		margin-right: var(--nudge-2);
-		vertical-align: -1px;
-	}
-
-	.identifier {
-		display: flex;
-		align-items: center;
-		gap: var(--space-1);
-		min-width: 0;
-	}
-
-	.identifier code {
-		overflow-wrap: anywhere;
-		color: var(--color-text-hint);
-		font-family: var(--font-family-mono);
-		font-size: var(--font-size-md);
-	}
-
-	.description {
-		margin: var(--space-1) 0 0;
-		max-width: 75ch;
-		color: var(--color-text-hint);
-		font-size: var(--font-size-md);
 	}
 
 	.panel {

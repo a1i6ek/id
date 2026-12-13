@@ -5,6 +5,7 @@ import (
 	"crypto/subtle"
 	"errors"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -36,6 +37,16 @@ func (s *Service) SocialButtons(ctx context.Context) ([]SocialButton, error) {
 	}
 
 	return buttons, nil
+}
+
+// OfferedSocial is the providers a sign-in under these options offers: every
+// enabled one, when the flow signs people in and has the social step. The
+// native sign-in lists them, and a mobile app's config.json carries them.
+func (s *Service) OfferedSocial(ctx context.Context, options model.PublicLoginOptions) ([]SocialButton, error) {
+	if !options.AllowSignIn || !slices.Contains(options.Steps, model.StepSocial) {
+		return []SocialButton{}, nil
+	}
+	return s.SocialButtons(ctx)
 }
 
 func (s *Service) StartSocial(ctx context.Context, slug, request, next string) (string, string, error) {
