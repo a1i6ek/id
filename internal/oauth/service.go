@@ -6,12 +6,14 @@
 package oauth
 
 import (
+	"crypto/x509"
 	"log/slog"
 	"net/http"
 	"time"
 
 	"github.com/a1i6ek/id/internal/authreq"
 	"github.com/a1i6ek/id/internal/config"
+	"github.com/a1i6ek/id/internal/crypto/attest"
 	"github.com/a1i6ek/id/internal/crypto/jose"
 	"github.com/a1i6ek/id/internal/outbound"
 	"github.com/a1i6ek/id/internal/signin"
@@ -47,6 +49,10 @@ type Service struct {
 	authreq *authreq.Service
 	signin  *signin.Service
 
+	// appleRoots are what an App Attest key's certificate chains to:
+	// Apple's App Attestation root.
+	appleRoots *x509.CertPool
+
 	now func() time.Time
 }
 
@@ -63,6 +69,13 @@ func New(cfg config.Config, st *store.Store, sealer *jose.Sealer, keys *signing.
 		clientKeys:    outbound.NewKeySets(clientKeysLifetime, clientKeysTimeout),
 		authreq:       requests,
 		signin:        signIn,
+		appleRoots:    attest.AppleRoots(),
 		now:           time.Now,
 	}
+}
+
+// TrustAppleRoots replaces Apple's App Attestation root, for a test: Apple
+// signs no attestation a test can make.
+func (s *Service) TrustAppleRoots(roots *x509.CertPool) {
+	s.appleRoots = roots
 }

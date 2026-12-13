@@ -12,7 +12,9 @@ const GRAMMARS = {
 	http: () => import('shiki/langs/http.mjs'),
 	go: () => import('shiki/langs/go.mjs'),
 	ts: () => import('shiki/langs/typescript.mjs'),
-	js: () => import('shiki/langs/javascript.mjs')
+	js: () => import('shiki/langs/javascript.mjs'),
+	swift: () => import('shiki/langs/swift.mjs'),
+	kotlin: () => import('shiki/langs/kotlin.mjs')
 } as const;
 
 const LANGUAGE_NAMES: Record<string, string> = {
@@ -22,7 +24,9 @@ const LANGUAGE_NAMES: Record<string, string> = {
 	http: 'HTTP',
 	go: 'Go',
 	ts: 'TypeScript',
-	js: 'JavaScript'
+	js: 'JavaScript',
+	swift: 'Swift',
+	kotlin: 'Kotlin'
 };
 
 const SHIKI_IDS: Record<keyof typeof GRAMMARS, string> = {
@@ -32,7 +36,9 @@ const SHIKI_IDS: Record<keyof typeof GRAMMARS, string> = {
 	http: 'http',
 	go: 'go',
 	ts: 'typescript',
-	js: 'javascript'
+	js: 'javascript',
+	swift: 'swift',
+	kotlin: 'kotlin'
 };
 
 let loading: Promise<HighlighterCore> | undefined;

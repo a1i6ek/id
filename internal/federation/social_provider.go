@@ -15,6 +15,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -258,6 +259,28 @@ func providerPhone(sent string) string {
 // place of a signature check. Either way its claims are held to this client,
 // the expected issuer, the nonce this sign-in sent, and the clock.
 func (s *Service) idTokenClaims(ctx context.Context, provider *model.SocialProvider, idToken, nonce string) (map[string]any, error) {
+	rules := tokenRules{audiences: []string{provider.ClientID}}
+	// Kinds with a known provider must name its issuer; per-installation kinds
+	// have none to check.
+	if want := provider.Spec().IDTokenIssuer; want != "" {
+		rules.issuers = []string{want}
+	}
+
+	return s.checkIDToken(ctx, provider, idToken, nonce, rules)
+}
+
+// tokenRules are what an id_token is held to beyond its nonce and clock.
+type tokenRules struct {
+	// audiences: aud has one of them, and azp, when present, is one.
+	audiences []string
+	// issuers: iss is one of them; nothing is checked when empty.
+	issuers []string
+	// signed refuses a token whose provider publishes no keys, where
+	// otherwise the TLS of the token endpoint it came from would vouch.
+	signed bool
+}
+
+func (s *Service) checkIDToken(ctx context.Context, provider *model.SocialProvider, idToken, nonce string, rules tokenRules) (map[string]any, error) {
 	if idToken == "" {
 		s.log.Error("a social provider gave no id_token", "provider", provider.Slug)
 		return nil, authreq.ErrSocialUpstream
@@ -270,24 +293,24 @@ func (s *Service) idTokenClaims(ctx context.Context, provider *model.SocialProvi
 				"provider", provider.Slug, "error", err)
 			return nil, authreq.ErrSocialUpstream
 		}
+	} else if rules.signed {
+		return nil, authreq.ErrSocialUpstream
 	} else if err := unverifiedClaims(idToken, &claims); err != nil {
 		return nil, authreq.ErrSocialUpstream
 	}
 
-	if !audienceHas(claims["aud"], provider.ClientID) {
+	if !slices.ContainsFunc(rules.audiences, func(audience string) bool { return audienceHas(claims["aud"], audience) }) {
 		s.log.Error("a social provider's id_token was for another client", "provider", provider.Slug)
 		return nil, authreq.ErrSocialUpstream
 	}
 
-	// Kinds with a known provider must name its issuer; per-installation kinds
-	// have none to check.
-	if want := provider.Spec().IDTokenIssuer; want != "" && claimString(claims, "iss") != want {
+	if len(rules.issuers) > 0 && !slices.Contains(rules.issuers, claimString(claims, "iss")) {
 		s.log.Error("a social provider's id_token named another issuer",
-			"provider", provider.Slug, "issuer", claimString(claims, "iss"), "want", want)
+			"provider", provider.Slug, "issuer", claimString(claims, "iss"), "want", rules.issuers)
 		return nil, authreq.ErrSocialUpstream
 	}
 
-	if azp := claimString(claims, "azp"); azp != "" && azp != provider.ClientID {
+	if azp := claimString(claims, "azp"); azp != "" && !slices.Contains(rules.audiences, azp) {
 		s.log.Error("a social provider's id_token was authorised for another client", "provider", provider.Slug)
 		return nil, authreq.ErrSocialUpstream
 	}

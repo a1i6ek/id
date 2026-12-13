@@ -89,7 +89,8 @@ every new case.
   successor for the reuse grace.
 - **Single use is one conditional UPDATE** (`… WHERE used_at IS NULL`, checked
   by `RowsAffected`): codes (emailed and phone), refresh tokens, PAR handles, device approvals,
-  passkey ceremonies, client assertion `jti`s. A replayed code
+  passkey ceremonies, client assertion `jti`s, app attestation challenges;
+  an App Attest key's counter only rises (`AdvanceAppAttestKey`). A replayed code
   revokes what it issued; a replayed refresh token revokes its family, unless
   within `model.RefreshReuseGrace` (30 s), when it gets the same successor.
 - **Session cookies** are read only through `session.Token`, `UserToken` or
@@ -180,7 +181,24 @@ every new case.
   mails the account.
 - **Only the person, in their browser,** answers Consent, Agreements and
   device prompts or changes two-step settings: these refuse tokens, and a
-  pending page answers only the session `finish` recorded.
+  pending page answers only the session `finish` recorded. The one exception
+  is native sign-in (ADR 0027).
+- **Native sign-in** (`/api/v1/native`, `http/native`, `oauth/native.go`):
+  only a native or desktop application whose `native_sign_in` the panel
+  turned on, through the same `signin` use cases, throttles and flow as the
+  sign-in page, with no cookie. Its requests are stored `native`; only those
+  are answered there (`NativePending`), and only that API hands the code back
+  in JSON, still bound to the app's PKCE challenge. Its Agreements and
+  Consent are answered on the app's screen for the session bound to the
+  request. A provider SDK's id_token is taken only for kinds with published
+  keys and an issuer (`SocialSpec.NativeTokens`), held to the provider's
+  client IDs (`native_client_ids`) and a nonce derived from the handle.
+  **App attestation** (`app_attestation`: off, monitor, required;
+  `oauth/attestation.go`, `crypto/attest`) holds the start to App Attest or
+  Play Integrity over a challenge taken once, before anything is checked;
+  both are verified here, against Apple's root (shipped) and the Play
+  Console's keys (the decryption key sealed), never by calling out. Monitor
+  counts (`native_attestations_total`) and refuses nothing.
 - **Introspection** answers a token's own confidential client, or one listed
   for the token's API (`api_introspectors`). **Token exchange** only as a
   `token_exchange_rules` row allows, never widening scopes or lifetime.
@@ -301,7 +319,7 @@ same change**, in both languages:
 - **Where:** one Markdown file per article, `src/content/en/<slug>.md` and
   the same `<slug>` in `src/content/ru/`, with the same `section`, `order`
   and `icon` in the front matter. Reference tables live in
-  `provider-endpoints`, `account-api` and `admin-*`; how-tos in `tokens`,
+  `provider-endpoints`, `account-api` and `admin-*`; how-tos in `tokens`, `mobile-apps`,
   `sessions`, `registration`, `roles`, `admin-api` and `validating-tokens`.
 - **Writing:** every route as inline code, `` `METHOD /path` ``, with the
   router's own parameters (`:id`); examples use `https://id.example.com` (the
@@ -309,7 +327,7 @@ same change**, in both languages:
   languages. A Russian heading another article links to keeps the English id
   (`## Обновление токена {#refreshing-a-token}`), and links stay in their
   language (`/ru/tokens#…`). Code blocks are `bash`, `sh`, `json`, `http`,
-  `go`, `ts`, `js` or `text` (an unknown one fails the build); callouts are
+  `go`, `ts`, `js`, `swift`, `kotlin` or `text` (an unknown one fails the build); callouts are
   `> [!NOTE]`, `TIP`, `WARNING`, `DANGER`.
 - **What checks it:** `TestEveryRouteIsDocumented` (`internal/http`) fails
   when a served route is missing from either language, or an article names

@@ -46,6 +46,13 @@ type applicationResponse struct {
 	IDTokenSignedResponseAlg  string           `json:"id_token_signed_response_alg"`
 	Scopes                    []string         `json:"scopes"`
 	RequirePushedRequests     bool             `json:"require_pushed_authorization_requests"`
+	NativeSignIn              bool             `json:"native_sign_in"`
+
+	AppAttestation                string `json:"app_attestation"`
+	AttestationAllowsDevelopment  bool   `json:"attestation_allows_development"`
+	HasPlayIntegrityDecryptionKey bool   `json:"has_play_integrity_decryption_key"`
+	PlayIntegrityVerificationKey  string `json:"play_integrity_verification_key"`
+	PlayIntegrityDeviceVerdict    string `json:"play_integrity_device_verdict"`
 
 	AccessTokenLifetime      int `json:"access_token_lifetime"`
 	IDTokenLifetime          int `json:"id_token_lifetime"`
@@ -105,19 +112,26 @@ func newApplicationResponse(app model.Application, roles int64, issuer string) a
 		IDTokenSignedResponseAlg:  app.IDTokenSigningAlg,
 		Scopes:                    nonNil(app.Scopes),
 		RequirePushedRequests:     app.RequirePushedRequests,
-		AccessTokenLifetime:       app.AccessTokenLifetime,
-		IDTokenLifetime:           app.IDTokenLifetime,
-		RefreshTokenLifetime:      app.RefreshTokenLifetime,
-		RefreshTokenIdleLifetime:  app.RefreshTokenIdleLifetime,
-		AssertRoles:               app.AssertRoles,
-		RequireRoleAssignment:     app.RequireRoleAssignment,
-		IsEnabled:                 app.IsEnabled,
-		AllowRegistration:         app.AllowRegistration,
-		LoginFlowID:               app.LoginFlowID,
-		LastUsedAt:                app.LastUsedAt,
-		RoleCount:                 roles,
-		CreatedAt:                 app.CreatedAt,
-		UpdatedAt:                 app.UpdatedAt,
+		NativeSignIn:              app.NativeSignIn,
+
+		AppAttestation:                string(app.AppAttestation),
+		AttestationAllowsDevelopment:  app.AttestationAllowsDevelopment,
+		HasPlayIntegrityDecryptionKey: len(app.PlayIntegrityDecryptionKey) > 0,
+		PlayIntegrityVerificationKey:  app.PlayIntegrityVerificationKey,
+		PlayIntegrityDeviceVerdict:    string(app.PlayIntegrityDeviceVerdict),
+		AccessTokenLifetime:           app.AccessTokenLifetime,
+		IDTokenLifetime:               app.IDTokenLifetime,
+		RefreshTokenLifetime:          app.RefreshTokenLifetime,
+		RefreshTokenIdleLifetime:      app.RefreshTokenIdleLifetime,
+		AssertRoles:                   app.AssertRoles,
+		RequireRoleAssignment:         app.RequireRoleAssignment,
+		IsEnabled:                     app.IsEnabled,
+		AllowRegistration:             app.AllowRegistration,
+		LoginFlowID:                   app.LoginFlowID,
+		LastUsedAt:                    app.LastUsedAt,
+		RoleCount:                     roles,
+		CreatedAt:                     app.CreatedAt,
+		UpdatedAt:                     app.UpdatedAt,
 	}
 }
 

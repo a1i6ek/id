@@ -14,6 +14,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/a1i6ek/id/internal/brand"
+	"github.com/a1i6ek/id/internal/crypto/jose"
 	"github.com/a1i6ek/id/internal/http/audit"
 	"github.com/a1i6ek/id/internal/http/respond"
 	"github.com/a1i6ek/id/internal/http/session"
@@ -22,9 +23,10 @@ import (
 )
 
 type Handler struct {
-	store *store.Store
-	audit audit.Recorder
-	log   *slog.Logger
+	store  *store.Store
+	sealer *jose.Sealer
+	audit  audit.Recorder
+	log    *slog.Logger
 
 	issuer string
 }
@@ -32,13 +34,14 @@ type Handler struct {
 // Deps are what the handler is built from.
 type Deps struct {
 	Store  *store.Store
+	Sealer *jose.Sealer
 	Audit  audit.Recorder
 	Log    *slog.Logger
 	Issuer string // is ID_ISSUER, which tokens name the server by
 }
 
 func New(deps Deps) *Handler {
-	return &Handler{store: deps.Store, audit: deps.Audit, log: deps.Log, issuer: deps.Issuer}
+	return &Handler{store: deps.Store, sealer: deps.Sealer, audit: deps.Audit, log: deps.Log, issuer: deps.Issuer}
 }
 
 // List returns a page of the applications the administrator can see, sorted
@@ -104,6 +107,10 @@ func (h *Handler) Create(c *gin.Context) {
 
 	made := model.NewApplication(model.Profile(strings.TrimSpace(req.Profile)))
 	app := &made
+	if err := req.sealPlayKey(h.sealer, app); err != nil {
+		respond.Failure(c, h.log, err, "sealing an application's Play Integrity key failed")
+		return
+	}
 	if err := req.applyTo(app, true); err != nil {
 		respond.Failure(c, h.log, err, "checking an application failed")
 		return
@@ -155,6 +162,10 @@ func (h *Handler) Update(c *gin.Context) {
 	}
 
 	before := *app
+	if err := req.sealPlayKey(h.sealer, app); err != nil {
+		respond.Failure(c, h.log, err, "sealing an application's Play Integrity key failed")
+		return
+	}
 	if err := req.applyTo(app, false); err != nil {
 		respond.Failure(c, h.log, err, "checking an application failed")
 		return

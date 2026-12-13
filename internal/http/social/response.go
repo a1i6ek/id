@@ -23,7 +23,8 @@ type providerResponse struct {
 	KeyID         string `json:"key_id"`
 	HasPrivateKey bool   `json:"has_private_key"`
 
-	Scopes []string `json:"scopes"`
+	Scopes          []string `json:"scopes"`
+	NativeClientIDs []string `json:"native_client_ids"`
 
 	// TokenAuth is what the record says, which may be empty; TokenAuthUsed is
 	// what that comes to, the kind's own default included.
@@ -53,6 +54,11 @@ func newProviderResponse(provider model.SocialProvider, issuer string, identitie
 		scopes = []string{}
 	}
 
+	nativeClientIDs := []string(provider.NativeClientIDs)
+	if nativeClientIDs == nil {
+		nativeClientIDs = []string{}
+	}
+
 	return providerResponse{
 		ID:                 provider.ID.String(),
 		Kind:               provider.Kind,
@@ -64,6 +70,7 @@ func newProviderResponse(provider model.SocialProvider, issuer string, identitie
 		KeyID:              provider.KeyID,
 		HasPrivateKey:      len(provider.PrivateKey) > 0,
 		Scopes:             scopes,
+		NativeClientIDs:    nativeClientIDs,
 		TokenAuth:          provider.TokenAuth,
 		TokenAuthUsed:      provider.TokenAuthMethod(),
 		AuthorizeURL:       provider.AuthorizeURL,

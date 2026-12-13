@@ -35,6 +35,8 @@ var expiring = []any{
 	&model.SSOLogin{},
 	&model.SAMLAssertion{},
 	&model.ClientAssertion{},
+	&model.AppChallenge{},
+	&model.AppAttestKey{},
 	&model.TokenRevocation{},
 	&model.SignInThrottle{},
 }

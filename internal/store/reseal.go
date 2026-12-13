@@ -26,6 +26,7 @@ func (c SealedColumn) Where(key string) jose.Context {
 var SealedColumns = []SealedColumn{
 	{Table: "server_secrets", Column: "value", Key: "name"},
 	{Table: "signing_keys", Column: "private_key", Key: "kid"},
+	{Table: "applications", Column: "play_integrity_decryption_key", Key: "id"},
 	{Table: "social_providers", Column: "client_secret", Key: "id"},
 	{Table: "social_providers", Column: "private_key", Key: "id"},
 	{Table: "sso_connections", Column: "client_secret", Key: "id"},

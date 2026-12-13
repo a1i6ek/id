@@ -49,6 +49,12 @@ type SocialProvider struct {
 
 	// Apple's client secret is a JWT signed per request with the team's key;
 	// PrivateKey is the .p8 contents, sealed.
+	// NativeClientIDs are the provider's client ids of the organisation's
+	// own apps (an iOS or Android client, an Apple bundle id), whose
+	// id_tokens the native sign-in API takes beside those for ClientID (ADR
+	// 0027). Only kinds that publish their keys (SocialSpec.NativeTokens).
+	NativeClientIDs StringList `gorm:"type:jsonb;serializer:json" json:"native_client_ids"`
+
 	TeamID     string `gorm:"size:64;not null;default:''" json:"team_id"`
 	KeyID      string `gorm:"size:64;not null;default:''" json:"key_id"`
 	PrivateKey []byte `gorm:"type:bytea" json:"-"`
@@ -176,6 +182,14 @@ type SocialSpec struct {
 
 	IDTokenIssuer string `json:"-"`
 
+	// AppTokens says the native sign-in takes an id_token from this kind's
+	// own app SDK (ADR 0027), which the panel then asks app client ids for.
+	AppTokens bool `json:"app_tokens"`
+
+	// NativeIssuers are the issuers an id_token from the provider's own app
+	// sign-in may name, where IDTokenIssuer is not set (Google writes two).
+	NativeIssuers []string `json:"-"`
+
 	// JWKSURL is where the provider publishes the keys its id_tokens are
 	// signed with. With it, an id_token the identity is read from has its
 	// signature checked; without it, only the TLS of the token endpoint
@@ -212,13 +226,15 @@ type SocialSpec struct {
 
 var SocialSpecs = []SocialSpec{
 	{
-		Kind:         SocialGoogle,
-		Label:        "Google",
-		AuthorizeURL: "https://accounts.google.com/o/oauth2/v2/auth",
-		TokenURL:     "https://oauth2.googleapis.com/token",
-		UserInfoURL:  "https://openidconnect.googleapis.com/v1/userinfo",
-		JWKSURL:      "https://www.googleapis.com/oauth2/v3/certs",
-		Scopes:       []string{"openid", "email", "profile"},
+		Kind:          SocialGoogle,
+		Label:         "Google",
+		AuthorizeURL:  "https://accounts.google.com/o/oauth2/v2/auth",
+		TokenURL:      "https://oauth2.googleapis.com/token",
+		UserInfoURL:   "https://openidconnect.googleapis.com/v1/userinfo",
+		JWKSURL:       "https://www.googleapis.com/oauth2/v3/certs",
+		NativeIssuers: []string{"https://accounts.google.com", "accounts.google.com"},
+		AppTokens:     true,
+		Scopes:        []string{"openid", "email", "profile"},
 		Claims: SocialClaims{
 			Subject:       "sub",
 			Email:         "email",
@@ -248,6 +264,7 @@ var SocialSpecs = []SocialSpec{
 		},
 		IdentityInIDToken: true,
 		IDTokenIssuer:     "https://appleid.apple.com",
+		AppTokens:         true,
 		// Asking for a name or an address makes Apple post the answer back
 		// instead of redirecting with it in the query.
 		AuthorizeParams: map[string]string{"response_mode": "form_post"},
@@ -317,6 +334,7 @@ var SocialSpecs = []SocialSpec{
 		},
 		IdentityInIDToken: true,
 		IDTokenIssuer:     "https://oauth.telegram.org",
+		AppTokens:         true,
 		PhoneProved:       true,
 		PKCE:              true,
 		TokenAuth:         SocialTokenAuthBasic,
@@ -345,6 +363,24 @@ var SocialSpecs = []SocialSpec{
 		Docs:           "https://openid.net/developers/how-connect-works/",
 	},
 }
+
+// TokenIssuers are the issuers an id_token handed over by an app may name.
+func (s SocialSpec) TokenIssuers() []string {
+	if s.IDTokenIssuer != "" {
+		return []string{s.IDTokenIssuer}
+	}
+	return s.NativeIssuers
+}
+
+// NativeTokens says an id_token from the provider's own app sign-in can be
+// checked here: its keys are published and its issuer known, so the token
+// is never trusted on how it arrived.
+func (s SocialSpec) NativeTokens() bool {
+	return s.AppTokens && s.JWKSURL != "" && len(s.TokenIssuers()) > 0
+}
+
+// MaxNativeClientIDs bounds a provider's app client ids.
+const MaxNativeClientIDs = 10
 
 func SocialSpecFor(kind SocialKind) (SocialSpec, bool) {
 	for _, spec := range SocialSpecs {
@@ -472,6 +508,18 @@ func (p SocialProvider) Validate() error {
 
 		if err := socialEndpoint("userinfo_url", p.UserinfoURL, false, true); err != nil {
 			return err
+		}
+	}
+
+	if len(p.NativeClientIDs) > 0 && !spec.NativeTokens() {
+		return fmt.Errorf("native_client_ids: %s does not publish keys to check an app's id_token with", spec.Label)
+	}
+	if len(p.NativeClientIDs) > MaxNativeClientIDs {
+		return fmt.Errorf("native_client_ids: at most %d", MaxNativeClientIDs)
+	}
+	for _, id := range p.NativeClientIDs {
+		if strings.TrimSpace(id) == "" || len(id) > 255 {
+			return fmt.Errorf("native_client_ids: each is 1 to 255 characters")
 		}
 	}
 

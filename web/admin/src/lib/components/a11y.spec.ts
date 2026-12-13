@@ -24,6 +24,8 @@ import QuickstartGuides from './applications/QuickstartGuides.svelte';
 import { apiGuides, applicationGuides } from './applications/quickstarts';
 import LogoutDeliveryList from './applications/LogoutDeliveryList.svelte';
 import ProfilePicker from './applications/ProfilePicker.svelte';
+import NativeSignInSection from './applications/settings/NativeSignInSection.svelte';
+import { ApplicationForm } from './applications/form.svelte';
 import FlowTable from './flows/FlowTable.svelte';
 import PermissionMatrix from './admins/PermissionMatrix.svelte';
 import ErrorMessage from './layout/ErrorMessage.svelte';
@@ -468,6 +470,16 @@ describe('the panel is usable without seeing it', () => {
 
 	it('a spinner that says what it waits for', () =>
 		expectAccessible(Spinner, { label: 'Loading', size: 'lg' }));
+
+	it('a mobile app’s native sign-in, turned on', () => {
+		const form = new ApplicationForm();
+		form.fill({
+			profile: 'native',
+			name: 'Shop for iOS',
+			native_sign_in: true
+		} as unknown as Application);
+		return expectAccessibleWithQueries(NativeSignInSection, { form });
+	});
 
 	it('the phone channels, one stored and one not', { timeout: everyCountry }, () =>
 		expectAccessibleWithQueries(PhoneChannels, {

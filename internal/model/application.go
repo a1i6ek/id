@@ -90,6 +90,23 @@ type Application struct {
 	// browser's address.
 	RequirePushedRequests bool `gorm:"not null" json:"require_pushed_authorization_requests"`
 
+	// NativeSignIn lets the application sign people in from its own
+	// screens, through the native sign-in API, under its login flow (ADR
+	// 0027): a first-party mobile or desktop app only.
+	NativeSignIn bool `gorm:"not null;default:false" json:"native_sign_in"`
+	// AppAttestation holds a native sign-in to proof that it comes from a
+	// genuine build of the app on a genuine device: App Attest against
+	// IOSAppIDs, Play Integrity against AndroidApps.
+	AppAttestation AttestationMode `gorm:"type:varchar(16);not null;default:'off';check:chk_applications_app_attestation,app_attestation IN ('off','monitor','required')" json:"app_attestation"`
+	// AttestationAllowsDevelopment accepts development builds: App Attest's
+	// development environment, and an Android build Play does not know.
+	AttestationAllowsDevelopment bool `gorm:"not null;default:false" json:"attestation_allows_development"`
+	// The Play Console's response encryption keys, so integrity tokens are
+	// opened here: the AES key, sealed, and the public key that signs them.
+	PlayIntegrityDecryptionKey   []byte        `json:"-"`
+	PlayIntegrityVerificationKey string        `gorm:"size:512;not null;default:''" json:"play_integrity_verification_key"`
+	PlayIntegrityDeviceVerdict   DeviceVerdict `gorm:"type:varchar(16);not null;default:'device';check:chk_applications_play_integrity_device_verdict,play_integrity_device_verdict IN ('basic','device','strong')" json:"play_integrity_device_verdict"`
+
 	AccessTokenLifetime  int `gorm:"not null" json:"access_token_lifetime"`
 	IDTokenLifetime      int `gorm:"not null" json:"id_token_lifetime"`
 	RefreshTokenLifetime int `gorm:"not null" json:"refresh_token_lifetime"`
@@ -149,6 +166,12 @@ func (p Profile) Valid() bool {
 }
 
 // Public is whether the profile is a client that cannot keep a credential.
+// SignsInNatively says applications of this profile may sign people in
+// from their own screens (ADR 0027): apps installed on the person's device.
+func (p Profile) SignsInNatively() bool {
+	return p == ProfileNative || p == ProfileDesktop
+}
+
 func (p Profile) Public() bool {
 	return p == ProfileSPA || p == ProfileNative || p == ProfileDesktop
 }
@@ -192,18 +215,20 @@ func (p Profile) AuthMethods() []AuthMethod {
 // no setting.
 func NewApplication(profile Profile) Application {
 	app := Application{
-		Profile:                  profile,
-		IsEnabled:                true,
-		AssertRoles:              true,
-		AllowRegistration:        profile != ProfileMachine,
-		IDTokenSigningAlg:        AlgRS256,
-		AccessTokenLifetime:      DefaultAccessTokenLifetime,
-		IDTokenLifetime:          DefaultIDTokenLifetime,
-		RefreshTokenLifetime:     DefaultRefreshTokenLifetime,
-		RefreshTokenIdleLifetime: DefaultRefreshTokenIdleLifetime,
-		GrantTypes:               []string{GrantAuthorizationCode, GrantRefreshToken},
-		Scopes:                   []string{ScopeOpenID, ScopeProfile, ScopeEmail},
-		TokenAuthMethod:          AuthNone,
+		Profile:                    profile,
+		IsEnabled:                  true,
+		AssertRoles:                true,
+		AllowRegistration:          profile != ProfileMachine,
+		IDTokenSigningAlg:          AlgRS256,
+		AppAttestation:             AttestationOff,
+		PlayIntegrityDeviceVerdict: VerdictDevice,
+		AccessTokenLifetime:        DefaultAccessTokenLifetime,
+		IDTokenLifetime:            DefaultIDTokenLifetime,
+		RefreshTokenLifetime:       DefaultRefreshTokenLifetime,
+		RefreshTokenIdleLifetime:   DefaultRefreshTokenIdleLifetime,
+		GrantTypes:                 []string{GrantAuthorizationCode, GrantRefreshToken},
+		Scopes:                     []string{ScopeOpenID, ScopeProfile, ScopeEmail},
+		TokenAuthMethod:            AuthNone,
 	}
 
 	switch profile {
@@ -392,6 +417,13 @@ func (a *Application) Normalize() {
 	if a.IDTokenSigningAlg == "" {
 		a.IDTokenSigningAlg = AlgRS256
 	}
+	if a.AppAttestation == "" {
+		a.AppAttestation = AttestationOff
+	}
+	if a.PlayIntegrityDeviceVerdict == "" {
+		a.PlayIntegrityDeviceVerdict = VerdictDevice
+	}
+	a.PlayIntegrityVerificationKey = strings.TrimSpace(a.PlayIntegrityVerificationKey)
 
 	a.GrantTypes = ordered(a.GrantTypes, GrantTypes)
 	a.Scopes = ordered(a.Scopes, Scopes)
@@ -406,6 +438,9 @@ func (a Application) Validate() error {
 		return fmt.Errorf("profile must be one of: web, spa, native, desktop, machine")
 	}
 	if err := a.checkAppBuilds(); err != nil {
+		return err
+	}
+	if err := a.checkAttestation(); err != nil {
 		return err
 	}
 
@@ -437,6 +472,15 @@ func (a Application) Validate() error {
 
 	code := slices.Contains(a.GrantTypes, GrantAuthorizationCode)
 	device := slices.Contains(a.GrantTypes, GrantDeviceCode)
+
+	if a.NativeSignIn {
+		switch {
+		case !a.Profile.SignsInNatively():
+			return fmt.Errorf("native_sign_in: only a native or desktop application signs people in from its own screens")
+		case !code:
+			return fmt.Errorf("native_sign_in: the native sign-in ends in an authorization code, so it needs authorization_code")
+		}
+	}
 
 	switch a.Profile {
 	case ProfileMachine:

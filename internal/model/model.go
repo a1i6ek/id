@@ -102,5 +102,7 @@ func All() []any {
 		&SSOLogin{},
 		&SAMLAssertion{},
 		&ClientAssertion{},
+		&AppChallenge{},
+		&AppAttestKey{},
 	}
 }

@@ -237,6 +237,18 @@ export type Application = {
 	login_flow_id: string | null;
 	logo_url: string;
 	name: string;
+	/** Signs people in from its own screens through the native sign-in API (native and desktop). */
+	native_sign_in: boolean;
+	/** Whether a native sign-in must prove a genuine app on a genuine device (App Attest, Play Integrity). */
+	app_attestation: AppAttestation;
+	/** Accepts development builds: App Attest's development environment, an Android build Play does not know. */
+	attestation_allows_development: boolean;
+	/** The Play Console's decryption key is kept, sealed; it is never sent back. */
+	has_play_integrity_decryption_key: boolean;
+	/** The Play Console's verification key: a P-256 public key, DER in base64. */
+	play_integrity_verification_key: string;
+	/** The least Play Integrity must say of an Android device. */
+	play_integrity_device_verdict: DeviceVerdict;
 	post_logout_redirect_uris: string[];
 	/** When the secret the last rotation replaced stops working; null once it has. */
 	previous_secret_until: string | null;
@@ -303,6 +315,14 @@ export type ApplicationInput = {
 	login_flow_id?: string;
 	logo_url?: string;
 	name?: string;
+	/** Signs people in from its own screens through the native sign-in API (native and desktop). */
+	native_sign_in?: boolean;
+	app_attestation?: AppAttestation;
+	attestation_allows_development?: boolean;
+	/** Replaces the kept decryption key (32 bytes in base64); "" removes it; left out, it stays. */
+	play_integrity_decryption_key?: string;
+	play_integrity_verification_key?: string;
+	play_integrity_device_verdict?: DeviceVerdict;
 	post_logout_redirect_uris?: string[];
 	privacy_url?: string;
 	profile?: ApplicationProfile;
@@ -324,6 +344,12 @@ export type ApplicationInput = {
  * keeps what is left out.
  */
 export type ApplicationSettings = Required<ApplicationInput>;
+
+/** Off checks nothing; monitor checks and counts but refuses nothing; required refuses what fails. */
+export type AppAttestation = 'off' | 'monitor' | 'required';
+
+/** Play Integrity's device verdicts, weakest first. */
+export type DeviceVerdict = 'basic' | 'device' | 'strong';
 
 export type ApplicationWithSecret = {
 	application: Application;
@@ -809,6 +835,8 @@ export type SocialKind = 'google' | 'apple' | 'yandex' | 'vk' | 'telegram' | 'oi
 export type SocialTokenAuth = 'basic' | 'post';
 
 export type SocialSpec = {
+	/** The native sign-in takes an id_token from this kind's own app SDK. */
+	app_tokens: boolean;
 	authorize_url: string;
 	custom: boolean;
 	docs: string;
@@ -837,6 +865,8 @@ export type SocialProvider = {
 	link_verified_emails: boolean;
 	link_verified_phones: boolean;
 	name: string;
+	/** The provider's client ids of the organisation's own apps, whose id_tokens it takes. */
+	native_client_ids: string[];
 	position: number;
 	scopes: string[];
 	slug: string;
@@ -858,6 +888,7 @@ export type SocialProviderInput = {
 	link_verified_emails?: boolean;
 	link_verified_phones?: boolean;
 	name?: string;
+	native_client_ids?: string[];
 	private_key?: string;
 	scopes?: string[];
 	slug?: string;

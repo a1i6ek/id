@@ -85,17 +85,22 @@ browser; denial of service by volume, which is the infrastructure's to absorb.
 
 ### Credentials and sign-in
 
-| Threat                                                                    | Attacker | Answered by                                                                                                                |
-| ------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Password guessing and credential stuffing against one account             | A1       | "A user's sign-in is throttled, never locked …" — counted before checked, longer waits past the free failures.             |
-| Locking a victim out by failing on purpose                                | A1, A7   | The same: never locked, and the known-browser cookie gives the owner a budget a stranger's failures do not spend.          |
-| Guessing a second factor after the password                               | A1       | The same count covers the second factor; a right password does not clear it.                                               |
-| Learning which addresses have accounts, by wording or timing              | A1       | "Unknown accounts cost the same as wrong passwords"; registering a taken address answers as a fresh one would.             |
-| Offline cracking after a database leak                                    | A9       | "Passwords are Argon2id"; "Secrets are stored hashed or sealed, never plain."                                              |
-| Pre-registering a victim's address and keeping access after they claim it | A7       | "The first proof of an address ends what came before it"; social sign-in never makes an account for an unverified address. |
-| An administrator's password guessed                                       | A1       | Administrators are throttled the same way, on a keyed hash of the username.                                                |
-| A token seen before an administrator's second factor used after it        | A4       | "An administrator's session is new once its second factor passes."                                                         |
-| Racing two first-time setups to create two super admins                   | A1       | "The panel is set up once" — counted under an advisory lock.                                                               |
+| Threat                                                                        | Attacker | Answered by                                                                                                                                         |
+| ----------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Password guessing and credential stuffing against one account                 | A1       | "A user's sign-in is throttled, never locked …" — counted before checked, longer waits past the free failures.                                      |
+| Locking a victim out by failing on purpose                                    | A1, A7   | The same: never locked, and the known-browser cookie gives the owner a budget a stranger's failures do not spend.                                   |
+| Guessing a second factor after the password                                   | A1       | The same count covers the second factor; a right password does not clear it.                                                                        |
+| Learning which addresses have accounts, by wording or timing                  | A1       | "Unknown accounts cost the same as wrong passwords"; registering a taken address answers as a fresh one would.                                      |
+| Offline cracking after a database leak                                        | A9       | "Passwords are Argon2id"; "Secrets are stored hashed or sealed, never plain."                                                                       |
+| Pre-registering a victim's address and keeping access after they claim it     | A7       | "The first proof of an address ends what came before it"; social sign-in never makes an account for an unverified address.                          |
+| An administrator's password guessed                                           | A1       | Administrators are throttled the same way, on a keyed hash of the username.                                                                         |
+| A token seen before an administrator's second factor used after it            | A4       | "An administrator's session is new once its second factor passes."                                                                                  |
+| Racing two first-time setups to create two super admins                       | A1       | "The panel is set up once" — counted under an advisory lock.                                                                                        |
+| An imitation app collecting passwords through the native sign-in API          | A3       | Native sign-in only where the panel turns it on (ADR 0027); the same throttles; a code only for the started PKCE challenge.                         |
+| A browser's sign-in handle, read from its history, finished by the native API | A4       | Only requests started natively are answered there (`authorization_requests.native`); others get `native_sign_in_off`.                               |
+| An app's ID token from another app or sign-in handed to the native API        | A3, A4   | Checked on the provider's published keys, issuer, the listed client IDs and a nonce derived from the handle.                                        |
+| A script or modified app calling the native API with the public client ID     | A3       | App attestation, when required: App Attest or Play Integrity over a challenge taken once, checked against Apple's root and the Play Console's keys. |
+| A replayed attestation, or an assertion sent twice at once                    | A3       | The challenge is taken once before checking; an App Attest counter rises only through a conditional UPDATE.                                         |
 
 ### Sessions and cookies
 

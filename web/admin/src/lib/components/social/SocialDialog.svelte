@@ -18,6 +18,7 @@
 		Input,
 		Select,
 		SwitchField,
+		Textarea,
 		notify
 	} from '#lib/components/ui/index.js';
 	import { keys } from '#lib/query/index.js';
@@ -46,6 +47,8 @@
 	let keyID = $state('');
 	let privateKey = $state('');
 	let scopes = $state('');
+	/** The organisation's own apps' client ids at the provider, one a line. */
+	let appClientIDs = $state('');
 	let tokenAuth = $state<SocialTokenAuth | ''>('');
 	let authorizeURL = $state('');
 	let tokenURL = $state('');
@@ -62,6 +65,7 @@
 
 	const signs = $derived(spec?.signed_secret ?? false);
 	const custom = $derived(spec?.custom ?? false);
+	const takesAppTokens = $derived(spec?.app_tokens ?? false);
 
 	const ready = $derived(
 		name.trim() !== '' &&
@@ -89,6 +93,7 @@
 			teamID = provider.team_id;
 			keyID = provider.key_id;
 			scopes = provider.scopes.join(' ');
+			appClientIDs = provider.native_client_ids.join('\n');
 			tokenAuth = provider.token_auth;
 			authorizeURL = provider.authorize_url;
 			tokenURL = provider.token_url;
@@ -114,6 +119,7 @@
 		slug = chosen;
 		name = known?.label ?? chosen;
 		scopes = (known?.scopes ?? []).join(' ');
+		appClientIDs = '';
 		tokenAuth = '';
 		authorizeURL = known?.custom ? '' : (known?.authorize_url ?? '');
 		tokenURL = known?.custom ? '' : (known?.token_url ?? '');
@@ -140,6 +146,13 @@
 		// cannot be read back, and an empty field means "leave it".
 		if (clientSecret.trim() !== '') body.client_secret = clientSecret.trim();
 		if (privateKey.trim() !== '') body.private_key = privateKey.trim();
+
+		if (takesAppTokens) {
+			body.native_client_ids = appClientIDs
+				.split('\n')
+				.map((line) => line.trim())
+				.filter(Boolean);
+		}
 
 		if (signs) {
 			body.team_id = teamID.trim();
@@ -281,6 +294,20 @@
 			placeholder="openid email profile"
 			hint="Separated by spaces."
 		/>
+
+		{#if takesAppTokens}
+			<Textarea
+				label="App client IDs"
+				bind:value={appClientIDs}
+				rows={2}
+				placeholder={kind === 'apple' ? 'com.example.app' : '1234-ios.apps.googleusercontent.com'}
+				hint="One per line: your own apps' client IDs at {spec?.label ?? 'the provider'} ({kind ===
+				'apple'
+					? 'the bundle ID'
+					: 'the iOS and Android clients'}). An app that signs people in from its own screens may then hand over the ID token its {spec?.label ??
+					''} SDK gives it."
+			/>
+		{/if}
 	</FormSection>
 
 	{#if custom}

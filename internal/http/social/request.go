@@ -22,6 +22,10 @@ type providerRequest struct {
 
 	Scopes *[]string `json:"scopes"`
 
+	// NativeClientIDs are the provider's client ids of the organisation's
+	// own apps, whose id_tokens the native sign-in takes.
+	NativeClientIDs *[]string `json:"native_client_ids"`
+
 	// TokenAuth is how the secret is presented at the token endpoint. An
 	// empty string leaves it to the kind's own default.
 	TokenAuth *string `json:"token_auth"`

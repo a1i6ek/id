@@ -395,70 +395,113 @@ func (s *Service) Continue(ctx context.Context, handle string, session *signin.S
 	return s.finish(ctx, req, handle, session.User, &session.Record)
 }
 
-// finish issues the code for a sign-in whose user is known, or sends the
-// browser to the Agreements or Consent page first while one of them is still
-// to be passed. handle names the request to those pages.
+// conclusion is where a sign-in whose user is known goes next: exactly one
+// of its fields is set. The browser is sent there (finish); an application
+// signing in from its own screens is told it (ADR 0027).
+type conclusion struct {
+	// ErrorPage is this server's error page: nothing may go to the redirect
+	// URI.
+	ErrorPage string
+	// Refused goes back to the application as an OAuth error.
+	Refused *authreq.Error
+	// Page is the Agreements or Consent step still to be passed.
+	Page string
+	// Code is the authorization code issued.
+	Code string
+}
+
+// finish sends the browser on: to the application with its code, or to the
+// Agreements or Consent page first while one of them is still to be passed.
+// handle names the request to those pages.
 func (s *Service) finish(ctx context.Context, req *model.AuthorizationRequest, handle string, user *model.User, session *model.UserSession) (string, error) {
+	next, err := s.conclude(ctx, req, user, session)
+	if err != nil {
+		return "", err
+	}
+
+	return s.location(req, handle, next), nil
+}
+
+// location is the address a conclusion sends the browser to.
+func (s *Service) location(req *model.AuthorizationRequest, handle string, next conclusion) string {
+	switch {
+	case next.ErrorPage != "":
+		return next.ErrorPage
+	case next.Refused != nil:
+		return s.authreq.RedirectError(req.RedirectURI, req.State, next.Refused.Code, next.Refused.Description)
+	case next.Page != "":
+		return s.stepPage(next.Page, handle)
+	}
+
+	// iss tells the client which server answered, so a mix-up attack across
+	// two providers is caught (RFC 9207).
+	return authreq.WithQuery(req.RedirectURI, url.Values{"code": {next.Code}, "state": {req.State}, "iss": {s.issuer}})
+}
+
+// conclude issues the code for a sign-in whose user is known, or names the
+// Agreements or Consent step still to be passed, binding the request to the
+// session that got this far.
+func (s *Service) conclude(ctx context.Context, req *model.AuthorizationRequest, user *model.User, session *model.UserSession) (conclusion, error) {
 	app := req.Application
 
 	// The redirect URI is checked again: an administrator may have changed
 	// it since the request was made. A request from before every client
 	// used PKCE is refused.
 	if !app.AllowsRedirect(req.RedirectURI) {
-		return s.authreq.ErrorPage(authreq.ErrInvalidRequest, "redirect_uri is no longer registered for this application"), nil
+		return conclusion{ErrorPage: s.authreq.ErrorPage(authreq.ErrInvalidRequest, "redirect_uri is no longer registered for this application")}, nil
 	}
 	if req.CodeChallenge == "" {
-		return s.authreq.RedirectError(req.RedirectURI, req.State, authreq.ErrInvalidRequest, "every client uses PKCE now; start the sign-in again"), nil
+		return refused(authreq.ErrInvalidRequest, "every client uses PKCE now; start the sign-in again"), nil
 	}
 
 	// Evaluate now, as the token endpoint will, so a user who cannot get a
 	// token is refused before a code is issued.
 	token, err := s.evaluate(ctx, app, user, strings.Fields(req.Scope), req.Resource)
 	if errors.Is(err, errUnknownResource) {
-		return s.authreq.RedirectError(req.RedirectURI, req.State, authreq.ErrAccessDenied, "no API has the identifier "+req.Resource), nil
+		return refused(authreq.ErrAccessDenied, "no API has the identifier "+req.Resource), nil
 	}
 	if err != nil {
-		return "", err
+		return conclusion{}, err
 	}
 	if !token.Issued {
-		return s.authreq.RedirectError(req.RedirectURI, req.State, authreq.ErrAccessDenied, token.Reason), nil
+		return refused(authreq.ErrAccessDenied, token.Reason), nil
 	}
 
 	// Every way to a code passes here, so a flow's second factor is checked
 	// here too, whatever the way in did.
 	flow, err := s.store.EffectiveLoginFlow(ctx, app)
 	if err != nil {
-		return "", err
+		return conclusion{}, err
 	}
 	if flow.RequireSecondFactor && !model.ProvedSecondFactor(session.Methods) {
-		return "", signin.ErrSecondFactorRequired
+		return conclusion{}, signin.ErrSecondFactorRequired
 	}
 
 	page, err := s.stepBefore(ctx, req, user)
 	if err != nil {
-		return "", err
+		return conclusion{}, err
 	}
 	if page != "" {
 		// Only the session that got this far may answer the page: another,
 		// one this flow would not have made, would otherwise finish here.
 		if err := s.store.BindAuthorizationRequest(ctx, req, session.ID, s.now()); errors.Is(err, store.ErrAlreadyUsed) {
-			return "", authreq.ErrRequestExpired
+			return conclusion{}, authreq.ErrRequestExpired
 		} else if err != nil {
-			return "", err
+			return conclusion{}, err
 		}
-		return s.stepPage(page, handle), nil
+		return conclusion{Page: page}, nil
 	}
 
 	now := s.now()
 	if err := s.store.CompleteAuthorizationRequest(ctx, req, now); errors.Is(err, store.ErrAlreadyUsed) {
-		return "", authreq.ErrRequestExpired
+		return conclusion{}, authreq.ErrRequestExpired
 	} else if err != nil {
-		return "", err
+		return conclusion{}, err
 	}
 
 	code, hash, err := model.NewSecret()
 	if err != nil {
-		return "", err
+		return conclusion{}, err
 	}
 
 	err = s.store.CreateAuthorizationCode(ctx, &model.AuthorizationCode{
@@ -477,12 +520,14 @@ func (s *Service) finish(ctx context.Context, req *model.AuthorizationRequest, h
 		ExpiresAt:           now.Add(model.AuthorizationCodeLifetime),
 	})
 	if err != nil {
-		return "", err
+		return conclusion{}, err
 	}
 
-	// iss tells the client which server answered, so a mix-up attack across
-	// two providers is caught (RFC 9207).
-	return authreq.WithQuery(req.RedirectURI, url.Values{"code": {code}, "state": {req.State}, "iss": {s.issuer}}), nil
+	return conclusion{Code: code}, nil
+}
+
+func refused(code, description string) conclusion {
+	return conclusion{Refused: authreq.OAuthError(code, description)}
 }
 
 var errUnknownResource = authreq.OAuthError(authreq.ErrInvalidTarget, "resource: no API has this identifier")

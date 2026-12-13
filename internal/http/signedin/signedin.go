@@ -119,6 +119,7 @@ var problems = func() map[string]respond.Problem {
 		signin.ErrSecondFactorRequired.Code:         http.StatusForbidden,
 		oauth.ErrStepUpRequired.Code:                http.StatusForbidden,
 		oauth.ErrAgreementsRequired.Code:            http.StatusForbidden,
+		oauth.ErrNativeSignInOff.Code:               http.StatusForbidden,
 	}
 
 	out := map[string]respond.Problem{}

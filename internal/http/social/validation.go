@@ -55,7 +55,10 @@ func (r *providerRequest) applyTo(provider *model.SocialProvider, sealer *jose.S
 	provider.AllowRegistration = validate.Flag(r.AllowRegistration, provider.AllowRegistration)
 
 	if r.Scopes != nil {
-		provider.Scopes = cleanScopes(*r.Scopes)
+		provider.Scopes = cleanList(*r.Scopes)
+	}
+	if r.NativeClientIDs != nil {
+		provider.NativeClientIDs = cleanList(*r.NativeClientIDs)
 	}
 
 	if r.Position != nil {
@@ -86,7 +89,7 @@ func lower(sent *string, current string) string {
 	return strings.ToLower(current)
 }
 
-func cleanScopes(sent []string) model.StringList {
+func cleanList(sent []string) model.StringList {
 	scopes := make(model.StringList, 0, len(sent))
 	for _, scope := range sent {
 		if scope = strings.TrimSpace(scope); scope != "" {

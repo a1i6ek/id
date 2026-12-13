@@ -114,7 +114,10 @@ func (s *Store) ApplicationByClientID(ctx context.Context, clientID string) (*mo
 			return client{}, translate(err)
 		}
 
-		return client{Application: app, SecretHash: app.ClientSecretHash, PreviousSecretHash: app.PreviousSecretHash}, nil
+		return client{
+			Application: app, SecretHash: app.ClientSecretHash, PreviousSecretHash: app.PreviousSecretHash,
+			PlayIntegrityDecryptionKey: app.PlayIntegrityDecryptionKey,
+		}, nil
 	})
 	if err != nil {
 		return nil, err
@@ -123,6 +126,7 @@ func (s *Store) ApplicationByClientID(ctx context.Context, clientID string) (*mo
 	app := kept.Application
 	app.ClientSecretHash = kept.SecretHash
 	app.PreviousSecretHash = kept.PreviousSecretHash
+	app.PlayIntegrityDecryptionKey = kept.PlayIntegrityDecryptionKey
 
 	return &app, nil
 }
@@ -135,6 +139,9 @@ type client struct {
 	// PreviousSecretHash is the replaced secret's while its overlap lasts:
 	// without it a cached client would refuse the old secret early.
 	PreviousSecretHash string `json:"previous_secret_hash"`
+	// PlayIntegrityDecryptionKey is sealed to its row, so it opens nowhere
+	// else even read from the cache.
+	PlayIntegrityDecryptionKey []byte `json:"play_integrity_decryption_key"`
 }
 
 // AppAssociations are the builds of every enabled mobile app: its iOS app

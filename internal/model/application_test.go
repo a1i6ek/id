@@ -1,6 +1,10 @@
 package model
 
 import (
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
 	"encoding/base64"
 	"slices"
 	"strings"
@@ -49,6 +53,28 @@ func TestApplicationValidate(t *testing.T) {
 		{name: "a native app", kind: ProfileNative, change: func(*Application) {}},
 		{name: "a desktop app", kind: ProfileDesktop, change: func(*Application) {}},
 		{name: "a machine client", kind: ProfileMachine, change: func(*Application) {}},
+		{name: "a mobile app signing in from its own screens", kind: ProfileNative, change: func(a *Application) { a.NativeSignIn = true }},
+		{name: "a desktop app signing in from its own screens", kind: ProfileDesktop, change: func(a *Application) { a.NativeSignIn = true }},
+		{
+			name:   "a web app asking for its own sign-in screens",
+			kind:   ProfileWeb,
+			change: func(a *Application) { a.NativeSignIn = true },
+			want:   "only a native or desktop application",
+		},
+		{
+			name:   "a single-page app asking for its own sign-in screens",
+			kind:   ProfileSPA,
+			change: func(a *Application) { a.NativeSignIn = true },
+			want:   "only a native or desktop application",
+		},
+		{
+			name: "a desktop app with its own screens but only the device grant",
+			kind: ProfileDesktop,
+			change: func(a *Application) {
+				a.NativeSignIn, a.GrantTypes, a.RedirectURIs = true, []string{GrantDeviceCode}, nil
+			},
+			want: "needs authorization_code",
+		},
 		{
 			name:   "a desktop app's loopback redirect over http",
 			kind:   ProfileDesktop,
@@ -827,5 +853,92 @@ func TestEndPreviousSecret(t *testing.T) {
 	}
 	if app.EndPreviousSecret(now) {
 		t.Error("EndPreviousSecret() = true with none left")
+	}
+}
+
+func TestAppAttestationNeedsWhatTheAppProvesItselfWith(t *testing.T) {
+	signing, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	der, _ := x509.MarshalPKIXPublicKey(&signing.PublicKey)
+	verification := base64.StdEncoding.EncodeToString(der)
+	android := AndroidApps{{PackageName: "com.example.shop", Fingerprints: []string{strings.TrimSuffix(strings.Repeat("AB:", 32), ":")}}}
+	withPlayKeys := func(a *Application) {
+		a.AndroidApps, a.PlayIntegrityDecryptionKey, a.PlayIntegrityVerificationKey = android, []byte("sealed"), verification
+	}
+
+	tests := []struct {
+		name   string
+		kind   Profile
+		change func(*Application)
+		want   string
+	}{
+		{name: "off, with nothing to prove", kind: ProfileNative, change: func(*Application) {}},
+		{name: "required of an iOS app", kind: ProfileNative, change: func(a *Application) {
+			a.AppAttestation, a.IOSAppIDs = AttestationRequired, StringList{"ABCDE12345.com.example.shop"}
+		}},
+		{name: "required of an Android app with the Play keys", kind: ProfileNative, change: func(a *Application) {
+			a.AppAttestation = AttestationRequired
+			withPlayKeys(a)
+		}},
+		{name: "monitored on Android without the Play keys, beside iOS", kind: ProfileNative, change: func(a *Application) {
+			a.AppAttestation, a.IOSAppIDs, a.AndroidApps = AttestationMonitor, StringList{"ABCDE12345.com.example.shop"}, android
+		}},
+		{name: "required on Android without the Play keys, beside iOS", kind: ProfileNative, want: "need the Play Integrity keys", change: func(a *Application) {
+			a.AppAttestation, a.IOSAppIDs, a.AndroidApps = AttestationRequired, StringList{"ABCDE12345.com.example.shop"}, android
+		}},
+		{name: "required with no app to check against", kind: ProfileNative, want: "list the app's iOS app IDs", change: func(a *Application) {
+			a.AppAttestation = AttestationRequired
+		}},
+		{name: "required of a desktop app", kind: ProfileDesktop, want: "only a mobile app", change: func(a *Application) {
+			a.AppAttestation, a.IOSAppIDs = AttestationRequired, StringList{"ABCDE12345.com.example.shop"}
+		}},
+		{name: "a mode that is not one", kind: ProfileNative, want: "off, monitor, required", change: func(a *Application) {
+			a.AppAttestation = "sometimes"
+		}},
+		{name: "a verdict that is not one", kind: ProfileNative, want: "basic, device, strong", change: func(a *Application) {
+			a.PlayIntegrityDeviceVerdict = "perfect"
+		}},
+		{name: "a verification key that is not one", kind: ProfileNative, want: "a P-256 public key", change: func(a *Application) {
+			withPlayKeys(a)
+			a.PlayIntegrityVerificationKey = "bm90IGEga2V5"
+		}},
+		{name: "one Play key without the other", kind: ProfileNative, want: "give both keys", change: func(a *Application) {
+			a.PlayIntegrityVerificationKey = verification
+		}},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			a := app(test.kind)
+			test.change(&a)
+			a.Normalize()
+			err := a.Validate()
+			switch {
+			case test.want == "" && err != nil:
+				t.Fatalf("refused: %v", err)
+			case test.want != "" && (err == nil || !strings.Contains(err.Error(), test.want)):
+				t.Fatalf("got %v, want an error saying %q", err, test.want)
+			}
+		})
+	}
+}
+
+func TestAStrongerDeviceVerdictMeetsAWeakerOne(t *testing.T) {
+	tests := []struct {
+		verdict DeviceVerdict
+		labels  []string
+		want    bool
+	}{
+		{VerdictBasic, []string{"MEETS_BASIC_INTEGRITY"}, true},
+		{VerdictBasic, []string{"MEETS_STRONG_INTEGRITY"}, true},
+		{VerdictDevice, []string{"MEETS_BASIC_INTEGRITY"}, false},
+		{VerdictDevice, []string{"MEETS_BASIC_INTEGRITY", "MEETS_DEVICE_INTEGRITY"}, true},
+		{VerdictStrong, []string{"MEETS_DEVICE_INTEGRITY"}, false},
+		{VerdictStrong, []string{"MEETS_STRONG_INTEGRITY"}, true},
+		{VerdictBasic, nil, false},
+	}
+	for _, test := range tests {
+		if got := test.verdict.MetBy(test.labels); got != test.want {
+			t.Errorf("%s met by %v: got %v, want %v", test.verdict, test.labels, got, test.want)
+		}
 	}
 }
