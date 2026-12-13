@@ -6,6 +6,7 @@
 	import { Alert, Button, Note, PageTitle } from '#lib/components/ui/index.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
 	import { leaveTo } from '#lib/utils/links.js';
+	import { accountLabel } from '#lib/utils/format.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -45,7 +46,7 @@
 	organization={data.organization}
 	application={app}
 	title={t('logout.title')}
-	subtitle={data.user ? t('logout.signed_in_as', { email: data.user.email }) : undefined}
+	subtitle={data.user ? t('logout.signed_in_as', { email: accountLabel(data.user) }) : undefined}
 >
 	{#if error}<Alert tone="danger">{error}</Alert>{/if}
 
