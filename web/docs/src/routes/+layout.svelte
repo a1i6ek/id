@@ -1,6 +1,6 @@
 <script lang="ts">
 	import favicon from '#lib/assets/favicon.svg';
-	import textFont from '#lib/assets/fonts/fira-sans/fira-sans-latin-400-normal.woff2';
+	import textFont from '#lib/assets/fonts/google-sans/google-sans-latin-400-normal.woff2';
 	import 'remixicon/fonts/remixicon.css';
 	import '#lib/styles/fonts.css';
 	import '#lib/styles/app.css';

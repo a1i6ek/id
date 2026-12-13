@@ -26,7 +26,7 @@ Otherwise the same steps sign in only those who already have an account.
 
 ### By an emailed code
 
-The default flow. Sending a code to a new address and proving it makes the account — there is no separate sign-up step:
+Offered by the default flow, beside a phone number. Sending a code to a new address and proving it makes the account — there is no separate sign-up step:
 
 ```bash
 curl -s https://id.example.com/api/v1/account/login/email \
@@ -42,7 +42,7 @@ The code proves the address, so the account starts verified. `accept_terms` is t
 
 ### By a phone number
 
-The same with `POST /api/v1/account/login/phone` and `POST /api/v1/account/login/phone/code`. A new number makes an account with a number and no address; the number is kept in E.164 form (`+996555123456`) and starts verified.
+Also offered by the default flow, once Telegram or WhatsApp is set up on the panel's Phone page. The same with `POST /api/v1/account/login/phone` and `POST /api/v1/account/login/phone/code`. A new number makes an account with a number and no address; the number is kept in E.164 form (`+996555123456`) and starts verified.
 
 ### With a password
 
@@ -191,7 +191,7 @@ curl -s https://admin.example.com/api/v1/admin/applications \
 | `desktop` | A desktop app, a CLI, a TV     | Nothing (PKCE)                                                           | `authorization_code`, `refresh_token`, device code |
 | `machine` | A service acting as itself     | Its own key (`private_key_jwt`; the panel makes one), or a client secret | `client_credentials` only                          |
 
-Made through the API, a `web` or `machine` application gets a client secret unless the request sends `"token_auth_method": "private_key_jwt"` with its public keys (`jwks` or `jwks_uri`). The secret is shown **once**: rotate it with `POST /api/v1/admin/applications/:id/secret` if it is lost. An update (`PATCH /api/v1/admin/applications/:id`) changes only the fields it names; a setting the profile does not allow is refused. Allow it to call an API with `PUT /api/v1/admin/applications/:id/apis/:api` ([Admin API reference](/en/admin-applications)).
+One that signs people in starts with the scopes `openid profile email phone`: an account has an address, a number, or both, and the application gets whichever it has. Made through the API, a `web` or `machine` application gets a client secret unless the request sends `"token_auth_method": "private_key_jwt"` with its public keys (`jwks` or `jwks_uri`). The secret is shown **once**: rotate it with `POST /api/v1/admin/applications/:id/secret` if it is lost. An update (`PATCH /api/v1/admin/applications/:id`) changes only the fields it names; a setting the profile does not allow is refused. Allow it to call an API with `PUT /api/v1/admin/applications/:id/apis/:api` ([Admin API reference](/en/admin-applications)).
 
 ### Dynamic registration (RFC 7591)
 

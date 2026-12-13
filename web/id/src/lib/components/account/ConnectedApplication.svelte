@@ -4,6 +4,7 @@
 		openid: 'apps.scope_openid',
 		profile: 'apps.scope_profile',
 		email: 'apps.scope_email',
+		phone: 'apps.scope_phone',
 		offline_access: 'apps.scope_offline',
 		roles: 'apps.scope_roles'
 	};

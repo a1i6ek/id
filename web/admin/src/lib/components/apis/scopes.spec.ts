@@ -21,6 +21,14 @@ describe('scopeProblem', () => {
 		expect(scopeProblem(rows, repeat)).toBe('Listed twice');
 	});
 
+	it('refuses every OpenID Connect scope, phone included, as the server does', () => {
+		const rows = ['openid', 'profile', 'email', 'phone', 'offline_access', 'roles'].map((name) =>
+			scopeRow({ name })
+		);
+
+		for (const row of rows) expect(scopeProblem(rows, row)).toMatch(/OpenID/);
+	});
+
 	it('says nothing about a row not filled in yet', () => {
 		const empty = scopeRow();
 

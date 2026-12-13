@@ -79,7 +79,7 @@ curl -s https://id.example.com/api/v1/account/login \
 
 Неверный адрес и неверный пароль отвечают одинаково (`invalid_credentials`), а проверка неизвестного адреса занимает столько же времени, сколько известного.
 
-### Номером телефона
+### Номером телефона (по умолчанию)
 
 ```bash
 curl -s https://id.example.com/api/v1/account/login/phone \

@@ -20,7 +20,7 @@ icon: ri-smartphone-line
 
 ## Как включить {#turning-it-on}
 
-В панели администратора откройте приложение (**native** или **desktop**) → **Settings** → **Advanced**:
+В панели администратора откройте приложение (**native** или **desktop**) → **Settings** → **Sign-in**:
 
 1. **Native sign-in** → включите **Sign in from the app’s own screens** (`native_sign_in` в `PATCH /api/v1/admin/applications/:id`).
 2. **Sign-in page** → выберите **Login flow**. Сценарий решает всё, что может предложить приложение: способы входа (пароль, код по почте, телефон, социальные сети), регистрацию, сброс пароля, двухэтапную проверку, соглашения и согласие. Под переключателем перечислено, что разрешает выбранный сценарий.
@@ -83,7 +83,7 @@ curl -s https://id.example.com/api/v1/native/start \
 | iOS       | App Attest (`DCAppAttestService`)    | Ключ, созданный в Secure Enclave и заверенный Apple для одного из **iOS app ID** приложения; затем каждое утверждение, подписанное им, с растущим счётчиком                              |
 | Android   | Play Integrity (классический запрос) | Токен, расшифрованный и проверенный ключами из Play Console; nonce, время, указанный **пакет**, подписанный указанным **сертификатом**, известный Play, на устройстве с нужным вердиктом |
 
-Настройка — в **Settings** → **Advanced** → **Native sign-in** (приложение типа **native**):
+Настройка — в **Settings** → **Sign-in** → **Native sign-in** (приложение типа **native**):
 
 - **App attestation** (`app_attestation`): `off`; `monitor` — проверяет присланное и считает это в метрике `native_attestations_total`, но ничего не отклоняет; или `required` — отклоняет начало, которое себя не доказало. Сначала включите `monitor`, выпустите сборки с аттестацией и требуйте её, когда счётчики покажут, что пользуются именно ими.
 - **Accept development builds** (`attestation_allows_development`): окружение разработки App Attest и сборки Android, которых Play не знает. Для выпущенного приложения выключено.

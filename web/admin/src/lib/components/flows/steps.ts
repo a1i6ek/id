@@ -48,7 +48,7 @@ export const NEW_FLOW: FlowDraft = {
 	description: '',
 	is_default: false,
 	is_enabled: true,
-	steps: ['identifier', 'email_code', 'password', 'social'],
+	steps: ['identifier', 'email_code', 'phone_code', 'password', 'social'],
 	allow_sign_in: true,
 	allow_registration: true,
 	allow_password_reset: true,
@@ -65,8 +65,8 @@ export const NEW_FLOW: FlowDraft = {
 const ORDER: LoginStep[] = [
 	'identifier',
 	'email_code',
-	'password',
 	'phone_code',
+	'password',
 	'social',
 	'totp',
 	'terms',

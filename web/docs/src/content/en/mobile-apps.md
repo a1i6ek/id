@@ -21,14 +21,32 @@ Start with the system browser unless the product needs its own screens: it needs
 
 ## Registering the app {#registering-the-app}
 
-In the admin panel, **Applications** → **New application** → **Mobile app** (the `native` profile). Then, under **Settings**:
+In the admin panel, **Applications** → **New application** → **Mobile app** (the `native` profile). Then, under its **Settings**:
 
-- **Redirect URIs:** a private-use scheme of your own, reversed from a domain you own (`com.example.shop:/callback`), or a claimed https address (Universal Links, App Links). Matched exactly.
-- **iOS app IDs:** `TEAMID.bundle.id`, one per line (`ABCDE12345.com.example.shop`).
-- **Android apps:** the package, then the SHA-256 fingerprint of each certificate it is signed with — the Play app signing key's from the Play Console, and your upload or debug key's for builds you install yourself.
-- **Scopes:** add `offline_access` for a refresh token, so people stay signed in.
+- **Redirects** → **Redirect URIs:** a private-use scheme of your own, reversed from a domain you own (`com.example.shop:/callback`), or a claimed https address (Universal Links, App Links). Matched exactly. Develop with a development build, whether Expo, Flutter or native: it has the app's own scheme. Expo Go's `exp://` is refused, since every app Expo Go runs answers it.
+- **Mobile app** → **iOS app IDs:** `TEAMID.bundle.id`, one per line (`ABCDE12345.com.example.shop`).
+- **Mobile app** → **Android apps:** the package, then the SHA-256 fingerprint of each certificate it is signed with — the Play app signing key's from the Play Console, and your upload or debug key's for builds you install yourself.
+- **Sign-in** → **Scopes:** it starts with `openid profile email phone`; add `offline_access` for a refresh token, so people stay signed in.
 
 The app is a public client: it has no secret, and authenticates at the token endpoint with its `client_id` and PKCE alone. The iOS app IDs and Android apps are also published in `apple-app-site-association` and `assetlinks.json`, so passkeys saved on the sign-in pages work in the app.
+
+## A Flutter app's config.json {#exporting-config-json}
+
+A Flutter app built for this server reads everything it signs in with from one file, `config/auth.json`, which the panel exports. Nothing in it is secret.
+
+1. **Register the app** as above: its Android package with the SHA-256 fingerprint of each signing certificate, its iOS app ID if it has one, and a redirect URI with its own scheme, the reverse of its package (`com.example.shop:/oauth2redirect`). The panel warns when no redirect uses such a scheme.
+2. **Keep each provider's app settings in the app.** The file lists the providers the app's sign-in offers, each with its client ID. Where a provider's own app sends a build back to belongs in the app's own configuration: for Telegram, @BotFather → **Login Widget** gives an https address for one Android package and its certificate (`https://app123-login.tg.dev/tglogin`).
+
+3. **Export it:** **Applications** → the app → **Export config.json**. With more than one package or app ID, pick the build. The same file comes from `GET /api/v1/admin/applications/:id/mobile-config` ([Applications](/en/admin-applications#mobile-config)):
+
+   ```bash
+   curl -s https://admin.example.com/api/v1/admin/applications/$APP_ID/mobile-config \
+     -H "Authorization: Bearer $ADMIN_TOKEN" -o config/auth.json
+   ```
+
+4. **Drop it into the app** as `config/auth.json`, unchanged. Its Android build takes the package and the redirect scheme from it.
+
+Export again whenever the redirect, the builds, the scopes or the providers its flow offers change. `social` lists only the providers the app's flow offers; the server still decides at each sign-in (`POST /api/v1/native/start`).
 
 ## Making a PKCE pair {#making-a-pkce-pair}
 
@@ -321,7 +339,7 @@ curl -s https://id.example.com/oauth2/revoke \
 ## Before you release {#before-you-release}
 
 - The redirect URI is your own scheme or a claimed https address, and nothing else is registered.
-- **Allow development redirects** and **Accept development builds** are off.
+- **Accept development builds** is off.
 - On the app's own screens: **App attestation** has run on `monitor` long enough for `native_attestations_total` to show real builds passing, then `required`; the Play app signing key's fingerprint is listed.
 - Tokens are in the Keychain or Keystore, and refreshes are sent one at a time.
 - Sign-out revokes the refresh token.

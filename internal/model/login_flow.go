@@ -159,14 +159,16 @@ var proofSteps = []LoginStep{StepEmailCode, StepPassword, StepSocial, StepPhoneC
 
 const maxSessionLifetimeHours = 24 * 90
 
+// DefaultLoginFlow signs people in by their address or their number alike:
+// a phone code is offered once the Phone page sets up a channel to send it.
 func DefaultLoginFlow() LoginFlow {
 	return LoginFlow{
 		Name:               "Default sign-in",
 		Slug:               "default",
-		Description:        "A code emailed to the address, a password instead, and the registered providers beside them.",
+		Description:        "A code emailed to the address or sent to the phone number, a password instead, and the registered providers beside them.",
 		IsDefault:          true,
 		IsEnabled:          true,
-		Steps:              StepList{StepIdentifier, StepEmailCode, StepPassword, StepSocial},
+		Steps:              StepList{StepIdentifier, StepEmailCode, StepPhoneCode, StepPassword, StepSocial},
 		AllowSignIn:        true,
 		AllowRegistration:  true,
 		AllowPasswordReset: true,

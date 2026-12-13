@@ -155,9 +155,10 @@ func TestDefaultLoginFlowIsValid(t *testing.T) {
 	if !flow.IsDefault || !flow.IsEnabled {
 		t.Error("the default flow has to be the default, and on")
 	}
-	// An emailed code first, a password instead, and the social providers
-	// beside them; sign-ups open, so a new address signs up by its code.
-	for _, step := range []LoginStep{StepEmailCode, StepPassword, StepSocial} {
+	// An emailed code or a phone code, a password instead, and the social
+	// providers beside them; sign-ups open, so a new address or number signs
+	// up by its code.
+	for _, step := range []LoginStep{StepEmailCode, StepPhoneCode, StepPassword, StepSocial} {
 		if !flow.Offers(step) {
 			t.Errorf("the default flow does not offer %s", step)
 		}

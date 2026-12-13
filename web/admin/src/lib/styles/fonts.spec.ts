@@ -18,10 +18,10 @@ const shipped = readdirSync(fonts, { recursive: true, encoding: 'utf8' }).filter
 );
 
 describe('the shipped fonts', () => {
-	it('are Fira Sans in three weights and Fira Code, each in four alphabets', () => {
+	it('are Google Sans in three weights and italic, in four alphabets, and Google Sans Code in two weights, in Latin', () => {
 		expect(faces.map((face) => face.family).sort()).toEqual([
-			...Array(4).fill('Fira Code'),
-			...Array(12).fill('Fira Sans')
+			...Array(16).fill('Google Sans'),
+			...Array(4).fill('Google Sans Code')
 		]);
 	});
 
@@ -42,7 +42,11 @@ describe('the shipped fonts', () => {
 	});
 
 	it('sets text and code in those faces, the system ones only standing in', () => {
-		expect(themesCss).toMatch(/--font-family-sans: 'Fira Sans', var\(--font-family-system-sans\);/);
-		expect(themesCss).toMatch(/--font-family-mono: 'Fira Code', var\(--font-family-system-mono\);/);
+		expect(themesCss).toMatch(
+			/--font-family-sans: 'Google Sans', var\(--font-family-system-sans\);/
+		);
+		expect(themesCss).toMatch(
+			/--font-family-mono: 'Google Sans Code', var\(--font-family-system-mono\);/
+		);
 	});
 });

@@ -26,11 +26,11 @@ hosted sign-in pages and an admin panel.
   configuration and a quickstart made from its own settings (Spring Boot,
   Go, Python, JavaScript, SvelteKit, React Native, Expo, as its kind fits);
   each API's Token validation tab shows how to check its tokens.
-- **Signing in:** login flows of on/off switches, emailed codes (the
-  default; a new address signs up by its code), passwords instead,
-  phone numbers (a code by Telegram or WhatsApp, the person's pick, from
-  the countries the panel allows; accounts may have a number and no
-  address), a username made from the address (shown, never signed in
+- **Signing in:** login flows of on/off switches; an emailed code and a
+  phone code, both on by default (a new address or number signs up by its
+  code; the phone code by Telegram or WhatsApp, the person's pick, from the
+  countries the panel allows; accounts may have a number and no address),
+  passwords instead, a username made from the address (shown, never signed in
   with), passkeys, social providers (Google, Apple, Yandex, VK, Telegram,
   any OIDC; an account keeps the address and number its provider proved,
   or signs in through the provider alone with neither) and enterprise SSO
@@ -40,7 +40,8 @@ hosted sign-in pages and an admin panel.
   PKCE-bound code (ADR 0027); social providers through the system browser
   or the ID token of Google's, Apple's or Telegram's own SDK; App Attest
   and Play Integrity prove the start comes from the genuine app on a real
-  device, monitored or required.
+  device, monitored or required. The panel exports a mobile app's
+  `config.json`: its builds, redirect and each provider's app settings.
 - **Two-step verification:** authenticator apps and passkeys, optional or
   required per flow.
 - **Administration:** applications, APIs and scopes, users and roles, an
@@ -220,12 +221,12 @@ tests/integration/   the whole server over HTTP
 
 ## Third-party assets
 
-- **Fonts:** Fira Sans for text and Fira Code for code in every app, from
-  @fontsource 5.3 under the SIL Open Font License 1.1 (`OFL.txt` beside
-  them): Fira Sans in Regular, Medium and SemiBold, Fira Code as one
-  variable file per alphabet. Type is set by roles (`--font-heading-xl`
-  24/32 to `--font-heading-xs` 12/16, semibold; `--font-body` 14/20 and
-  `--font-body-sm` 12/16, regular).
+- **Fonts:** every app uses Google Sans for text (Regular, Medium, SemiBold
+  and Regular italic, in Latin and Cyrillic, Kyrgyz included) and Google
+  Sans Code for code (Regular and SemiBold, Latin), from @fontsource 5.3
+  under the SIL Open Font License 1.1 (`OFL.txt` beside them). Type is set
+  by roles (`--font-heading-xl` 24/32 to `--font-heading-xs` 12/16,
+  semibold; `--font-body` 14/20 and `--font-body-sm` 12/16, regular).
 - **Design system (admin):** the Atlassian Design System's tokens from
   `@atlaskit/tokens` 20.15.0 and its components' specs, Apache License 2.0
   (`ads.css` and `ADS-LICENSE` in `web/admin/src/lib/styles`; `web/id`

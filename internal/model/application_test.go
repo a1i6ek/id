@@ -621,30 +621,28 @@ func TestApplicationAllowsRedirect(t *testing.T) {
 	}
 }
 
-// Expo Go is how a native app is developed, and it answers on exp://. Those
-// addresses name a developer's machine, so only a native app marked as in
-// development may register one, and no other kind of application at all.
-func TestApplicationExpoRedirect(t *testing.T) {
+// Expo Go's exp:// is shared by every app it runs and names a developer's
+// machine, so no application registers one: a development build, of Expo,
+// Flutter or a native app, has the app's own scheme.
+func TestApplicationRefusesExpoGoRedirects(t *testing.T) {
 	tests := []struct {
-		name        string
-		kind        Profile
-		development bool
-		uri         string
-		want        string
+		name string
+		kind Profile
+		uri  string
+		want string
 	}{
-		{"a native app in development, in Expo Go", ProfileNative, true, "exp://192.168.1.20:8081/--/callback", ""},
-		{"a native app in development, in Expo Go over https", ProfileNative, true, "exps://u.expo.dev/abc/--/callback", ""},
-		{"a released native app", ProfileNative, false, "exp://192.168.1.20:8081/--/callback", "for development"},
-		{"a released native app, as a post-logout redirect", ProfileNative, false, "", "for development"},
-		{"a single-page app", ProfileSPA, true, "exp://192.168.1.20:8081/--/callback", "must use https"},
-		{"a web app", ProfileWeb, true, "exp://192.168.1.20:8081/--/callback", "must use https"},
-		{"a native app with a scheme that is no domain", ProfileNative, true, "myapp://callback", "must use https"},
+		{"a native app, in Expo Go", ProfileNative, "exp://192.168.1.20:8081/--/callback", "the app's own private-use scheme"},
+		{"a native app, in Expo Go over https", ProfileNative, "exps://u.expo.dev/abc/--/callback", "the app's own private-use scheme"},
+		{"a native app, as a post-logout redirect", ProfileNative, "", "the app's own private-use scheme"},
+		{"a native app's development build, on its own scheme", ProfileNative, "com.example.shop.dev:/callback", ""},
+		{"a single-page app", ProfileSPA, "exp://192.168.1.20:8081/--/callback", "must use https"},
+		{"a web app", ProfileWeb, "exp://192.168.1.20:8081/--/callback", "must use https"},
+		{"a native app with a scheme that is no domain", ProfileNative, "myapp://callback", "must use https"},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			a := app(tt.kind)
-			a.AllowDevelopmentRedirects = tt.development
 			a.RedirectURIs = []string{tt.uri}
 			if tt.uri == "" {
 				a.PostLogoutRedirectURIs = []string{"exp://192.168.1.20:8081/--/"}
@@ -940,5 +938,50 @@ func TestAStrongerDeviceVerdictMeetsAWeakerOne(t *testing.T) {
 		if got := test.verdict.MetBy(test.labels); got != test.want {
 			t.Errorf("%s met by %v: got %v, want %v", test.verdict, test.labels, got, test.want)
 		}
+	}
+}
+
+func TestAMobileConfigTakesTheBuildsAndRedirectTheAppRegistered(t *testing.T) {
+	t.Parallel()
+
+	app := Application{
+		RedirectURIs: []string{"https://shop.example.com/callback", "exp://192.168.1.2:8081", "com.example.shop:/oauth2redirect", "com.example.shop.dev:/oauth2redirect"},
+		AndroidApps:  AndroidApps{{PackageName: "com.example.shop"}, {PackageName: "com.example.shop.dev"}},
+		IOSAppIDs:    StringList{"ABCDE12345.com.example.shop"},
+	}
+
+	if redirect, ok := app.PrivateUseRedirect(); !ok || redirect != "com.example.shop:/oauth2redirect" {
+		t.Errorf("PrivateUseRedirect() = %q %v, want the first private-use one", redirect, ok)
+	}
+	if _, ok := (Application{RedirectURIs: []string{"https://shop.example.com/cb", "exps://x"}}).PrivateUseRedirect(); ok {
+		t.Error("https and Expo Go addresses are not private-use schemes")
+	}
+
+	builds := []struct {
+		name, asked, want string
+		ok                bool
+	}{
+		{name: "the first, unasked", want: "com.example.shop", ok: true},
+		{name: "one listed", asked: "com.example.shop.dev", want: "com.example.shop.dev", ok: true},
+		{name: "one not listed", asked: "com.other.app"},
+	}
+	for _, tt := range builds {
+		got, ok := app.AndroidBuild(tt.asked)
+		if got.PackageName != tt.want || ok != tt.ok {
+			t.Errorf("%s: AndroidBuild(%q) = %q %v", tt.name, tt.asked, got.PackageName, ok)
+		}
+	}
+
+	if id, ok := app.IOSBuild(""); !ok || id != "ABCDE12345.com.example.shop" {
+		t.Errorf("IOSBuild() = %q %v", id, ok)
+	}
+	if _, ok := app.IOSBuild("ZZZZZ99999.com.example.shop"); ok {
+		t.Error("an app ID the application does not list was found")
+	}
+	if id, ok := (Application{}).IOSBuild(""); !ok || id != "" {
+		t.Errorf("no iOS build = %q %v, want none and no refusal", id, ok)
+	}
+	if team, bundle := SplitIOSAppID("ABCDE12345.com.example.shop"); team != "ABCDE12345" || bundle != "com.example.shop" {
+		t.Errorf("SplitIOSAppID = %q %q", team, bundle)
 	}
 }

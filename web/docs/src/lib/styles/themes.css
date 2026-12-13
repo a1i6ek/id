@@ -13,10 +13,10 @@
 	--font-family-system-mono:
 		ui-monospace, SFMono-Regular, 'SF Mono', Menlo, 'Liberation Mono', 'DejaVu Sans Mono', monospace;
 
-	/* Shipped (fonts.css): Fira Sans for text, Fira Code for code; the
-	   system's faces only stand in while they load. */
-	--font-family-sans: 'Fira Sans', var(--font-family-system-sans);
-	--font-family-mono: 'Fira Code', var(--font-family-system-mono);
+	/* Shipped (fonts.css): Google Sans for text, Google Sans Code for code;
+	   the system's faces only stand in while they load. */
+	--font-family-sans: 'Google Sans', var(--font-family-system-sans);
+	--font-family-mono: 'Google Sans Code', var(--font-family-system-mono);
 
 	/* A standard application scale: sm for labels and small print, md for
 	   text, lg to 2xl for titles; xs only for badges and key hints. */

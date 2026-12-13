@@ -5,7 +5,7 @@
 		src?: string;
 		icon?: IconName;
 		text?: string;
-		size?: 'xs' | 'sm' | 'md';
+		size?: 'xs' | 'sm' | 'md' | 'lg';
 		shape?: 'square' | 'circle';
 		tone?: 'neutral' | 'accent';
 		bare?: boolean;
@@ -25,7 +25,7 @@
 
 	const picture = $derived(src && src !== failed ? src : '');
 
-	const glyph = { xs: 14, sm: 16, md: 18 };
+	const glyph = { xs: 14, sm: 16, md: 18, lg: 24 };
 </script>
 
 <span
@@ -71,6 +71,12 @@
 	.md {
 		width: var(--control-height);
 		font-size: var(--font-size-md);
+	}
+
+	.lg {
+		width: 48px;
+		border-radius: var(--radius-tile);
+		font-size: var(--font-size-lg);
 	}
 
 	.circle {

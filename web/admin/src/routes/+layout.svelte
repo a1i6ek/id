@@ -8,7 +8,7 @@
 	import { createQueryClient } from '#lib/query/index.js';
 	import 'remixicon/fonts/remixicon.css';
 	import '#lib/styles/fonts.css';
-	import textFont from '#lib/assets/fonts/fira-sans/fira-sans-latin-400-normal.woff2';
+	import textFont from '#lib/assets/fonts/google-sans/google-sans-latin-400-normal.woff2';
 	import '#lib/styles/app.css';
 	import type { LayoutProps } from './$types';
 

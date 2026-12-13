@@ -132,23 +132,21 @@ func (h *Handler) Start(c *gin.Context) {
 		return
 	}
 
-	providers := []providerResponse{}
-	if options.AllowSignIn && containsStep(options.Steps, model.StepSocial) {
-		buttons, err := h.federation.SocialButtons(ctx)
-		if err != nil {
-			respond.Failure(c, h.log, err, "listing social providers failed")
-			return
-		}
-		for _, button := range buttons {
-			spec, _ := model.SocialSpecFor(model.SocialKind(button.Kind))
-			providers = append(providers, providerResponse{
-				Slug:       button.Slug,
-				Name:       button.Name,
-				Kind:       button.Kind,
-				AppTokens:  spec.NativeTokens(),
-				BrowserURL: h.browserURL(button.Slug, started.Handle),
-			})
-		}
+	buttons, err := h.federation.OfferedSocial(ctx, options)
+	if err != nil {
+		respond.Failure(c, h.log, err, "listing social providers failed")
+		return
+	}
+	providers := make([]providerResponse, 0, len(buttons))
+	for _, button := range buttons {
+		spec, _ := model.SocialSpecFor(model.SocialKind(button.Kind))
+		providers = append(providers, providerResponse{
+			Slug:       button.Slug,
+			Name:       button.Name,
+			Kind:       button.Kind,
+			AppTokens:  spec.NativeTokens(),
+			BrowserURL: h.browserURL(button.Slug, started.Handle),
+		})
 	}
 
 	c.JSON(http.StatusCreated, startResponse{
@@ -166,15 +164,6 @@ func (h *Handler) Start(c *gin.Context) {
 func (h *Handler) browserURL(slug, request string) string {
 	path := strings.Replace(authreq.PathSocialStart, ":slug", url.PathEscape(slug), 1)
 	return strings.TrimRight(h.issuer, "/") + path + "?" + url.Values{"request": {request}}.Encode()
-}
-
-func containsStep(steps []model.LoginStep, step model.LoginStep) bool {
-	for _, one := range steps {
-		if one == step {
-			return true
-		}
-	}
-	return false
 }
 
 // Password signs in with an address and its password.

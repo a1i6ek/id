@@ -19,7 +19,7 @@ const tidyScope = (value: string) => value.trim().toLowerCase();
 
 const pattern = /^[a-z][a-z0-9]*([:._-][a-z0-9]+)*$/;
 
-const openid = ['openid', 'profile', 'email', 'offline_access', 'roles'];
+const openid = ['openid', 'profile', 'email', 'phone', 'offline_access', 'roles'];
 
 export function scopeProblem(rows: ScopeRow[], row: ScopeRow): string | undefined {
 	const value = tidyScope(row.name);
@@ -79,4 +79,11 @@ export function lifetimeLabel(seconds: number): string {
 	if (seconds % 60 === 0) return `${seconds / 60} min`;
 
 	return `${seconds} s`;
+}
+
+/** The icon an API is drawn with: the server's own two have theirs. */
+export function apiIcon(api: { system: '' | 'admin' | 'account' }): string {
+	if (api.system === 'admin') return 'ri-shield-keyhole-line';
+	if (api.system === 'account') return 'ri-user-settings-line';
+	return 'ri-code-box-line';
 }

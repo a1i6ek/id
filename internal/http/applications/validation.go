@@ -97,7 +97,6 @@ func (r *applicationRequest) applyTo(app *model.Application, creating bool) erro
 	}
 
 	app.IDTokenSigningAlg = trimmed(r.IDTokenSignedResponseAlg, app.IDTokenSigningAlg)
-	app.AllowDevelopmentRedirects = validate.Flag(r.AllowDevelopmentRedirects, app.AllowDevelopmentRedirects)
 	app.RequirePushedRequests = validate.Flag(r.RequirePushedRequests, app.RequirePushedRequests)
 	app.NativeSignIn = validate.Flag(r.NativeSignIn, app.NativeSignIn)
 	app.AppAttestation = model.AttestationMode(trimmed(r.AppAttestation, string(app.AppAttestation)))

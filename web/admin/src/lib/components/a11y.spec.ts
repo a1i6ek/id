@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createRawSnippet } from 'svelte';
 import { describe, it } from 'vitest';
-import type { Admin, Application } from '#lib/api/index.js';
+import type { Admin, API, Application } from '#lib/api/index.js';
 import { ADMIN_API_IDENTIFIER } from '#lib/brand.js';
 import {
 	expectAccessible,
@@ -15,6 +15,12 @@ import ActivityTable from './activity/ActivityTable.svelte';
 import IntrospectorList from './apis/IntrospectorList.svelte';
 import ExchangeRuleList from './apis/ExchangeRuleList.svelte';
 import ApplicationOverview from './applications/ApplicationOverview.svelte';
+import ApplicationTable from './applications/ApplicationTable.svelte';
+import ApplicationMark from './applications/ApplicationMark.svelte';
+import ApiOverview from './apis/ApiOverview.svelte';
+import ApiTable from './apis/ApiTable.svelte';
+import DetailHeader from './ui/DetailHeader.svelte';
+import Thumb from './ui/Thumb.svelte';
 import ClientSetup from './applications/ClientSetup.svelte';
 import CreatedApplication from './applications/CreatedApplication.svelte';
 import ValueList from './applications/ValueList.svelte';
@@ -25,6 +31,9 @@ import { apiGuides, applicationGuides } from './applications/quickstarts';
 import LogoutDeliveryList from './applications/LogoutDeliveryList.svelte';
 import ProfilePicker from './applications/ProfilePicker.svelte';
 import NativeSignInSection from './applications/settings/NativeSignInSection.svelte';
+import MobileAppSection from './applications/settings/MobileAppSection.svelte';
+import RedirectsSection from './applications/settings/RedirectsSection.svelte';
+import MobileConfigExport from './applications/MobileConfigExport.svelte';
 import { ApplicationForm } from './applications/form.svelte';
 import FlowTable from './flows/FlowTable.svelte';
 import PermissionMatrix from './admins/PermissionMatrix.svelte';
@@ -481,6 +490,47 @@ describe('the panel is usable without seeing it', () => {
 		return expectAccessibleWithQueries(NativeSignInSection, { form });
 	});
 
+	it('a mobile app’s builds, with the advice on its scheme', () => {
+		const form = new ApplicationForm();
+		form.fill({
+			profile: 'native',
+			name: 'Shop',
+			redirect_uris: ['com.other.brand:/callback'],
+			ios_app_ids: ['ABCDE12345.com.example.shop'],
+			android_apps: [
+				{ package_name: 'com.example.shop', sha256_cert_fingerprints: ['AB:'.repeat(31) + 'AB'] }
+			]
+		} as unknown as Application);
+		return expectAccessible(MobileAppSection, { form });
+	});
+
+	it('a mobile app’s redirects', () => {
+		const form = new ApplicationForm();
+		form.fill({
+			profile: 'native',
+			name: 'Shop',
+			redirect_uris: ['com.other.brand:/callback'],
+			ios_app_ids: ['ABCDE12345.com.example.shop'],
+			android_apps: [
+				{ package_name: 'com.example.shop', sha256_cert_fingerprints: ['AB:'.repeat(31) + 'AB'] }
+			]
+		} as unknown as Application);
+		return expectAccessibleWithQueries(RedirectsSection, { form });
+	});
+
+	it('the export of a mobile app’s config.json', () =>
+		expectAccessibleWithQueries(MobileConfigExport, {
+			application: {
+				id: 'app',
+				profile: 'native',
+				android_apps: [
+					{ package_name: 'com.example.shop', sha256_cert_fingerprints: [] },
+					{ package_name: 'com.example.shop.dev', sha256_cert_fingerprints: [] }
+				],
+				ios_app_ids: []
+			} as unknown as Application
+		}));
+
 	it('the phone channels, one stored and one not', { timeout: everyCountry }, () =>
 		expectAccessibleWithQueries(PhoneChannels, {
 			settings: {
@@ -610,7 +660,8 @@ describe('a field tells a screen reader what its hint says', () => {
 		jwks_uri: '',
 		is_enabled: true,
 		created_at: '2026-11-30T10:00:00Z',
-		last_used_at: null
+		last_used_at: null,
+		role_count: 2
 	} as unknown as Application;
 
 	it('a new application, with its secret shown once', () =>
@@ -640,6 +691,72 @@ describe('a field tells a screen reader what its hint says', () => {
 
 	it("an application's overview", () =>
 		expectAccessible(ApplicationOverview, { application: created, onTab: () => {} }));
+
+	it('the applications, a row each with its client ID to copy', () =>
+		expectAccessible(ApplicationTable, {
+			applications: [
+				{ ...created, description: 'Where customers order.' },
+				{ ...created, id: 'app-2', name: 'Sync', profile: 'machine', is_enabled: false }
+			],
+			onOpen: () => {},
+			selected: [],
+			onSelect: () => {}
+		}));
+
+	const api = {
+		id: 'api-1',
+		name: 'Store API',
+		description: 'Orders and stock.',
+		identifier: 'https://api.example.com',
+		issuer: 'https://id.example.com',
+		jwks_uri: 'https://id.example.com/.well-known/jwks.json',
+		enforce_roles: true,
+		allow_offline_access: false,
+		application_count: 2,
+		role_count: 1,
+		signing_algorithm: 'RS256',
+		system: '',
+		token_lifetime: 0,
+		scopes: [
+			{ id: 's1', name: 'orders:read', description: 'Read orders', is_default: true },
+			{ id: 's2', name: 'orders:write', description: 'Change orders', is_default: false },
+			{ id: 's3', name: 'stock:read', description: 'Read stock', is_default: false }
+		],
+		created_at: '2026-11-30T10:00:00Z',
+		updated_at: '2026-11-30T10:00:00Z'
+	} satisfies API;
+
+	it("an API's overview, with its details beside it", () =>
+		expectAccessible(ApiOverview, { api, onTab: () => {} }));
+
+	it('the APIs, a row each with its identifier to copy', () =>
+		expectAccessible(ApiTable, {
+			apis: [api, { ...api, id: 'api-2', name: 'Admin API', system: 'admin', scopes: [] }],
+			onOpen: () => {},
+			selected: [],
+			onSelect: () => {}
+		}));
+
+	it("a thing's page header: trail, mark, tags, identifier and actions", () =>
+		expectAccessible(DetailHeader, {
+			trail: [{ label: 'Applications', href: '/applications' }],
+			title: 'Shop',
+			mark: createRawSnippet(() => ({ render: () => '<span aria-hidden="true">S</span>' })),
+			tags: text('Web application'),
+			identifier: { value: 'abc123', label: 'Client ID' },
+			description: 'Where customers order.',
+			actions: createRawSnippet(() => ({ render: () => '<button type="button">Export</button>' }))
+		}));
+
+	it("an application's mark: its kind's icon, or its logo", async () => {
+		await expectAccessible(ApplicationMark, { application: { profile: 'native', logo_url: '' } });
+		await expectAccessible(ApplicationMark, {
+			application: { profile: 'web', logo_url: 'https://shop.example.com/logo.png' },
+			size: 'lg'
+		});
+	});
+
+	it('a large icon tile', () => expectAccessible(Thumb, { icon: 'ri-code-box-line', size: 'lg' }));
 
 	it('values to copy', () =>
 		expectAccessible(ValueList, {

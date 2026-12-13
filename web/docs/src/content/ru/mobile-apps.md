@@ -21,14 +21,32 @@ icon: ri-apps-2-line
 
 ## Регистрация приложения {#registering-the-app}
 
-В панели администратора: **Applications** → **New application** → **Mobile app** (профиль `native`). Затем в **Settings**:
+В панели администратора: **Applications** → **New application** → **Mobile app** (профиль `native`). Затем в его **Settings**:
 
-- **Redirect URIs:** собственная схема, перевёрнутый домен, которым вы владеете (`com.example.shop:/callback`), или закреплённый https-адрес (Universal Links, App Links). Сравнивается точно.
-- **iOS app IDs:** `TEAMID.bundle.id`, по одному в строке (`ABCDE12345.com.example.shop`).
-- **Android apps:** пакет, затем SHA-256-отпечаток каждого сертификата, которым он подписан: ключа подписи Play из Play Console и вашего ключа загрузки или отладки — для сборок, которые вы ставите сами.
-- **Scopes:** добавьте `offline_access`, чтобы получить refresh-токен и не выходить из аккаунта.
+- **Redirects** → **Redirect URIs:** собственная схема, перевёрнутый домен, которым вы владеете (`com.example.shop:/callback`), или закреплённый https-адрес (Universal Links, App Links). Сравнивается точно. Разрабатывайте на development-сборке, будь то Expo, Flutter или нативное приложение: у неё собственная схема приложения. `exp://` Expo Go отклоняется: на него отвечает любое приложение, запущенное в Expo Go.
+- **Mobile app** → **iOS app IDs:** `TEAMID.bundle.id`, по одному в строке (`ABCDE12345.com.example.shop`).
+- **Mobile app** → **Android apps:** пакет, затем SHA-256-отпечаток каждого сертификата, которым он подписан: ключа подписи Play из Play Console и вашего ключа загрузки или отладки — для сборок, которые вы ставите сами.
+- **Sign-in** → **Scopes:** приложение начинает с `openid profile email phone`; добавьте `offline_access`, чтобы получить refresh-токен и не выходить из аккаунта.
 
 Приложение — публичный клиент: секрета у него нет, в endpoint токенов оно подтверждает себя только `client_id` и PKCE. iOS app IDs и Android apps публикуются и в `apple-app-site-association` и `assetlinks.json`, поэтому ключи доступа, сохранённые на страницах входа, работают в приложении.
+
+## config.json для приложения на Flutter {#exporting-config-json}
+
+Приложение на Flutter, сделанное для этого сервера, берёт всё для входа из одного файла `config/auth.json`, который выгружает панель. Секретов в нём нет.
+
+1. **Зарегистрируйте приложение**, как выше: пакет Android с SHA-256-отпечатком каждого сертификата подписи, iOS app ID, если он есть, и redirect URI с собственной схемой — перевёрнутым пакетом (`com.example.shop:/oauth2redirect`). Панель предупредит, если такой схемы нет ни у одного redirect URI.
+2. **Храните настройки приложений провайдеров в самом приложении.** Файл перечисляет провайдеров, которых предлагает вход приложения, у каждого — его client ID. Куда собственное приложение провайдера возвращает сборку, задаётся в конфигурации самого приложения: для Telegram @BotFather → **Login Widget** выдаёт https-адрес для одного пакета Android и его сертификата (`https://app123-login.tg.dev/tglogin`).
+
+3. **Выгрузите его:** **Applications** → приложение → **Export config.json**. Если пакетов или app ID несколько, выберите сборку. Тот же файл отдаёт `GET /api/v1/admin/applications/:id/mobile-config` ([Приложения](/ru/admin-applications#mobile-config)):
+
+   ```bash
+   curl -s https://admin.example.com/api/v1/admin/applications/$APP_ID/mobile-config \
+     -H "Authorization: Bearer $ADMIN_TOKEN" -o config/auth.json
+   ```
+
+4. **Положите его в приложение** как `config/auth.json` без изменений. Android-сборка берёт из него пакет и схему перенаправления.
+
+Выгружайте заново, когда меняются redirect URI, сборки, scopes или провайдеры его сценария входа. В `social` только провайдеры, которые предлагает сценарий входа приложения; на каждом входе решает сервер (`POST /api/v1/native/start`).
 
 ## Пара PKCE {#making-a-pkce-pair}
 
@@ -321,7 +339,7 @@ curl -s https://id.example.com/oauth2/revoke \
 ## Перед релизом {#before-you-release}
 
 - Redirect URI — ваша собственная схема или закреплённый https-адрес, и больше ничего не зарегистрировано.
-- **Allow development redirects** и **Accept development builds** выключены.
+- **Accept development builds** выключен.
 - На экранах приложения: **App attestation** проработала в `monitor` достаточно, чтобы `native_attestations_total` показала, что настоящие сборки проходят, затем `required`; отпечаток ключа подписи Play указан.
 - Токены — в Keychain или Keystore, обновления отправляются по одному.
 - Выход отзывает refresh-токен.
