@@ -88,7 +88,7 @@
 					{#if application.profile === 'machine'}
 						<MachineSetup {application} access={access.data} {adminApiUrl} />
 					{:else}
-						<ClientSetup {application} access={access.data} {adminApiUrl} />
+						<ClientSetup {application} access={access.data} />
 					{/if}
 				{:else if value === 'apis'}
 					<ApplicationApis applicationId={application.id} {editable} />

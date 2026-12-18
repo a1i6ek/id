@@ -16,7 +16,6 @@ export const profiles: Record<
 	{
 		label: string;
 		description: string;
-		examples: string;
 		/** What it is given to prove who it is. */
 		credential: string;
 		/** How people sign in to it, or that nobody does. */
@@ -28,7 +27,6 @@ export const profiles: Record<
 	web: {
 		label: 'Web application',
 		description: 'A site with its own server, which signs people in and keeps their session.',
-		examples: 'Next.js, Rails, Django, Laravel, ASP.NET, Spring Boot',
 		credential: 'Client ID and secret',
 		signIn: 'Its server signs people in',
 		icon: 'ri-computer-line',
@@ -37,7 +35,6 @@ export const profiles: Record<
 	spa: {
 		label: 'Single-page app',
 		description: 'A front end that runs entirely in the browser and calls APIs from there.',
-		examples: 'React, Vue, Svelte, Angular',
 		credential: 'Client ID only, no secret',
 		signIn: 'People sign in in the browser',
 		icon: 'ri-apps-line',
@@ -45,8 +42,8 @@ export const profiles: Record<
 	},
 	native: {
 		label: 'Mobile app',
-		description: 'An iPhone or Android app that signs people in through the system browser.',
-		examples: 'iOS, Android, React Native, Flutter, Expo',
+		description:
+			'An iPhone or Android app: it signs people in through the system browser, or on its own screens.',
 		credential: 'Client ID only, no secret',
 		signIn: 'People sign in in the system browser',
 		icon: 'ri-smartphone-line',
@@ -55,7 +52,6 @@ export const profiles: Record<
 	desktop: {
 		label: 'Desktop or command line',
 		description: 'A desktop app or a CLI, or a TV that signs in with a code shown on screen.',
-		examples: 'macOS, Windows, Linux, CLI tools, TV apps',
 		credential: 'Client ID only, no secret',
 		signIn: 'In the browser, or with a code on another device',
 		icon: 'ri-terminal-box-line',
@@ -64,7 +60,6 @@ export const profiles: Record<
 	machine: {
 		label: 'Server or service',
 		description: 'A service with no user that calls your APIs as itself.',
-		examples: 'Workers, payment services, scheduled jobs, AI agents',
 		credential: 'Client ID and a private key file',
 		signIn: 'Nobody signs in',
 		icon: 'ri-server-line',

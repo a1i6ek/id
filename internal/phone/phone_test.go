@@ -4,8 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 	"time"
 
@@ -195,5 +198,38 @@ func TestTheGatewaySendsOnlyByChannelsSetUp(t *testing.T) {
 	}
 	if err := gateway.Send(context.Background(), model.PhoneWhatsApp, msg); !errors.Is(err, ErrUnavailable) {
 		t.Errorf("sending by whatsapp, which is not set up = %v, want ErrUnavailable", err)
+	}
+}
+
+// While developing, only the channels switched on are offered, and a code by
+// another is refused as it would be: the page never shows a channel that is off.
+func TestDevelopmentOffersOnlyTheChannelsSwitchedOn(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	telegram := model.DefaultPhoneSettings()
+	telegram.TelegramEnabled = true
+	telegram.TelegramToken = []byte("sealed")
+
+	tests := []struct {
+		name     string
+		settings model.PhoneSettings
+		want     []model.PhoneChannel
+	}{
+		{"none switched on", model.DefaultPhoneSettings(), []model.PhoneChannel{}},
+		{"Telegram alone", telegram, []model.PhoneChannel{model.PhoneTelegram}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			dev := Development{Store: settingsStore{tt.settings}, Log: slog.New(slog.NewTextHandler(io.Discard, nil))}
+			got, err := dev.Channels(ctx)
+			if err != nil || !slices.Equal(got, tt.want) {
+				t.Fatalf("Channels() = %v, %v; want %v", got, err, tt.want)
+			}
+			err = dev.Send(ctx, model.PhoneWhatsApp, Message{To: "+996555123456", Code: "000000"})
+			if !errors.Is(err, ErrUnavailable) {
+				t.Errorf("Send(WhatsApp) = %v, want ErrUnavailable", err)
+			}
+		})
 	}
 }

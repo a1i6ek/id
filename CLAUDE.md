@@ -124,7 +124,8 @@ every new case.
   refused in `verifyAccessToken`; registering for bound tokens is refused.
 - **Development mode** (`MODE=dev` in `.env.local`, `config.Development`) makes
   every emailed and phone sign-in code zeros (`model.DevelopmentOTP`), sends
-  none (`phone.Development`, `mailCode` logs it) and drops the resend wait
+  none (`phone.Development`, offering only the channels the panel turned on;
+  `mailCode` logs it) and drops the resend wait
   (`signin.otpSettings`); the codes stay single use, counted and throttled.
   `config.Load` refuses it unless the issuer, account and admin URLs are all
   loopback, and the server warns at every start. `MODE=prod` is the default;

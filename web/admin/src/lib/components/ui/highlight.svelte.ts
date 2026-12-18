@@ -19,17 +19,7 @@ function load(): Promise<HighlighterCore> {
 /** The grammars a code block may use, each loaded the first time it is shown. */
 const grammars = {
 	json: () => import('shiki/langs/json.mjs'),
-	java: () => import('shiki/langs/java.mjs'),
-	go: () => import('shiki/langs/go.mjs'),
-	python: () => import('shiki/langs/python.mjs'),
-	javascript: () => import('shiki/langs/javascript.mjs'),
-	typescript: () => import('shiki/langs/typescript.mjs'),
-	tsx: () => import('shiki/langs/tsx.mjs'),
-	svelte: () => import('shiki/langs/svelte.mjs'),
-	yaml: () => import('shiki/langs/yaml.mjs'),
-	shellscript: () => import('shiki/langs/shellscript.mjs'),
-	groovy: () => import('shiki/langs/groovy.mjs'),
-	properties: () => import('shiki/langs/properties.mjs')
+	shellscript: () => import('shiki/langs/shellscript.mjs')
 } as const;
 
 export type CodeLanguage = keyof typeof grammars;

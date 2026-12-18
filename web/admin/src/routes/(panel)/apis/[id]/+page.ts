@@ -2,18 +2,14 @@ import { apisApi } from '#lib/api/index.js';
 import { fromApi, requireAnywhere } from '#lib/api/load.js';
 import type { PageLoad } from './$types';
 
-const tabs = [
-	'overview',
-	'scopes',
-	'applications',
-	'trust',
-	'validation',
-	'settings',
-	'logs'
-] as const;
+const tabs = ['overview', 'scopes', 'applications', 'trust', 'settings', 'logs'] as const;
 
 /** Older links name the tabs as they were. */
-const renamed: Record<string, ApiTab> = { quickstart: 'validation', advanced: 'settings' };
+const renamed: Record<string, ApiTab> = {
+	quickstart: 'overview',
+	validation: 'overview',
+	advanced: 'settings'
+};
 
 export type ApiTab = (typeof tabs)[number];
 

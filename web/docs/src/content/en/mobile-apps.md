@@ -40,6 +40,7 @@ The app keeps its own settings, in its own project, as most apps with sign-in sc
 | The client ID    | **Applications** → the app                                                                           |
 | The redirect URI | One of its **Redirect URIs** with the app's own scheme, for a sign-in in the browser to come back to |
 | The scopes       | Its allowed scopes, or fewer                                                                         |
+| Its API          | The API's **Identifier**, sent as `resource` on `POST /api/v1/native/start`; the token is for it     |
 | A provider's SDK | Its own client IDs at the provider, and Telegram's App Link from @BotFather → **Login Widget**       |
 
 What a sign-in offers is never configured in the app: `POST /api/v1/native/start` answers the flow's steps and its providers at each sign-in, so a change in the panel reaches the app without a release.

@@ -41,12 +41,12 @@
 	{#if application.profile === 'machine'}
 		<p class="next">
 			It can call no API yet. Give it one under <strong>API access</strong>, then ask for a token
-			with its secret: the <strong>Connect</strong> tab has the code.
+			with its secret: the <strong>Connect</strong> tab has its configuration and the steps.
 		</p>
 	{:else}
 		<p class="next">
-			Sign-in works now, without an API. The <strong>Connect</strong> tab has a working guide for your
-			framework, made from these values.
+			Sign-in works now, without an API. The <strong>Connect</strong> tab has every value it is connected
+			with, and what its client must do.
 		</p>
 	{/if}
 </section>

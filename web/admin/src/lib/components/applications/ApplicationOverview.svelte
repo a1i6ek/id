@@ -34,8 +34,8 @@
 			<button type="button" class="step" onclick={() => onTab('connect')}>
 				<i class="ri-plug-line" aria-hidden="true"></i>
 				<span>
-					<strong>Follow the setup guide</strong>
-					<small>Working code for your framework, made from these values.</small>
+					<strong>Copy its settings</strong>
+					<small>Its endpoints, client ID, redirects and scopes, to copy.</small>
 				</span>
 				<i class="ri-arrow-right-s-line go" aria-hidden="true"></i>
 			</button>

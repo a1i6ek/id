@@ -35,39 +35,21 @@ token is rotated on each use. A token for an API is asked for with
 `resource=<the API's identifier>` (RFC 8707), at the authorization, PAR,
 token or device endpoint: one per request, and its `aud` is exactly that.
 
-## Quickstarts
+## Connecting
 
-The admin panel writes working code for each application and API from what is
-registered: its issuer, client ID, redirect URI, scopes and the API it
-calls. A secret is never in it; the code reads `CLIENT_SECRET` from the
-environment.
-
-| Kind                    | Languages                                                                              | Where                      |
-| ----------------------- | -------------------------------------------------------------------------------------- | -------------------------- |
-| Web (`web`)             | Spring Boot, Go, Python, JavaScript, SvelteKit                                         | The application's Connect  |
-| Single-page app (`spa`) | JavaScript, SvelteKit (oidc-client-ts)                                                 | The application's Connect  |
-| Mobile app (`native`)   | React Native, Expo                                                                     | The application's Connect  |
-| Desktop (`desktop`)     | Go, Python, JavaScript (a loopback redirect)                                           | The application's Connect  |
-| Server (`machine`)      | With a secret: Spring Boot, Go, Python, JavaScript, SvelteKit; with its key, the steps | The application's Connect  |
-| An API checking tokens  | Spring Boot, Go, Python, JavaScript, SvelteKit                                         | The API's Token validation |
+The admin panel gives each application what it is connected with, as values
+to copy rather than code: the issuer and its endpoints, the client ID (and a
+secret, once), the redirect URIs, allowed origins, scopes, the API it calls
+and what its client must do (PKCE, PAR, its client authentication). A server
+gets the same as an environment file. Each API's overview gives its audience,
+issuer and JWKS URI, and the checks every token must pass. The example
+integrations (`examples/` beside this repository) show it in code.
 
 A user's sign-in asks for the API's scopes beside its own, and a server
 names them in `scope`: only an API's default scopes come unasked.
 
 Every access token is a bearer token (ADR 0014): an API takes it as
 `Authorization: Bearer <token>` and checks it as below.
-
-What the guides do not cover yet:
-
-- An application allowed several APIs gets a guide for the first; the
-  others are asked for the same way, by their identifier and scopes.
-- React Native and Expo are checked by type (against react-native-app-auth
-  9, expo-auth-session 58 and React Native 0.88), but not run on a device
-  or simulator:
-  try the sign-in on each platform before release.
-- The Spring Boot guides send token requests over HTTP/1.1: on plain http
-  the JDK client first asks to upgrade to HTTP/2, which the development
-  sign-in server (`make dev`) never answers.
 
 ## Signing a client assertion (`private_key_jwt`)
 
