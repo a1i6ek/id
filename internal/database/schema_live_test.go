@@ -344,7 +344,7 @@ func TestLiveAFreshInstallationStartsAsItsRuntimeRole(t *testing.T) {
 // have; it is refused rather than started on, whether it is from before
 // v0.0.1 (goose_db_version, even at version 1 alone), names a version
 // in schema_migrations that is not here, or holds a version 1 from before
-// a fold into the setup: no social_providers.link_verified_phones (ADR 0025).
+// a fold into the setup: no social_providers.native_client_ids (ADR 0029).
 func TestLiveADatabaseFromBeforeASquashIsRefused(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
@@ -365,7 +365,11 @@ func TestLiveADatabaseFromBeforeASquashIsRefused(t *testing.T) {
 			"CREATE TABLE login_codes (id uuid PRIMARY KEY, email varchar(255) NOT NULL DEFAULT '')",
 			"CREATE TABLE social_providers (id uuid PRIMARY KEY, link_verified_emails boolean NOT NULL)",
 		}},
-		{"with a version folded since", "schema_migrations", "(0, true), (1, true), (3, true)", nil},
+		{"a version 1 from before the native sign-in fold", "schema_migrations", "(0, true), (1, true)", []string{
+			"CREATE TABLE social_providers (id uuid PRIMARY KEY, link_verified_phones boolean NOT NULL)",
+			"CREATE TABLE applications (id uuid PRIMARY KEY, ios_app_ids jsonb)",
+		}},
+		{"with a version folded since", "schema_migrations", "(0, true), (1, true), (9, true)", nil},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			db, _ := databasetest.Empty(t)

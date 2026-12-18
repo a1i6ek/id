@@ -49,9 +49,6 @@
 		return [
 			{ value: 'general', label: 'General', icon: 'ri-information-line' },
 			{ value: 'redirects', label: 'Redirects', icon: 'ri-arrow-go-back-line' },
-			...(profile === 'native'
-				? [{ value: 'mobile', label: 'Mobile app', icon: 'ri-smartphone-line' }]
-				: []),
 			{ value: 'sign-in', label: 'Sign-in', icon: 'ri-login-box-line' },
 			{ value: 'tokens', label: 'Tokens', icon: 'ri-timer-line' },
 			{ value: 'roles', label: 'Roles', icon: 'ri-shield-user-line' }
@@ -108,12 +105,13 @@
 				<GeneralSection {form} />
 			{:else if part === 'redirects'}
 				<RedirectsSection {form} />
-			{:else if part === 'mobile'}
-				<MobileAppSection {form} />
 			{:else if part === 'sign-in'}
 				<SignInSection {form} />
 				{#if form.input.profile === 'native' || form.input.profile === 'desktop'}
 					<NativeSignInSection {form} />
+				{/if}
+				{#if form.input.profile === 'native'}
+					<MobileAppSection {form} />
 				{/if}
 				<GrantsSection {form} />
 			{:else if part === 'tokens'}

@@ -24,29 +24,27 @@ Start with the system browser unless the product needs its own screens: it needs
 In the admin panel, **Applications** → **New application** → **Mobile app** (the `native` profile). Then, under its **Settings**:
 
 - **Redirects** → **Redirect URIs:** a private-use scheme of your own, reversed from a domain you own (`com.example.shop:/callback`), or a claimed https address (Universal Links, App Links). Matched exactly. Develop with a development build, whether Expo, Flutter or native: it has the app's own scheme. Expo Go's `exp://` is refused, since every app Expo Go runs answers it.
-- **Mobile app** → **iOS app IDs:** `TEAMID.bundle.id`, one per line (`ABCDE12345.com.example.shop`).
-- **Mobile app** → **Android apps:** the package, then the SHA-256 fingerprint of each certificate it is signed with — the Play app signing key's from the Play Console, and your upload or debug key's for builds you install yourself.
-- **Sign-in** → **Scopes:** it starts with `openid profile email phone`; add `offline_access` for a refresh token, so people stay signed in.
+- **Sign-in** → **App builds** → **iOS app IDs:** `TEAMID.bundle.id`, one per line (`ABCDE12345.com.example.shop`).
+- **Sign-in** → **App builds** → **Android apps:** the package, then the SHA-256 fingerprint of each certificate it is signed with — the Play app signing key's from the Play Console, and your upload or debug key's for builds you install yourself.
+- **Sign-in** → **Scopes:** it starts with `openid profile phone email`; add `offline_access` for a refresh token, so people stay signed in.
 
 The app is a public client: it has no secret, and authenticates at the token endpoint with its `client_id` and PKCE alone. The iOS app IDs and Android apps are also published in `apple-app-site-association` and `assetlinks.json`, so passkeys saved on the sign-in pages work in the app.
 
-## A Flutter app's config.json {#exporting-config-json}
+## The app's own configuration {#app-configuration}
 
-A Flutter app built for this server reads everything it signs in with from one file, `config/auth.json`, which the panel exports. Nothing in it is secret.
+The app keeps its own settings, in its own project, as most apps with sign-in screens of their own do; the panel exports nothing for it. What it needs from the server is public:
 
-1. **Register the app** as above: its Android package with the SHA-256 fingerprint of each signing certificate, its iOS app ID if it has one, and a redirect URI with its own scheme, the reverse of its package (`com.example.shop:/oauth2redirect`). The panel warns when no redirect uses such a scheme.
-2. **Keep each provider's app settings in the app.** The file lists the providers the app's sign-in offers, each with its client ID. Where a provider's own app sends a build back to belongs in the app's own configuration: for Telegram, @BotFather → **Login Widget** gives an https address for one Android package and its certificate (`https://app123-login.tg.dev/tglogin`).
+| Setting          | Where it comes from                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------- |
+| The issuer       | `https://id.example.com`, exactly as tokens name it; everything else is found from its discovery     |
+| The client ID    | **Applications** → the app                                                                           |
+| The redirect URI | One of its **Redirect URIs** with the app's own scheme, for a sign-in in the browser to come back to |
+| The scopes       | Its allowed scopes, or fewer                                                                         |
+| A provider's SDK | Its own client IDs at the provider, and Telegram's App Link from @BotFather → **Login Widget**       |
 
-3. **Export it:** **Applications** → the app → **Export config.json**. With more than one package or app ID, pick the build. The same file comes from `GET /api/v1/admin/applications/:id/mobile-config` ([Applications](/en/admin-applications#mobile-config)):
+What a sign-in offers is never configured in the app: `POST /api/v1/native/start` answers the flow's steps and its providers at each sign-in, so a change in the panel reaches the app without a release.
 
-   ```bash
-   curl -s https://admin.example.com/api/v1/admin/applications/$APP_ID/mobile-config \
-     -H "Authorization: Bearer $ADMIN_TOKEN" -o config/auth.json
-   ```
-
-4. **Drop it into the app** as `config/auth.json`, unchanged. Its Android build takes the package and the redirect scheme from it.
-
-Export again whenever the redirect, the builds, the scopes or the providers its flow offers change. `social` lists only the providers the app's flow offers; the server still decides at each sign-in (`POST /api/v1/native/start`).
+For a provider's SDK to sign people in from the app (Google's account sheet, Sign in with Apple), list the app's own client IDs at the provider on the provider, under **Social** → the provider → **App client IDs**: Google's iOS and Android OAuth clients, or Apple's bundle IDs. The server takes an ID token only for the provider's web client or one of these.
 
 ## Making a PKCE pair {#making-a-pkce-pair}
 

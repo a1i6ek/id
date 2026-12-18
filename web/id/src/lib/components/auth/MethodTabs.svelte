@@ -18,12 +18,12 @@
 	const t = useTranslator();
 
 	const methods: { method: Method; icon: string }[] = [
-		{ method: 'email', icon: 'ri-mail-line' },
-		{ method: 'phone', icon: 'ri-smartphone-line' }
+		{ method: 'phone', icon: 'ri-smartphone-line' },
+		{ method: 'email', icon: 'ri-mail-line' }
 	];
 </script>
 
-<!-- Email or a phone number: two buttons, the chosen one pressed. -->
+<!-- A phone number or email: two buttons, the chosen one pressed. -->
 <div class="tabs" role="group" aria-label={t('login.method')}>
 	{#each methods as { method, icon } (method)}
 		<button

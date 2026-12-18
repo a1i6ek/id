@@ -59,10 +59,13 @@
 	let submitting = $state(false);
 	let redirecting = $state('');
 	let challenge = $state<CodeChallenge | null>(null);
-	/** Email or phone, where both are offered; phone alone where it is all there is.
-	    Read from the address, so a reload stays on the same tab. */
+	/** Phone first, email where it is chosen or all there is. Read from the address, so a
+	    reload stays on the same tab; an application's login_hint naming an address opens on
+	    email. */
 	// svelte-ignore state_referenced_locally
-	let method = $state<Method>(data.method);
+	let method = $state<Method>(
+		!data.methodNamed && data.signInRequest?.login_hint?.includes('@') ? 'email' : data.method
+	);
 	const usePhone = $derived(ways.phone && (method === 'phone' || !ways.email));
 	/** Sign-up opens on the same tab. */
 	const registerHref = $derived(

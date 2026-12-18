@@ -224,7 +224,7 @@ func NewApplication(profile Profile) Application {
 		RefreshTokenLifetime:       DefaultRefreshTokenLifetime,
 		RefreshTokenIdleLifetime:   DefaultRefreshTokenIdleLifetime,
 		GrantTypes:                 []string{GrantAuthorizationCode, GrantRefreshToken},
-		Scopes:                     []string{ScopeOpenID, ScopeProfile, ScopeEmail, ScopePhone},
+		Scopes:                     []string{ScopeOpenID, ScopeProfile, ScopePhone, ScopeEmail},
 		TokenAuthMethod:            AuthNone,
 	}
 
@@ -272,7 +272,7 @@ const (
 	ScopeRoles         = "roles"
 )
 
-var Scopes = []string{ScopeOpenID, ScopeProfile, ScopeEmail, ScopePhone, ScopeOfflineAccess, ScopeRoles}
+var Scopes = []string{ScopeOpenID, ScopeProfile, ScopePhone, ScopeEmail, ScopeOfflineAccess, ScopeRoles}
 
 const (
 	// DefaultAccessTokenLifetime is short: an API checks an access token on

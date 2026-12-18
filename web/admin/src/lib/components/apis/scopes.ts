@@ -19,7 +19,7 @@ const tidyScope = (value: string) => value.trim().toLowerCase();
 
 const pattern = /^[a-z][a-z0-9]*([:._-][a-z0-9]+)*$/;
 
-const openid = ['openid', 'profile', 'email', 'phone', 'offline_access', 'roles'];
+const openid = ['openid', 'profile', 'phone', 'email', 'offline_access', 'roles'];
 
 export function scopeProblem(rows: ScopeRow[], row: ScopeRow): string | undefined {
 	const value = tidyScope(row.name);

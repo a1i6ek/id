@@ -217,7 +217,7 @@ export function blank(profile: ApplicationProfile): ApplicationSettings {
 		jwks: null,
 		jwks_uri: '',
 		id_token_signed_response_alg: 'RS256',
-		scopes: machine ? [] : ['openid', 'profile', 'email', 'phone'],
+		scopes: machine ? [] : ['openid', 'profile', 'phone', 'email'],
 		require_pushed_authorization_requests: false,
 		native_sign_in: false,
 		app_attestation: 'off',
@@ -279,7 +279,7 @@ export function redirectSchemeWarning(
 ): string | undefined {
 	const schemes = redirects.map(privateUseScheme).filter(Boolean);
 	if (schemes.length === 0) {
-		return 'No redirect URI uses the app’s own scheme, such as com.example.app:/oauth2redirect. A sign-in in the browser has nowhere in the app to come back to, and config.json cannot be exported.';
+		return 'No redirect URI uses the app’s own scheme, such as com.example.app:/oauth2redirect. A sign-in in the browser has nowhere in the app to come back to.';
 	}
 
 	const builds = [...androidPackages, ...iosAppIds.map((id) => id.slice(id.indexOf('.') + 1))].map(
@@ -293,9 +293,4 @@ export function redirectSchemeWarning(
 	return matches
 		? undefined
 		: `None of the app’s own schemes (${schemes.join(', ')}) is the reverse domain of one of its packages or bundle IDs. RFC 8252 advises one that is, such as ${builds[0]}:/oauth2redirect, so no other app claims it.`;
-}
-
-/** An application's builds as picker options, in the order it lists them. */
-export function buildChoices(builds: string[]): { value: string; label: string }[] {
-	return [...new Set(builds)].map((build) => ({ value: build, label: build }));
 }

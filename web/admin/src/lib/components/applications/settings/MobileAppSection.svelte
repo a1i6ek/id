@@ -14,9 +14,9 @@
 </script>
 
 <FormSection
-	title="Builds"
+	title="App builds"
 	icon="ri-smartphone-line"
-	description="Each build of the app, by store. Published for passkeys, checked by app attestation, and exported in config.json."
+	description="Each build of the app, by store: published for passkeys, and what app attestation checks. The app keeps its own sign-in settings."
 >
 	<Textarea
 		label="Android apps"

@@ -15,7 +15,6 @@ import (
 
 	"github.com/a1i6ek/id/internal/brand"
 	"github.com/a1i6ek/id/internal/crypto/jose"
-	"github.com/a1i6ek/id/internal/federation"
 	"github.com/a1i6ek/id/internal/http/audit"
 	"github.com/a1i6ek/id/internal/http/respond"
 	"github.com/a1i6ek/id/internal/http/session"
@@ -24,27 +23,25 @@ import (
 )
 
 type Handler struct {
-	store      *store.Store
-	sealer     *jose.Sealer
-	federation *federation.Service
-	audit      audit.Recorder
-	log        *slog.Logger
+	store  *store.Store
+	sealer *jose.Sealer
+	audit  audit.Recorder
+	log    *slog.Logger
 
 	issuer string
 }
 
 // Deps are what the handler is built from.
 type Deps struct {
-	Store      *store.Store
-	Sealer     *jose.Sealer
-	Federation *federation.Service
-	Audit      audit.Recorder
-	Log        *slog.Logger
-	Issuer     string // is ID_ISSUER, which tokens name the server by
+	Store  *store.Store
+	Sealer *jose.Sealer
+	Audit  audit.Recorder
+	Log    *slog.Logger
+	Issuer string // is ID_ISSUER, which tokens name the server by
 }
 
 func New(deps Deps) *Handler {
-	return &Handler{store: deps.Store, sealer: deps.Sealer, federation: deps.Federation, audit: deps.Audit, log: deps.Log, issuer: deps.Issuer}
+	return &Handler{store: deps.Store, sealer: deps.Sealer, audit: deps.Audit, log: deps.Log, issuer: deps.Issuer}
 }
 
 // List returns a page of the applications the administrator can see, sorted

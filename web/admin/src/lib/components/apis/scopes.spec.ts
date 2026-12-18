@@ -22,7 +22,7 @@ describe('scopeProblem', () => {
 	});
 
 	it('refuses every OpenID Connect scope, phone included, as the server does', () => {
-		const rows = ['openid', 'profile', 'email', 'phone', 'offline_access', 'roles'].map((name) =>
+		const rows = ['openid', 'profile', 'phone', 'email', 'offline_access', 'roles'].map((name) =>
 			scopeRow({ name })
 		);
 

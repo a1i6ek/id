@@ -33,7 +33,6 @@ import ProfilePicker from './applications/ProfilePicker.svelte';
 import NativeSignInSection from './applications/settings/NativeSignInSection.svelte';
 import MobileAppSection from './applications/settings/MobileAppSection.svelte';
 import RedirectsSection from './applications/settings/RedirectsSection.svelte';
-import MobileConfigExport from './applications/MobileConfigExport.svelte';
 import { ApplicationForm } from './applications/form.svelte';
 import FlowTable from './flows/FlowTable.svelte';
 import PermissionMatrix from './admins/PermissionMatrix.svelte';
@@ -517,19 +516,6 @@ describe('the panel is usable without seeing it', () => {
 		} as unknown as Application);
 		return expectAccessibleWithQueries(RedirectsSection, { form });
 	});
-
-	it('the export of a mobile app’s config.json', () =>
-		expectAccessibleWithQueries(MobileConfigExport, {
-			application: {
-				id: 'app',
-				profile: 'native',
-				android_apps: [
-					{ package_name: 'com.example.shop', sha256_cert_fingerprints: [] },
-					{ package_name: 'com.example.shop.dev', sha256_cert_fingerprints: [] }
-				],
-				ios_app_ids: []
-			} as unknown as Application
-		}));
 
 	it('the phone channels, one stored and one not', { timeout: everyCountry }, () =>
 		expectAccessibleWithQueries(PhoneChannels, {

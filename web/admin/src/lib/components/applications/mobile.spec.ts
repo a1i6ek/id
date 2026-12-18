@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildChoices, privateUseScheme, redirectSchemeWarning } from './applications';
+import { privateUseScheme, redirectSchemeWarning } from './applications';
 
 describe('a mobile app’s own scheme (RFC 8252 §7.1)', () => {
 	it.each([
@@ -32,20 +32,11 @@ describe('a mobile app’s own scheme (RFC 8252 §7.1)', () => {
 		);
 	});
 
-	it('warns when there is no scheme of the app’s own at all, which the export needs', () => {
-		expect(redirectSchemeWarning(['https://shop.example.com/cb'], [], [])).toMatch(/config\.json/);
+	it('warns when there is no scheme of the app’s own at all, for the browser to come back to', () => {
+		expect(redirectSchemeWarning(['https://shop.example.com/cb'], [], [])).toMatch(/own scheme/);
 	});
 
 	it('leaves a scheme alone while no build is listed to hold it to', () => {
 		expect(redirectSchemeWarning(['com.example.shop:/cb'], [], [])).toBeUndefined();
-	});
-});
-
-describe('the builds config.json is exported for', () => {
-	it('offers each once, in the order listed', () => {
-		expect(buildChoices(['com.example.shop', 'com.example.shop.dev', 'com.example.shop'])).toEqual([
-			{ value: 'com.example.shop', label: 'com.example.shop' },
-			{ value: 'com.example.shop.dev', label: 'com.example.shop.dev' }
-		]);
 	});
 });

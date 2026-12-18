@@ -150,7 +150,7 @@ func newAdmin(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog
 		roles:        roles.New(roles.Deps{Store: st, Audit: recorder, Log: log}),
 		admins:       admins.New(admins.Deps{Store: st, Admin: service, Audit: recorder, Log: log}),
 		adminRoles:   adminroles.New(adminroles.Deps{Store: st, Audit: recorder, Log: log}),
-		applications: applications.New(applications.Deps{Store: st, Sealer: sealer, Federation: provider.Federation, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
+		applications: applications.New(applications.Deps{Store: st, Sealer: sealer, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
 		organization: organization.New(organization.Deps{Store: st, Audit: recorder, Log: log}),
 		social:       social.New(social.Deps{Store: st, Sealer: sealer, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
 		sso:          sso.New(sso.Deps{Store: st, Sealer: sealer, Federation: provider.Federation, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
@@ -510,7 +510,6 @@ func registerAdminRoutes(r *gin.Engine, service *auth.Service, provider *service
 		apps.GET("/applications/:id/logs", h.applications.Logs)
 		apps.GET("/applications/:id/apis", h.applications.APIAccess)
 		apps.GET("/applications/:id/logout-deliveries", h.applications.LogoutDeliveries)
-		apps.GET("/applications/:id/mobile-config", h.applications.MobileConfig)
 		apps.PUT("/applications/:id/apis/:api", h.applications.AuthorizeAPI)
 		apps.DELETE("/applications/:id/apis/:api", h.applications.RevokeAPI)
 		apps.POST("/applications/:id/token-preview", h.applications.TokenPreview)
