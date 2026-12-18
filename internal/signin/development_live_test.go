@@ -55,14 +55,14 @@ func TestLiveDevelopmentEmailCodesAreFixedAndNotMailed(t *testing.T) {
 	}
 }
 
-// While developing, phone sign-in needs no Telegram or WhatsApp: both are
-// offered, nothing is sent, and the code is zeros.
+// While developing, a channel switched on in the panel is offered as it would
+// be, but nothing is sent and the code is zeros.
 func TestLiveDevelopmentPhoneCodesAreFixedAndNotSent(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	s, st, _ := phoneService(t, nil, time.Minute)
 	s.development = true
-	s.phone = phone.Development{Log: slog.New(slog.NewTextHandler(io.Discard, nil))}
+	s.phone = phone.Development{Store: whatsAppOnly{}, Log: slog.New(slog.NewTextHandler(io.Discard, nil))}
 	settings, err := st.OTPSettings(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -82,4 +82,16 @@ func TestLiveDevelopmentPhoneCodesAreFixedAndNotSent(t *testing.T) {
 	if _, err := st.UserByPhone(ctx, number); err != nil {
 		t.Errorf("no account was made for the number: %v", err)
 	}
+}
+
+// whatsAppOnly is the panel with WhatsApp switched on and Telegram off.
+type whatsAppOnly struct{}
+
+func (whatsAppOnly) PhoneSettings(context.Context) (*model.PhoneSettings, error) {
+	settings := model.DefaultPhoneSettings()
+	settings.WhatsAppEnabled = true
+	settings.WhatsAppPhoneNumberID = "1"
+	settings.WhatsAppToken = []byte("sealed")
+	settings.WhatsAppTemplate = "sign_in_code"
+	return &settings, nil
 }

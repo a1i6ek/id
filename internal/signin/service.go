@@ -70,10 +70,10 @@ func New(cfg config.Config, st *store.Store, sealer *jose.Sealer, mailer mail.Se
 }
 
 // phoneSender sends codes through the channels set up in the panel, or,
-// while developing, through stand-ins for both that only log.
+// while developing, through stand-ins for the same channels that only log.
 func phoneSender(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog.Logger) phone.Sender {
 	if cfg.Development() {
-		return phone.Development{Log: log}
+		return phone.Development{Store: st, Log: log}
 	}
 	return phone.NewGateway(st, sealer, cfg.Phone.TelegramURL, cfg.Phone.WhatsAppURL)
 }

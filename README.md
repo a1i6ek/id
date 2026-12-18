@@ -164,7 +164,8 @@ Settings are environment variables, read from `.env.local` on this machine
 (`make dev`, the scripts) and from `.env.prod` in Docker and on the server;
 `.env.example` lists each one with its default. `MODE` is the mode: `MODE=dev` on this
 machine (`make setup` writes it), where every emailed and phone sign-in
-code is `000000` and none is sent; `MODE=prod` on the server, the default
+code is `000000` and none is sent (a phone code still only by a channel
+switched on under Phone); `MODE=prod` on the server, the default
 when unset, in Docker too. `dev` is refused unless every address is on
 this machine. The essentials:
 
