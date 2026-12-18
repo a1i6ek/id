@@ -1,10 +1,7 @@
 <script lang="ts">
 	import type { APIAccess, Application } from '#lib/api/index.js';
-	import { ADMIN_API_IDENTIFIER } from '#lib/brand.js';
 	import { CodeBlock, CopyButton } from '#lib/components/ui/index.js';
 	import { profiles } from './applications';
-	import QuickstartGuides from './QuickstartGuides.svelte';
-	import { applicationGuides } from './quickstarts';
 
 	type Props = {
 		application: Application;
@@ -13,29 +10,12 @@
 		secret?: string;
 		/** Every API and what the application may do on it; undefined while loading. */
 		access?: APIAccess[];
-		/** Where the admin API answers: this panel's own address and its path. */
-		adminApiUrl?: string;
 	};
 
-	let { application, secret = '', access, adminApiUrl = '' }: Props = $props();
+	let { application, secret = '', access }: Props = $props();
 
-	/** The first API it may call: the one its quickstarts ask a token for. */
+	/** The first API it may call: its identifier is the resource tokens are asked for. */
 	const api = $derived((access ?? []).find((it) => it.authorized));
-
-	const guides = $derived(
-		applicationGuides({
-			profile: application.profile,
-			issuer: application.issuer,
-			clientId: application.client_id,
-			authMethod: application.token_auth_method,
-			redirectUri: application.redirect_uris[0] ?? '',
-			postLogoutUri: application.post_logout_redirect_uris[0] ?? '',
-			scopes: application.scopes,
-			resource: api?.identifier,
-			apiScopes: (api?.scopes ?? []).filter((scope) => scope.allowed).map((scope) => scope.name),
-			apiUrl: api?.identifier === ADMIN_API_IDENTIFIER ? adminApiUrl : undefined
-		})
-	);
 
 	type Row = { label: string; value: string; copy: string; secret?: boolean };
 
@@ -203,8 +183,6 @@
 	{/if}
 
 	<CodeBlock code={config} title="All of it, as JSON" copy="settings as JSON" />
-
-	<QuickstartGuides {guides} />
 </section>
 
 <style>

@@ -28,17 +28,3 @@ export function envFile(setup: MachineSetup, secret: string): string {
 		...(setup.apiUrl ? [`API_URL=${setup.apiUrl}`] : [])
 	].join('\n');
 }
-
-/** The two requests a server with a secret makes, with the variables envFile names. */
-export function curlExample(setup: MachineSetup): string {
-	const call = setup.apiUrl
-		? `curl -s -H "Authorization: Bearer $ACCESS_TOKEN" "$API_URL/users"`
-		: `curl -s -H "Authorization: Bearer $ACCESS_TOKEN" https://your-api.example.com/…`;
-	return `# 1. A token, with the client ID and secret (lasts at most 15 minutes)
-ACCESS_TOKEN=$(curl -s -u "$CLIENT_ID:$CLIENT_SECRET" \\
-  -d grant_type=client_credentials -d resource="$API_RESOURCE" -d scope="$API_SCOPE" \\
-  "$TOKEN_ENDPOINT" | jq -r .access_token)
-
-# 2. Call the API with it
-${call}`;
-}

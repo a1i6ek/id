@@ -23,9 +23,9 @@ hosted sign-in pages and an admin panel.
   signs with a key the admin panel makes for it, or uses a client secret;
   browser apps are held to their allowed origins.
 - **Ready-made setup:** each application's Connect tab gives its endpoints,
-  configuration and a quickstart made from its own settings (Spring Boot,
-  Go, Python, JavaScript, SvelteKit, React Native, Expo, as its kind fits);
-  each API's Token validation tab shows how to check its tokens.
+  client ID, redirects, scopes and what its client must do, as values to
+  copy; each API's overview gives its audience, issuer and keys, and what to
+  check on every token.
 - **Signing in:** login flows of on/off switches; an emailed code and a
   phone code, both on by default (a new address or number signs up by its
   code; the phone code by Telegram or WhatsApp, the person's pick, from the

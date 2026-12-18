@@ -64,7 +64,7 @@ token, err := jwt.Parse([]byte(raw),
 )
 ```
 
-Вкладка **Token validation** каждого API в панели администратора содержит такой код, собранный из его собственных настроек, для Spring Boot, Go, Python, JavaScript и SvelteKit.
+Вкладка **Overview** каждого API в панели администратора показывает его audience, issuer и JWKS URI, а также эти проверки.
 
 ## Через introspection {#by-introspection}
 

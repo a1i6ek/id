@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { API } from '#lib/api/index.js';
-	import { CodeBlock, Fact, Facts, Input } from '#lib/components/ui/index.js';
+	import { Fact, Facts, Input } from '#lib/components/ui/index.js';
 	import { formatDateTime } from '#lib/utils/format.js';
 	import { lifetimeLabel } from './scopes';
 
@@ -12,28 +12,6 @@
 	let { api, onTab }: Props = $props();
 
 	const defaults = $derived(api.scopes.filter((scope) => scope.is_default).length);
-
-	const example = $derived(
-		JSON.stringify(
-			{
-				header: { alg: api.signing_algorithm, typ: 'at+jwt', kid: '…' },
-				payload: {
-					iss: api.issuer,
-					aud: api.identifier,
-					sub: '<user id>',
-					client_id: '<application client id>',
-					scope: api.scopes
-						.slice(0, 2)
-						.map((scope) => scope.name)
-						.join(' '),
-					iat: 1767225600,
-					exp: 1767225600 + (api.token_lifetime || 3600)
-				}
-			},
-			null,
-			2
-		)
-	);
 </script>
 
 <div class="overview">
@@ -104,17 +82,6 @@
 				scopes a token carries; only the API can check that the scope an endpoint needs is there, and
 				that the user may act on the particular record.
 			</p>
-		</section>
-
-		<section class="card" aria-labelledby="example-title">
-			<header>
-				<h2 id="example-title">Example access token</h2>
-				<p>
-					A decoded token for this API. The scope claim holds what the application is allowed and,
-					with role-based access, what the user's roles grant.
-				</p>
-			</header>
-			<CodeBlock code={example} copy="example token" />
 		</section>
 	</div>
 

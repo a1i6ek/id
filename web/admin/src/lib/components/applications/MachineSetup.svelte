@@ -2,9 +2,7 @@
 	import type { APIAccess, Application } from '#lib/api/index.js';
 	import { ADMIN_API_IDENTIFIER } from '#lib/brand.js';
 	import { Alert, CodeBlock, CopyButton, Skeleton } from '#lib/components/ui/index.js';
-	import { curlExample, envFile, tokenEndpoint } from './machine';
-	import QuickstartGuides from './QuickstartGuides.svelte';
-	import { applicationGuides } from './quickstarts';
+	import { envFile, tokenEndpoint } from './machine';
 
 	type Props = {
 		application: Application;
@@ -59,21 +57,6 @@
 				: [])
 		])
 	]);
-
-	const guides = $derived(
-		applicationGuides({
-			profile: 'machine',
-			issuer,
-			clientId: application.client_id,
-			authMethod: application.token_auth_method,
-			redirectUri: '',
-			postLogoutUri: '',
-			scopes: [],
-			resource: apis[0]?.identifier,
-			apiUrl: apis[0]?.url,
-			apiScopes: apis[0]?.granted
-		})
-	);
 </script>
 
 <section class="setup" aria-labelledby="machine-setup-title">
@@ -156,17 +139,6 @@
 				</li>
 			</ol>
 		</div>
-
-		<CodeBlock
-			code={curlExample(setup)}
-			title="From a shell · curl and jq"
-			copy="curl example"
-			lang="shellscript"
-		/>
-		<QuickstartGuides
-			{guides}
-			description="Working code for this server, made from its own settings: a token with its client ID and secret, kept until it nearly expires, sent to the API."
-		/>
 	{:else}
 		<div class="steps">
 			<h4>How it gets a token</h4>

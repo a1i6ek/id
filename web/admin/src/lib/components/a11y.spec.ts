@@ -26,8 +26,6 @@ import CreatedApplication from './applications/CreatedApplication.svelte';
 import ValueList from './applications/ValueList.svelte';
 import Disclosure from './ui/Disclosure.svelte';
 import MachineSetup from './applications/MachineSetup.svelte';
-import QuickstartGuides from './applications/QuickstartGuides.svelte';
-import { apiGuides, applicationGuides } from './applications/quickstarts';
 import LogoutDeliveryList from './applications/LogoutDeliveryList.svelte';
 import ProfilePicker from './applications/ProfilePicker.svelte';
 import NativeSignInSection from './applications/settings/NativeSignInSection.svelte';
@@ -829,32 +827,6 @@ describe('a field tells a screen reader what its hint says', () => {
 			})
 		);
 	}
-
-	it("an application's quickstart, in every language it fits", () =>
-		expectAccessible(QuickstartGuides, {
-			guides: applicationGuides({
-				profile: 'web',
-				issuer: 'https://id.example.com',
-				clientId: 'abc123',
-				authMethod: 'client_secret_basic',
-				redirectUri: 'https://shop.example.com/callback',
-				postLogoutUri: '',
-				scopes: ['openid', 'email'],
-				resource: 'https://api.example.com/orders',
-				apiScopes: ['orders:read']
-			})
-		}));
-
-	it("an API's quickstart", () =>
-		expectAccessible(QuickstartGuides, {
-			guides: apiGuides({
-				issuer: 'https://id.example.com',
-				identifier: 'https://api.example.com/orders',
-				algorithm: 'RS256',
-				scopes: ['orders:read']
-			}),
-			title: 'Check its tokens'
-		}));
 
 	it('an empty list, with what to do next', () =>
 		expectAccessible(DataTable, {

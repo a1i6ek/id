@@ -88,7 +88,7 @@
 	{:else}
 		<Button variant="subtle" onclick={() => (open = false)}>Done</Button>
 		<Button onclick={openConnect}>
-			Open the setup guide
+			Open Connect
 			<i class="ri-arrow-right-line" aria-hidden="true"></i>
 		</Button>
 	{/if}

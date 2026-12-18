@@ -36,7 +36,6 @@
 				<span class="text">
 					<strong>{kind.label}</strong>
 					<span>{kind.description}</span>
-					<span class="detail">{kind.examples}</span>
 					<span class="facts">
 						<span><i class="ri-key-2-line" aria-hidden="true"></i>{kind.credential}</span>
 						<span><i class="ri-user-line" aria-hidden="true"></i>{kind.signIn}</span>
@@ -137,10 +136,6 @@
 
 	.text strong {
 		font-size: var(--font-size-md);
-	}
-
-	.detail {
-		color: var(--color-text-hint);
 	}
 
 	@media (prefers-reduced-motion: reduce) {

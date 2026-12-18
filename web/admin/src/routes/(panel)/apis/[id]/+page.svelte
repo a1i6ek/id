@@ -14,8 +14,6 @@
 	import ApiExchangeRules from '#lib/components/apis/ApiExchangeRules.svelte';
 	import ApiLogs from '#lib/components/apis/ApiLogs.svelte';
 	import ApiOverview from '#lib/components/apis/ApiOverview.svelte';
-	import QuickstartGuides from '#lib/components/applications/QuickstartGuides.svelte';
-	import { apiGuides } from '#lib/components/applications/quickstarts.js';
 	import ApiScopes from '#lib/components/apis/ApiScopes.svelte';
 	import ApiSettings from '#lib/components/apis/ApiSettings.svelte';
 	import type { PageData } from './$types';
@@ -51,7 +49,6 @@
 			count: api.application_count
 		},
 		{ value: 'trust', label: 'Introspection and exchange', icon: 'ri-exchange-line' },
-		{ value: 'validation', label: 'Token validation', icon: 'ri-code-s-slash-line' },
 		{ value: 'settings', label: 'Settings', icon: 'ri-settings-3-line' },
 		{ value: 'logs', label: 'Logs', icon: 'ri-file-list-line' }
 	]);
@@ -93,17 +90,6 @@
 			<div class="panel">
 				{#if value === 'overview'}
 					<ApiOverview {api} onTab={show} />
-				{:else if value === 'validation'}
-					<QuickstartGuides
-						guides={apiGuides({
-							issuer: api.issuer,
-							identifier: api.identifier,
-							algorithm: api.signing_algorithm,
-							scopes: api.scopes.map((scope) => scope.name)
-						})}
-						title="Check its tokens"
-						description="How this API checks the access tokens it is sent, in each language: made from its identifier, issuer, signing algorithm and scopes."
-					/>
 				{:else if value === 'trust'}
 					<ApiIntrospectors {api} {editable} />
 					<ApiExchangeRules {api} {editable} />

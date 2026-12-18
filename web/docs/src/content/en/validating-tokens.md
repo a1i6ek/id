@@ -64,7 +64,7 @@ token, err := jwt.Parse([]byte(raw),
 )
 ```
 
-Each API's **Token validation** tab in the admin panel has this code made from its own settings, for Spring Boot, Go, Python, JavaScript and SvelteKit.
+Each API's **Overview** in the admin panel gives its audience, issuer and JWKS URI, and these checks.
 
 ## By introspection
 
