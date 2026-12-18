@@ -112,7 +112,6 @@ func TestErrorParametersAreSent(t *testing.T) {
 		"api_exchange_rule_no_scope":         {"name"},
 		"application_api_scope_foreign":      {"api"},
 		"application_too_many_uris":          {"max"},
-		"application_build_unknown":          {"build"},
 		"application_secret_overlap_invalid": {"max"},
 		"social_provider_kind_invalid":       {"kinds"},
 		"user_password_too_short":            {"min"},

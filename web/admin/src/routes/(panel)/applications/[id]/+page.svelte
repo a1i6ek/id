@@ -15,7 +15,6 @@
 	import ApplicationSettings from '#lib/components/applications/ApplicationSettings.svelte';
 	import ClientSetup from '#lib/components/applications/ClientSetup.svelte';
 	import MachineSetup from '#lib/components/applications/MachineSetup.svelte';
-	import MobileConfigExport from '#lib/components/applications/MobileConfigExport.svelte';
 	import TokenPreviewPanel from '#lib/components/applications/TokenPreviewPanel.svelte';
 	import { profiles } from '#lib/components/applications/applications.js';
 	import type { PageData } from './$types';
@@ -77,11 +76,6 @@
 			<Tag tone={application.is_enabled ? 'success' : 'neutral'} dot>
 				{application.is_enabled ? 'Enabled' : 'Disabled'}
 			</Tag>
-		{/snippet}
-		{#snippet actions()}
-			{#if application.profile === 'native'}
-				<MobileConfigExport {application} />
-			{/if}
 		{/snippet}
 	</DetailHeader>
 

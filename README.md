@@ -40,8 +40,8 @@ hosted sign-in pages and an admin panel.
   PKCE-bound code (ADR 0027); social providers through the system browser
   or the ID token of Google's, Apple's or Telegram's own SDK; App Attest
   and Play Integrity prove the start comes from the genuine app on a real
-  device, monitored or required. The panel exports a mobile app's
-  `config.json`: its builds, redirect and each provider's app settings.
+  device, monitored or required. A mobile app keeps its own settings in
+  its project (ADR 0028); the server decides what each sign-in offers.
 - **Two-step verification:** authenticator apps and passkeys, optional or
   required per flow.
 - **Administration:** applications, APIs and scopes, users and roles, an

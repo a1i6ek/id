@@ -697,42 +697,6 @@ export type APIExchangeRule = {
 };
 
 /** A back-channel logout notice owed to an application, and how it went. */
-/** A mobile app's config.json (id-mobile-config, version 1): what its build ships, every value public. */
-export type MobileConfig = {
-	format: 'id-mobile-config';
-	version: 1;
-	issuer: string;
-	application: MobileConfigApplication;
-	android: MobileConfigAndroid;
-	ios: MobileConfigIOS;
-	social: MobileConfigSocial[];
-};
-
-export type MobileConfigApplication = {
-	client_id: string;
-	name: string;
-	redirect_uri: string;
-	scopes: string[];
-	native_sign_in: boolean;
-};
-
-export type MobileConfigAndroid = {
-	package: string;
-	play_cloud_project_number: string;
-};
-
-export type MobileConfigIOS = {
-	bundle_id: string;
-	team_id: string;
-};
-
-export type MobileConfigSocial = {
-	slug: string;
-	kind: SocialKind;
-	name: string;
-	app_client_id: string;
-};
-
 export type LogoutDelivery = {
 	created_at: string;
 	delivered_at: string | null;

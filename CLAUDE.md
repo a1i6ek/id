@@ -202,13 +202,12 @@ every new case.
   both are verified here, against Apple's root (shipped) and the Play
   Console's keys (the decryption key sealed), never by calling out. Monitor
   counts (`native_attestations_total`) and refuses nothing.
-  **A mobile app's config.json** (`GET …/applications/:id/mobile-config`)
-  holds public values only (a test lists its keys); its `social` is
-  `federation.OfferedSocial`, the native start's own list, each with the
-  provider's client ID. A provider's own app redirects (Telegram's App
-  Link) are the app's to keep: the server stores none, and
-  `assetlinks.json` and `apple-app-site-association` publish only the
-  applications' builds, for passkeys.
+  **A mobile app keeps its own configuration** (ADR 0028): the panel
+  exports nothing for it, and holds only what the server checks (the
+  builds, attestation, the providers' `native_client_ids`). A provider's
+  own app redirects (Telegram's App Link) are the app's to keep: the server
+  stores none, and `assetlinks.json` and `apple-app-site-association`
+  publish only the applications' builds, for passkeys.
 - **Introspection** answers a token's own confidential client, or one listed
   for the token's API (`api_introspectors`). **Token exchange** only as a
   `token_exchange_rules` row allows, never widening scopes or lifetime.
@@ -275,10 +274,10 @@ every new case.
   table is `CONCURRENTLY` via `addOutsideTransaction`. The drift test
   (`TestLiveTheMigrationsMakeWhatTheModelsDescribe`) holds models and
   migrations together. Unreleased changes were folded into the setup
-  (ADRs 0021–0023, 0025) and goose records versions in `schema_migrations`:
-  a database with `goose_db_version`, a version not here, or a version 1
-  without `social_providers.link_verified_phones` is refused
-  (`ErrSquashedHistory`);
+  (ADRs 0021–0023, 0025, 0029) and goose records versions in
+  `schema_migrations`: a database with `goose_db_version`, a version not
+  here, or a version 1 without `social_providers.native_client_ids` is
+  refused (`ErrSquashedHistory`);
   `make db-reset` rebuilds one. `/migration` walks through it.
 - **A metric:** a package-level vector in `internal/metrics`, labelled only
   with bounded values (a route's pattern, an action, a grant type known
