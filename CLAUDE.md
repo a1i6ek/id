@@ -138,8 +138,10 @@ every new case.
 - **Emailed-code sign-in** (`signin/logincode.go`, step `email_code`) is a
   way in of its own, not a check after the password; the default flow
   offers it and the phone code first (both on by default; a phone code
-  shows once a channel is set up), the password instead. Applications that
-  sign people in start with the `phone` scope beside `email`. It follows the phone sign-in's
+  shows once a channel is set up), the password instead. The sign-in page,
+  and the app's first screen, open on the phone number (`methodOf`), email
+  a tab away. Applications that sign people in start with the `phone` scope
+  before `email`. It follows the phone sign-in's
   rules: a code to any address, throttled per address and network, one per
   address per resend wait (`store.CreateLoginCode`); the account is looked
   up only once the code is proved, a new address makes one

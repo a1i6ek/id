@@ -26,7 +26,7 @@ In the admin panel, **Applications** → **New application** → **Mobile app** 
 - **Redirects** → **Redirect URIs:** a private-use scheme of your own, reversed from a domain you own (`com.example.shop:/callback`), or a claimed https address (Universal Links, App Links). Matched exactly. Develop with a development build, whether Expo, Flutter or native: it has the app's own scheme. Expo Go's `exp://` is refused, since every app Expo Go runs answers it.
 - **Sign-in** → **App builds** → **iOS app IDs:** `TEAMID.bundle.id`, one per line (`ABCDE12345.com.example.shop`).
 - **Sign-in** → **App builds** → **Android apps:** the package, then the SHA-256 fingerprint of each certificate it is signed with — the Play app signing key's from the Play Console, and your upload or debug key's for builds you install yourself.
-- **Sign-in** → **Scopes:** it starts with `openid profile email phone`; add `offline_access` for a refresh token, so people stay signed in.
+- **Sign-in** → **Scopes:** it starts with `openid profile phone email`; add `offline_access` for a refresh token, so people stay signed in.
 
 The app is a public client: it has no secret, and authenticates at the token endpoint with its `client_id` and PKCE alone. The iOS app IDs and Android apps are also published in `apple-app-site-association` and `assetlinks.json`, so passkeys saved on the sign-in pages work in the app.
 

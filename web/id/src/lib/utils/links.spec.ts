@@ -5,8 +5,8 @@ describe('the sign-in method in the address', () => {
 	it.each([
 		['phone', 'https://id.test/login?method=phone', 'phone'],
 		['email', 'https://id.test/login?method=email', 'email'],
-		['nothing', 'https://id.test/login', 'email'],
-		['something else', 'https://id.test/login?method=fax', 'email']
+		['nothing', 'https://id.test/login', 'phone'],
+		['something else', 'https://id.test/login?method=fax', 'phone']
 	] as const)('reads %s', (_, address, want) => {
 		expect(methodOf(new URL(address))).toBe(want);
 	});

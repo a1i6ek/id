@@ -18,9 +18,9 @@ export function authHref(page: AuthPage, request: string | null, method?: SignIn
     keeps the tab they were on. */
 export type SignInMethod = 'email' | 'phone';
 
-/** The method the address names; email for anything else. */
+/** The method the address names; a phone number, the first way in, for anything else. */
 export function methodOf(url: URL): SignInMethod {
-	return url.searchParams.get('method') === 'phone' ? 'phone' : 'email';
+	return url.searchParams.get('method') === 'email' ? 'email' : 'phone';
 }
 
 /** The address's query naming another method, every other parameter kept. */

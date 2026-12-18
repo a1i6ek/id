@@ -217,7 +217,7 @@ export function blank(profile: ApplicationProfile): ApplicationSettings {
 		jwks: null,
 		jwks_uri: '',
 		id_token_signed_response_alg: 'RS256',
-		scopes: machine ? [] : ['openid', 'profile', 'email', 'phone'],
+		scopes: machine ? [] : ['openid', 'profile', 'phone', 'email'],
 		require_pushed_authorization_requests: false,
 		native_sign_in: false,
 		app_attestation: 'off',

@@ -26,7 +26,7 @@ icon: ri-apps-2-line
 - **Redirects** → **Redirect URIs:** собственная схема, перевёрнутый домен, которым вы владеете (`com.example.shop:/callback`), или закреплённый https-адрес (Universal Links, App Links). Сравнивается точно. Разрабатывайте на development-сборке, будь то Expo, Flutter или нативное приложение: у неё собственная схема приложения. `exp://` Expo Go отклоняется: на него отвечает любое приложение, запущенное в Expo Go.
 - **Sign-in** → **App builds** → **iOS app IDs:** `TEAMID.bundle.id`, по одному в строке (`ABCDE12345.com.example.shop`).
 - **Sign-in** → **App builds** → **Android apps:** пакет, затем SHA-256-отпечаток каждого сертификата, которым он подписан: ключа подписи Play из Play Console и вашего ключа загрузки или отладки — для сборок, которые вы ставите сами.
-- **Sign-in** → **Scopes:** приложение начинает с `openid profile email phone`; добавьте `offline_access`, чтобы получить refresh-токен и не выходить из аккаунта.
+- **Sign-in** → **Scopes:** приложение начинает с `openid profile phone email`; добавьте `offline_access`, чтобы получить refresh-токен и не выходить из аккаунта.
 
 Приложение — публичный клиент: секрета у него нет, в endpoint токенов оно подтверждает себя только `client_id` и PKCE. iOS app IDs и Android apps публикуются и в `apple-app-site-association` и `assetlinks.json`, поэтому ключи доступа, сохранённые на страницах входа, работают в приложении.
 
