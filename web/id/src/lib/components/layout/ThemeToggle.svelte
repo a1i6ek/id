@@ -33,7 +33,7 @@
 	}
 
 	.toggle:hover {
-		background: var(--color-field);
+		background: var(--color-well);
 		color: var(--color-text);
 	}
 

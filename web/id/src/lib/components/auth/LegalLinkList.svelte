@@ -40,7 +40,7 @@
 	}
 
 	.links a:hover {
-		background: var(--color-surface-alt);
+		background: var(--color-well);
 	}
 
 	.external {

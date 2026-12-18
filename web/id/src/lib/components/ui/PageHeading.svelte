@@ -14,7 +14,14 @@
 
 <style>
 	h1 {
-		font: var(--font-heading-lg);
+		font: var(--font-heading-xl);
+		letter-spacing: -0.01em;
+	}
+
+	@media (min-width: 40rem) {
+		h1 {
+			font: var(--font-display);
+		}
 	}
 
 	p {

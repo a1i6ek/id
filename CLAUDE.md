@@ -385,12 +385,18 @@ same change**, in both languages:
   `ads.css` holds its `--ds-*` tokens (generated, never edited),
   `themes.css` maps the panel's names onto them (page #fff light, #0f0f0f
   dark), and buttons (`.control`), fields, checkboxes, toggles, tabs,
-  tables, tags and lozenges follow its components' specs. Text is Google
+  tables, tags and lozenges follow its components' specs. The sign-in
+  pages' (`web/id`) is AVTOTET's: `palette.css` holds its "Steel" colours
+  as `--av-*` (light and dark), `themes.css` its type (15/22 text, 30/36
+  `--font-display` titles), 4px spacing, radii (10 a field or button, 16 a
+  card) and 44/52 controls; a step is a white card on the grey page, the
+  first sign-in step with the dark showcase beside it. Text is Google
   Sans and code Google Sans Code in every app, each app shipping its own
   copy (`fonts.css`, checked by `fonts.spec.ts`); code is set with
   `font-family: var(--font-family-mono)`, never a `font:` shorthand after
   it. Type is set by role: `font: var(--font-heading-xl…xs)`
-  (semibold, 24/32 to 12/16) and `--font-body-lg`, `--font-body`,
+  (semibold, 24/32 to 12/16 in the panel and the docs, a step up on the
+  sign-in pages) and `--font-body-lg`, `--font-body`,
   `--font-body-sm` (regular), built from the `--font-size-*`,
   `--font-weight-*` and `--line-height-*` tokens; Stylelint refuses a raw
   size or weight. Icons are Remix Icon 4.8.0 classes (`icons.spec.ts`).

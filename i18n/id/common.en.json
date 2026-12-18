@@ -3,7 +3,11 @@
     "trouble": "Trouble signing in?",
     "language": "Language",
     "theme": "Switch theme",
-    "logo": "{name} logo"
+    "logo": "{name} logo",
+    "showcase_title": "One account for every app",
+    "showcase_once": "Sign in once, and every app knows it’s you",
+    "showcase_place": "Your profile, devices and security in one place",
+    "showcase_private": "Apps never see your password or codes"
   },
   "legal": {
     "terms": "Terms of service",

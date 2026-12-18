@@ -9,10 +9,10 @@
 	let { tone = 'danger', children }: Props = $props();
 
 	const icons = {
-		danger: 'ri-error-warning-line',
-		warning: 'ri-error-warning-line',
-		info: 'ri-information-line',
-		success: 'ri-checkbox-circle-line'
+		danger: 'ri-close-circle-fill',
+		warning: 'ri-error-warning-fill',
+		info: 'ri-information-fill',
+		success: 'ri-checkbox-circle-fill'
 	};
 </script>
 
@@ -23,20 +23,21 @@
 	<div class="body">{@render children()}</div>
 </div>
 
-<!-- A section message, as the Atlassian Design System's: the tone's subtle
-     fill and its icon colour, no border. -->
+<!-- AVTOTET's message: the tone's soft ground, its filled icon, and the
+     sentence in the tone's text colour, saying what to do next. -->
 <style>
 	.alert {
-		--tone: var(--ds-icon-danger);
-		--tone-surface: var(--ds-background-danger);
+		--tone: var(--av-danger);
+		--tone-surface: var(--av-danger-soft);
+		--tone-text: var(--av-danger-text);
 
 		display: flex;
 		align-items: flex-start;
-		gap: var(--ds-space-100);
-		padding: var(--ds-space-150) var(--ds-space-200);
-		border-radius: var(--ds-radius-medium);
+		gap: var(--nudge-8);
+		padding: var(--space-3) var(--nudge-14);
+		border-radius: var(--radius-md);
 		background: var(--tone-surface);
-		color: var(--ds-text);
+		color: var(--tone-text);
 		font-size: var(--font-size-md);
 		line-height: var(--line-height-md);
 	}
@@ -53,18 +54,27 @@
 		overflow-wrap: anywhere;
 	}
 
+	.body :global(a) {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
 	.warning {
-		--tone: var(--ds-icon-warning);
-		--tone-surface: var(--ds-background-warning);
+		--tone: var(--av-warning);
+		--tone-surface: var(--av-warning-soft);
+		--tone-text: var(--av-warning-text);
 	}
 
 	.info {
-		--tone: var(--ds-icon-information);
-		--tone-surface: var(--ds-background-information);
+		--tone: var(--av-accent);
+		--tone-surface: var(--av-info-soft);
+		--tone-text: var(--av-info-text);
 	}
 
 	.success {
-		--tone: var(--ds-icon-success);
-		--tone-surface: var(--ds-background-success);
+		--tone: var(--av-success);
+		--tone-surface: var(--av-success-soft);
+		--tone-text: var(--av-success-text);
 	}
 </style>

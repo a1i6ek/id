@@ -32,19 +32,20 @@
 		align-items: center;
 		justify-content: center;
 		gap: var(--space-2);
-		min-height: var(--control-height-lg);
+		min-height: var(--control-height);
 		padding: 0 var(--space-3);
+		border: var(--av-border-width) solid var(--color-border-strong);
 		border-radius: var(--radius-control);
-		background: var(--color-field);
+		background: var(--color-surface);
 		color: var(--color-text);
 		font-size: var(--font-size-md);
-		font-weight: var(--font-weight-semibold);
+		font-weight: var(--font-weight-medium);
 		text-decoration: none;
 		transition: background-color var(--speed);
 	}
 
 	.provider:hover {
-		background: var(--color-field-hover);
+		background: var(--row-hover);
 		text-decoration: none;
 	}
 

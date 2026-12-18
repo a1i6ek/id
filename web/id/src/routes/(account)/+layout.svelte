@@ -55,7 +55,7 @@
 		}
 
 		.page {
-			grid-template-columns: 11rem minmax(0, var(--content-width));
+			grid-template-columns: 15rem minmax(0, var(--content-width));
 			justify-content: center;
 			align-items: start;
 			gap: var(--space-6);

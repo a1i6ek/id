@@ -40,7 +40,7 @@
 			<ThemeToggle />
 			<span class="who" title={displayName(user)}><Avatar {user} /></span>
 			<Button
-				variant="subtle"
+				variant="outline"
 				size="sm"
 				icon="ri-logout-box-r-line"
 				loading={signingOut}
@@ -59,8 +59,7 @@
 		top: 0;
 		z-index: 10;
 		padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-		border-bottom: 1px solid var(--color-border);
-		background: color-mix(in srgb, var(--color-surface), transparent 6%);
+		background: color-mix(in srgb, var(--color-header), transparent 6%);
 		backdrop-filter: blur(12px);
 	}
 

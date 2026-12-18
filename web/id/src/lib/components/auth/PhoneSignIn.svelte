@@ -57,6 +57,9 @@
 	let error = $state('');
 	let notice = $state('');
 	let sending = $state<PhoneChannel | null>(null);
+	/** The channel picked among several; the first until one is. */
+	let picked = $state<PhoneChannel | null>(null);
+	const channel = $derived(picked && channels.includes(picked) ? picked : channels[0]);
 	let submitting = $state(false);
 	let waiting = $state<PhoneChallenge | null>(null);
 	let countdown = $state(0);
@@ -253,7 +256,7 @@
 		</div>
 	</Form>
 {:else}
-	<Form onsubmit={() => send(channels[0])}>
+	<Form onsubmit={() => send(channel)}>
 		{#if error}<Alert>{error}</Alert>{/if}
 
 		<PhoneField
@@ -268,21 +271,33 @@
 
 		{#if signUp}{@render details()}{/if}
 
-		<div class="channels">
-			{#each channels as channel, index (channel)}
-				<Button
-					type={index === 0 ? 'submit' : 'button'}
-					variant={index === 0 ? 'solid' : 'subtle'}
-					block
-					loading={sending === channel}
-					disabled={!canSend}
-					icon={channel === 'telegram' ? 'ri-telegram-line' : 'ri-whatsapp-line'}
-					onclick={index === 0 ? undefined : () => send(channel)}
-				>
-					{t('login.phone_send_by', { channel: t(`login.phone_channel.${channel}`) })}
-				</Button>
-			{/each}
-		</div>
+		<!-- Where the code goes, when there is a choice: one tile each, then
+		     one button that sends it there. -->
+		{#if channels.length > 1}
+			<fieldset class="channels" disabled={busy}>
+				<legend>{t('login.phone_channel_pick')}</legend>
+				{#each channels as option (option)}
+					<label class="channel">
+						<input
+							type="radio"
+							name="channel"
+							value={option}
+							checked={option === channel}
+							onchange={() => (picked = option)}
+						/>
+						<i
+							class={option === 'telegram' ? 'ri-telegram-2-fill' : 'ri-whatsapp-fill'}
+							aria-hidden="true"
+						></i>
+						{t(`login.phone_channel.${option}`)}
+					</label>
+				{/each}
+			</fieldset>
+		{/if}
+
+		<Button type="submit" block loading={sending !== null} disabled={!canSend}>
+			{t('login.phone_send_by', { channel: t(`login.phone_channel.${channel}`) })}
+		</Button>
 	</Form>
 {/if}
 
@@ -292,9 +307,9 @@
 		align-items: center;
 		gap: var(--space-2);
 		min-height: var(--field-height);
-		padding: 0 var(--nudge-12);
+		padding: 0 var(--space-2) 0 var(--nudge-14);
 		border-radius: var(--radius-field);
-		background: var(--color-field);
+		background: var(--color-well);
 	}
 
 	.number {
@@ -305,7 +320,68 @@
 
 	.channels {
 		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
 		gap: var(--space-2);
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	legend {
+		margin-bottom: var(--space-2);
+		padding: 0;
+		font: var(--font-heading-xs);
+	}
+
+	/* A tile: the card's ground and a hairline; the chosen one in the accent,
+	   on its soft ground. */
+	.channel {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-2);
+		height: var(--control-height);
+		border: var(--av-border-width) solid var(--color-input-border);
+		border-radius: var(--radius-control);
+		background: var(--color-surface);
+		font: var(--font-heading-sm);
+		cursor: pointer;
+		transition:
+			background-color var(--speed-fast),
+			border-color var(--speed-fast);
+	}
+
+	.channel:hover {
+		background: var(--color-field-hover);
+	}
+
+	.channel:has(input:checked) {
+		border-color: var(--color-brand);
+		background: var(--color-selected);
+		box-shadow: inset 0 0 0 var(--av-border-width) var(--color-brand);
+		color: var(--color-selected-text);
+	}
+
+	.channel:has(input:focus-visible) {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+
+	.channels:disabled .channel {
+		cursor: not-allowed;
+		opacity: 0.6;
+	}
+
+	.channel input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.channel i {
+		font-size: var(--icon-lg);
 	}
 
 	.again {

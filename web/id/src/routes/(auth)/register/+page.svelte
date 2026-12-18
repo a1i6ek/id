@@ -162,6 +162,7 @@
 	<AuthCard
 		organization={data.organization}
 		application={app}
+		showcase={!phoneWaiting}
 		title={phoneWaiting
 			? t('login.phone_code_title', {
 					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
