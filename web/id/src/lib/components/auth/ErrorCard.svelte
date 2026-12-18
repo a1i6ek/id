@@ -40,15 +40,9 @@
 		flex-direction: column;
 		gap: var(--space-5);
 		width: 100%;
-	}
-
-	@media (min-width: 40rem) {
-		.card {
-			padding: var(--space-6);
-			border: 1px solid var(--color-border);
-			border-radius: var(--app-radius);
-			background: var(--color-surface);
-		}
+		padding: var(--space-5);
+		border-radius: var(--app-radius);
+		background: var(--color-surface);
 	}
 
 	.number {
@@ -69,8 +63,8 @@
 	}
 
 	h1 {
-		font: var(--font-heading-xl);
 		color: var(--color-text);
+		font: var(--font-heading-xl);
 		letter-spacing: -0.01em;
 	}
 
@@ -78,5 +72,15 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
+	}
+
+	@media (min-width: 40rem) {
+		.card {
+			padding: var(--space-7);
+		}
+
+		h1 {
+			font: var(--font-display);
+		}
 	}
 </style>

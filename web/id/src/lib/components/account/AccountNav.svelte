@@ -44,7 +44,7 @@
 		height: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
 		padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 		border-top: 1px solid var(--color-border);
-		background: color-mix(in srgb, var(--color-surface), transparent 6%);
+		background: color-mix(in srgb, var(--color-header), transparent 6%);
 		backdrop-filter: blur(12px);
 	}
 
@@ -84,16 +84,19 @@
 	}
 
 	@media (min-width: 56rem) {
+		/* AVTOTET's side menu: a white card of rows, the current one in the
+		   accent on its soft ground. */
 		nav {
 			position: sticky;
-			top: calc(var(--bar-height) + var(--space-6));
+			top: calc(var(--bar-height) + var(--space-5));
 			display: flex;
 			flex-direction: column;
 			gap: var(--nudge-2);
 			height: auto;
-			padding: 0;
+			padding: var(--space-2);
 			border: 0;
-			background: none;
+			border-radius: var(--radius-surface);
+			background: var(--color-surface);
 			backdrop-filter: none;
 		}
 
@@ -101,30 +104,38 @@
 			flex-direction: row;
 			justify-content: flex-start;
 			gap: var(--space-2);
-			height: var(--control-height-lg);
-			padding: 0 var(--space-3);
+			min-height: var(--nav-item-height);
+			padding: var(--nudge-8) var(--space-3);
 			border-radius: var(--radius-control);
+			color: var(--nav-text);
 			font-size: var(--font-size-md);
+			font-weight: var(--font-weight-medium);
 			transition:
 				background-color var(--speed-fast),
 				color var(--speed-fast);
 		}
 
 		a i {
-			font-size: var(--icon-size);
+			color: var(--nav-icon);
+			font-size: var(--icon-lg);
+		}
+
+		/* Beside the page there is room for the whole name. */
+		a span {
+			white-space: normal;
 		}
 
 		a:hover {
-			background: var(--color-field);
+			background: var(--nav-hover);
 		}
 
 		a[aria-current='page'] {
-			background: var(--color-field);
-			color: var(--color-text);
+			background: var(--nav-current);
+			color: var(--nav-current-text);
 		}
 
 		a[aria-current='page'] i {
-			color: var(--color-primary);
+			color: inherit;
 		}
 	}
 </style>

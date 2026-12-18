@@ -70,8 +70,15 @@
 
 	h1 {
 		margin: 0;
-		font: var(--font-heading-lg);
+		font: var(--font-heading-xl);
+		letter-spacing: -0.01em;
 		overflow-wrap: anywhere;
+	}
+
+	@media (min-width: 40rem) {
+		h1 {
+			font: var(--font-display);
+		}
 	}
 
 	.email {

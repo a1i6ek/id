@@ -46,7 +46,11 @@ export default {
 			// Where the tokens are made: the theme's generated stylesheet,
 			// with font names as each platform spells them, and the faces
 			// shipped, each declaring its own weight.
-			files: ['src/lib/styles/themes.css', 'src/lib/styles/ads.css', 'src/lib/styles/fonts.css'],
+			files: [
+				'src/lib/styles/themes.css',
+				'src/lib/styles/palette.css',
+				'src/lib/styles/fonts.css'
+			],
 			rules: {
 				...Object.fromEntries(Object.keys(tokensOnly).map((rule) => [rule, null])),
 				'value-keyword-case': null,

@@ -40,7 +40,7 @@
 		width: 40px;
 		height: 40px;
 		border-radius: var(--radius-lg);
-		background: var(--color-field);
+		background: var(--color-well);
 		color: var(--color-text-hint);
 	}
 

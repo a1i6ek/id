@@ -1,68 +1,68 @@
 /* Colour palettes. A control names a palette (data-palette="danger"), never a
    colour; the palette sets the variables every variant draws with, all of
-   them the Atlassian Design System's tokens. */
+   them AVTOTET's (palette.css). */
 
 [data-palette='neutral'] {
-	--palette-solid: var(--ds-background-brand-bold);
-	--palette-solid-hover: var(--ds-background-brand-bold-hovered);
-	--palette-solid-pressed: var(--ds-background-brand-bold-pressed);
-	--palette-solid-text: var(--ds-text-inverse);
-	--palette-subtle: var(--ds-background-neutral-subtle-hovered);
-	--palette-subtle-hover: var(--ds-background-neutral-subtle-pressed);
-	--palette-fg: var(--ds-text-subtle);
-	--palette-border: var(--ds-border);
+	--palette-solid: var(--av-accent);
+	--palette-solid-hover: var(--av-accent-hover);
+	--palette-solid-pressed: var(--av-accent-pressed);
+	--palette-solid-text: var(--av-on-accent);
+	--palette-subtle: var(--av-hover);
+	--palette-subtle-hover: var(--av-pressed);
+	--palette-fg: var(--av-text);
+	--palette-border: var(--av-field-line);
 }
 
 [data-palette='danger'] {
-	--palette-solid: var(--ds-background-danger-bold);
-	--palette-solid-hover: var(--ds-background-danger-bold-hovered);
-	--palette-solid-pressed: var(--ds-background-danger-bold-pressed);
-	--palette-solid-text: var(--ds-text-inverse);
-	--palette-subtle: var(--ds-background-danger);
-	--palette-subtle-hover: var(--ds-background-danger-hovered);
-	--palette-fg: var(--ds-text-danger);
-	--palette-border: var(--ds-border-danger);
+	--palette-solid: var(--av-danger);
+	--palette-solid-hover: var(--av-danger-hover);
+	--palette-solid-pressed: var(--av-danger-pressed);
+	--palette-solid-text: var(--av-on-accent);
+	--palette-subtle: var(--av-danger-soft);
+	--palette-subtle-hover: var(--av-danger-soft-hover);
+	--palette-fg: var(--av-danger-text);
+	--palette-border: var(--av-danger);
 }
 
 [data-palette='success'] {
-	--palette-solid: var(--ds-background-success-bold);
-	--palette-solid-hover: var(--ds-background-success-bold-hovered);
-	--palette-solid-pressed: var(--ds-background-success-bold-pressed);
-	--palette-solid-text: var(--ds-text-inverse);
-	--palette-subtle: var(--ds-background-success);
-	--palette-subtle-hover: var(--ds-background-success-hovered);
-	--palette-fg: var(--ds-text-success);
-	--palette-border: var(--ds-border-success);
+	--palette-solid: var(--av-success);
+	--palette-solid-hover: var(--av-success-hover);
+	--palette-solid-pressed: var(--av-success-pressed);
+	--palette-solid-text: var(--av-on-accent);
+	--palette-subtle: var(--av-success-soft);
+	--palette-subtle-hover: var(--av-success-soft-hover);
+	--palette-fg: var(--av-success-text);
+	--palette-border: var(--av-success);
 }
 
 [data-palette='info'] {
-	--palette-solid: var(--ds-background-information-bold);
-	--palette-solid-hover: var(--ds-background-information-bold-hovered);
-	--palette-solid-pressed: var(--ds-background-information-bold-pressed);
-	--palette-solid-text: var(--ds-text-inverse);
-	--palette-subtle: var(--ds-background-information);
-	--palette-subtle-hover: var(--ds-background-information-hovered);
-	--palette-fg: var(--ds-text-information);
-	--palette-border: var(--ds-border-information);
+	--palette-solid: var(--av-accent);
+	--palette-solid-hover: var(--av-accent-hover);
+	--palette-solid-pressed: var(--av-accent-pressed);
+	--palette-solid-text: var(--av-on-accent);
+	--palette-subtle: var(--av-info-soft);
+	--palette-subtle-hover: var(--av-info-soft-hover);
+	--palette-fg: var(--av-info-text);
+	--palette-border: var(--av-accent);
 }
 
 [data-palette='warning'] {
-	--palette-solid: var(--ds-background-warning-bold);
-	--palette-solid-hover: var(--ds-background-warning-bold-hovered);
-	--palette-solid-pressed: var(--ds-background-warning-bold-pressed);
-	--palette-solid-text: var(--ds-text-warning-inverse);
-	--palette-subtle: var(--ds-background-warning);
-	--palette-subtle-hover: var(--ds-background-warning-hovered);
-	--palette-fg: var(--ds-text-warning);
-	--palette-border: var(--ds-border-warning);
+	--palette-solid: var(--av-warning);
+	--palette-solid-hover: var(--av-warning-hover);
+	--palette-solid-pressed: var(--av-warning-pressed);
+	--palette-solid-text: var(--av-on-warning);
+	--palette-subtle: var(--av-warning-soft);
+	--palette-subtle-hover: var(--av-warning-soft-hover);
+	--palette-fg: var(--av-warning-text);
+	--palette-border: var(--av-warning);
 }
 
 /* Controls: anything shaped like a button wears .control with data-size
-   (sm | md | lg), data-variant and data-palette. They are the Atlassian
-   Design System's buttons (@atlaskit/button, its new button):
-     solid            primary (or danger, warning) — the one main action
-     subtle, outline  default — transparent, a 1px border, subtle text
-     ghost            subtle — no border until pointed at; icon buttons
+   (sm 36 | md 44 | lg 52), data-variant and data-palette. AVTOTET's buttons:
+     solid            primary (or danger) — the one main action, in the accent
+     soft             a second action, the accent on its soft ground
+     subtle, outline  default — the card's ground, a 1px border
+     ghost            no border until pointed at; icon buttons
      link, plain      the words alone
    aria-pressed="true" or data-selected marks a selected one. */
 
@@ -71,15 +71,15 @@
 	flex-shrink: 0;
 	align-items: center;
 	justify-content: center;
-	gap: var(--ds-space-075);
+	gap: var(--nudge-6);
 	max-width: 100%;
-	border: var(--ds-border-width) solid transparent;
-	border-radius: var(--ds-radius-medium);
+	border: var(--av-border-width) solid transparent;
+	border-radius: var(--radius-md);
 	background: transparent;
 	color: var(--palette-fg);
 	font-family: var(--font-family-sans);
 	font-size: var(--font-size-md);
-	font-weight: var(--font-weight-medium);
+	font-weight: var(--font-weight-semibold);
 	line-height: var(--line-height-md);
 	white-space: nowrap;
 	text-decoration: none;
@@ -92,8 +92,8 @@
 }
 
 .control:focus-visible {
-	outline: var(--ds-border-width-focused) solid var(--ds-border-focused);
-	outline-offset: var(--ds-border-width-focused);
+	outline: var(--av-border-width-focus) solid var(--av-focus);
+	outline-offset: var(--av-border-width-focus);
 }
 
 .control[data-loading] {
@@ -104,19 +104,20 @@
 
 .control[data-size='sm'] {
 	height: var(--control-height-sm);
-	padding: 0 var(--ds-space-150);
-	border-radius: var(--ds-radius-small);
-	gap: var(--ds-space-050);
+	padding: 0 var(--space-3);
+	border-radius: var(--radius-control-sm);
+	gap: var(--space-1);
+	font-size: var(--font-size-sm);
 }
 
 .control[data-size='md'] {
 	height: var(--control-height);
-	padding: 0 var(--ds-space-150);
+	padding: 0 var(--space-4);
 }
 
 .control[data-size='lg'] {
 	height: var(--control-height-lg);
-	padding: 0 var(--ds-space-200);
+	padding: 0 var(--space-5);
 }
 
 /* An icon button is a square control with no text. */
@@ -154,7 +155,21 @@
 .control[data-variant='subtle'],
 .control[data-variant='outline'] {
 	border-color: var(--palette-border);
+	background: var(--av-card);
 	color: var(--palette-fg);
+}
+
+.control[data-variant='soft'] {
+	background: var(--av-accent-soft);
+	color: var(--av-accent-text);
+}
+
+.control[data-variant='soft']:hover {
+	background: var(--av-accent-soft-hover);
+}
+
+.control[data-variant='soft']:active {
+	background: var(--av-accent-soft-pressed);
 }
 
 .control[data-variant='subtle']:hover,
@@ -185,25 +200,25 @@
 }
 
 .control[data-variant='plain']:hover {
-	color: var(--ds-text);
+	color: var(--av-text);
 }
 
 /* Link reads as a link: the words alone, underlined when pointed at. */
 .control[data-variant='link'] {
 	height: auto;
 	padding: 0;
-	color: var(--ds-link);
+	color: var(--av-link);
 	font-size: inherit;
 }
 
 .control[data-variant='link']:hover {
-	color: var(--ds-link);
+	color: var(--av-link);
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
 
 .control[data-variant='link']:active {
-	color: var(--ds-link-pressed);
+	color: var(--av-link-pressed);
 }
 
 /* A block control spans its container: a form's own buttons. */
@@ -214,19 +229,19 @@
 /* Selected: a toggled tool, the chosen one of a set. */
 .control[aria-pressed='true'],
 .control[data-selected] {
-	border-color: var(--ds-border-selected);
-	background: var(--ds-background-selected);
-	color: var(--ds-text-selected);
+	border-color: var(--av-accent);
+	background: var(--av-accent-soft);
+	color: var(--av-accent-text);
 }
 
 .control[aria-pressed='true']:hover,
 .control[data-selected]:hover {
-	background: var(--ds-background-selected-hovered);
+	background: var(--av-accent-soft-hover);
 }
 
 .control[aria-pressed='true']:active,
 .control[data-selected]:active {
-	background: var(--ds-background-selected-pressed);
+	background: var(--av-accent-soft-pressed);
 }
 
 /* Disabled, after everything else so no hover or press shows through:
@@ -235,20 +250,22 @@
 .control[aria-disabled='true'] {
 	border-color: transparent;
 	background: transparent;
-	color: var(--ds-text-disabled);
+	color: var(--av-text-disabled);
 	cursor: not-allowed;
 }
 
 .control[data-variant='solid']:disabled,
-.control[data-variant='solid'][aria-disabled='true'] {
-	background: var(--ds-background-disabled);
+.control[data-variant='solid'][aria-disabled='true'],
+.control[data-variant='soft']:disabled,
+.control[data-variant='soft'][aria-disabled='true'] {
+	background: var(--av-disabled);
 }
 
 .control[data-variant='subtle']:disabled,
 .control[data-variant='subtle'][aria-disabled='true'],
 .control[data-variant='outline']:disabled,
 .control[data-variant='outline'][aria-disabled='true'] {
-	border-color: var(--ds-border-disabled);
+	border-color: var(--av-disabled);
 }
 
 /* -------------------------------------------------------------- loading */
@@ -325,11 +342,11 @@
 	}
 }
 
-/* Fields, as the Atlassian Design System's text field: .field-root holds
+/* Fields, as AVTOTET's text field: .field-root holds
    .field-box (the label above, then the control) and the helper or error
    text under it. The control itself (an input, a text area, a select's
-   trigger) is the bordered box: a 1px input border, 2px in the focus colour
-   with focus, red when invalid. Ark sets data-invalid, data-disabled and
+   trigger) is the bordered box, 52 tall: a 1px border, 2px in the accent
+   with focus, red when invalid; what is typed at 17px. Ark sets data-invalid, data-disabled and
    data-readonly on the root; the sign-in pages set them by hand. */
 
 .field-root {
@@ -343,8 +360,8 @@
 	/* The end of the box holds buttons (a password's eye, a select's arrow,
 	   a calendar, a clear button) in slots of one size; the value stops
 	   short of them (--field-end). */
-	--field-slot: 24px;
-	--field-end: var(--space-2);
+	--field-slot: 28px;
+	--field-end: var(--space-3);
 
 	position: relative;
 	display: flex;
@@ -358,7 +375,7 @@
 .field-box > [data-part='label'] {
 	font: var(--font-heading-xs);
 	overflow: hidden;
-	color: var(--color-text-hint);
+	color: var(--color-text);
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
@@ -382,13 +399,13 @@
 	width: 100%;
 	height: var(--field-height);
 	margin: 0;
-	padding: 0 var(--field-end) 0 var(--space-2);
-	border: var(--ds-border-width) solid var(--color-input-border);
+	padding: 0 var(--field-end) 0 var(--nudge-14);
+	border: var(--av-border-width) solid var(--color-input-border);
 	border-radius: var(--radius-field);
 	background: var(--color-field);
 	color: var(--color-text);
 	font-family: var(--font-family-sans);
-	font-size: var(--font-size-md);
+	font-size: var(--font-size-lg);
 	font-weight: var(--font-weight-regular);
 	line-height: var(--line-height-md);
 	outline: none;
@@ -411,21 +428,21 @@
 .field-box[data-open] [data-scope='select'][data-part='trigger'] {
 	border-color: var(--color-focus);
 	background: var(--color-field-focus);
-	box-shadow: inset 0 0 0 var(--ds-border-width) var(--color-focus);
+	box-shadow: inset 0 0 0 var(--av-border-width) var(--color-focus);
 }
 
 .field-root[data-invalid] [data-part='input'],
 .field-root[data-invalid] [data-part='textarea'],
 .field-root[data-invalid] [data-scope='select'][data-part='trigger'] {
 	border-color: var(--color-danger);
-	box-shadow: inset 0 0 0 var(--ds-border-width) var(--color-danger);
+	box-shadow: inset 0 0 0 var(--av-border-width) var(--color-danger);
 }
 
 .field-root[data-disabled] [data-part='input'],
 .field-root[data-disabled] [data-part='textarea'],
 .field-root[data-disabled] [data-scope='select'][data-part='trigger'] {
-	border-color: var(--ds-background-disabled);
-	background: var(--ds-background-disabled);
+	border-color: var(--av-disabled);
+	background: var(--av-disabled);
 	color: var(--color-text-disabled);
 	cursor: not-allowed;
 }
@@ -446,6 +463,20 @@
 .field-box [data-part='input']::placeholder,
 .field-box [data-part='textarea']::placeholder {
 	color: var(--color-placeholder);
+}
+
+/* A code from a message or an app: large, evenly spaced digits, as
+   AVTOTET's code boxes read. */
+.field-box [data-part='input'][autocomplete='one-time-code'] {
+	padding: 0 var(--space-4);
+	font-size: var(--font-size-2xl);
+	font-weight: var(--font-weight-semibold);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.4em;
+}
+
+.field-box [data-part='input'][autocomplete='one-time-code']::placeholder {
+	letter-spacing: 0.4em;
 }
 
 /* A browser's autofill paints its own fill; this keeps the field's own. */
@@ -628,7 +659,7 @@
 	align-items: center;
 	gap: 0;
 	height: var(--control-height);
-	border: var(--ds-border-width) solid var(--color-input-border);
+	border: var(--av-border-width) solid var(--color-input-border);
 	border-radius: var(--radius-control);
 	background: var(--color-field);
 	transition:
@@ -645,7 +676,7 @@
 .field-box[data-compact]:focus-within,
 .field-box[data-compact][data-open] {
 	border-color: var(--color-focus);
-	box-shadow: inset 0 0 0 var(--ds-border-width) var(--color-focus);
+	box-shadow: inset 0 0 0 var(--av-border-width) var(--color-focus);
 }
 
 .field-box[data-compact] > [data-part='label'] {
@@ -874,8 +905,8 @@
 	}
 }
 
-/* Checkbox, as the Atlassian Design System's: a 16px box on the input fill
-   with a 1px border, filled with the selected blue when on. Positioned, so
+/* Checkbox, as AVTOTET's: a 20px box on the input fill
+   with a 1.5px border, filled with the accent when on. Positioned, so
    the native input Ark hides absolutely inside it stays inside it. */
 [data-scope='checkbox'][data-part='root'] {
 	position: relative;
@@ -888,37 +919,38 @@
 [data-scope='checkbox'][data-part='control'] {
 	display: grid;
 	place-items: center;
-	width: 16px;
-	height: 16px;
-	border: var(--ds-border-width) solid var(--ds-border-input);
-	border-radius: var(--ds-radius-small);
-	background: var(--ds-background-input);
-	color: var(--ds-icon-inverse);
+	flex: none;
+	width: 20px;
+	height: 20px;
+	border: 1.5px solid var(--av-line-strong);
+	border-radius: var(--radius-check);
+	background: var(--av-field);
+	color: var(--av-on-accent);
 	transition:
 		border-color 0.2s ease-in-out,
 		background-color 0.2s ease-in-out;
 }
 
 [data-scope='checkbox'][data-part='root']:not([data-disabled]):hover [data-part='control'] {
-	background: var(--ds-background-input-hovered);
+	background: var(--av-field-hover);
 }
 
 [data-scope='checkbox'][data-part='control'][data-state='checked'],
 [data-scope='checkbox'][data-part='control'][data-state='indeterminate'] {
-	border-color: var(--ds-background-selected-bold);
-	background: var(--ds-background-selected-bold);
+	border-color: var(--av-accent);
+	background: var(--av-accent);
 }
 
 [data-scope='checkbox'][data-part='root']:not([data-disabled]):hover
 	[data-part='control'][data-state='checked'],
 [data-scope='checkbox'][data-part='root']:not([data-disabled]):hover
 	[data-part='control'][data-state='indeterminate'] {
-	border-color: var(--ds-background-selected-bold-hovered);
-	background: var(--ds-background-selected-bold-hovered);
+	border-color: var(--av-accent-hover);
+	background: var(--av-accent-hover);
 }
 
 [data-scope='checkbox'][data-part='control'][data-invalid] {
-	border-color: var(--ds-border-danger);
+	border-color: var(--av-danger);
 }
 
 /* The indicator carries the hidden attribute when the box is off, so it must
@@ -928,15 +960,15 @@
 }
 
 [data-scope='checkbox'][data-part='root']:is([data-disabled], :has(input:disabled)) {
-	color: var(--ds-text-disabled);
+	color: var(--av-text-disabled);
 	cursor: not-allowed;
 }
 
 [data-scope='checkbox'][data-part='root']:is([data-disabled], :has(input:disabled))
 	[data-part='control'] {
-	border-color: var(--ds-background-disabled);
-	background: var(--ds-background-disabled);
-	color: var(--ds-icon-disabled);
+	border-color: var(--av-disabled);
+	background: var(--av-disabled);
+	color: var(--av-text-disabled);
 }
 
 [data-scope='checkbox'][data-part='label'] {
@@ -944,12 +976,12 @@
 }
 
 [data-scope='checkbox'][data-part='root']:has(:focus-visible) [data-part='control'] {
-	outline: var(--ds-border-width-focused) solid var(--ds-border-focused);
-	outline-offset: var(--ds-border-width-focused);
+	outline: var(--av-border-width-focus) solid var(--av-focus);
+	outline-offset: var(--av-border-width-focus);
 }
 
-/* Switch, as the Atlassian Design System's toggle: a 36 by 20 track, dark
-   grey off and green on, with a white thumb. Only the switch itself is
+/* Switch, as AVTOTET's toggle: a 44 by 26 track, grey
+   off and the accent on, with a white thumb. Only the switch itself is
    pressed (components/ui/switch.ts); the words beside it are for reading. */
 [data-scope='switch'][data-part='root'] {
 	position: relative;
@@ -965,49 +997,49 @@
 	display: flex;
 	align-items: center;
 	box-sizing: content-box;
-	width: 32px;
-	height: 16px;
+	width: 40px;
+	height: 22px;
 	padding: var(--nudge-2);
-	border-radius: var(--ds-radius-full);
-	background: var(--ds-background-neutral-bold);
+	border-radius: var(--radius-round);
+	background: var(--av-neutral-hover);
 	cursor: pointer;
 	transition: background-color 0.15s cubic-bezier(0.4, 1, 0.6, 1);
 }
 
 [data-scope='switch'][data-part='control']:hover {
-	background: var(--ds-background-neutral-bold-hovered);
+	background: var(--av-line-strong);
 }
 
 [data-scope='switch'][data-part='control'][data-state='checked'] {
-	background: var(--ds-background-success-bold);
+	background: var(--av-accent);
 }
 
 [data-scope='switch'][data-part='control'][data-state='checked']:hover {
-	background: var(--ds-background-success-bold-hovered);
+	background: var(--av-accent-hover);
 }
 
 [data-scope='switch'][data-part='thumb'] {
-	width: 12px;
-	height: 12px;
-	margin: var(--nudge-2);
-	border-radius: var(--ds-radius-full);
-	background: var(--ds-icon-inverse);
+	width: 22px;
+	height: 22px;
+	border-radius: var(--radius-round);
+	background: var(--av-on-accent);
+	box-shadow: var(--av-shadow-raised);
 	transition: transform 0.15s cubic-bezier(0.4, 1, 0.6, 1);
 }
 
 [data-scope='switch'][data-part='thumb'][data-state='checked'] {
-	transform: translateX(16px);
+	transform: translateX(18px);
 }
 
 [data-scope='switch'][data-part='root']:is([data-disabled], :has(input:disabled))
 	[data-part='control'] {
-	background: var(--ds-background-disabled);
+	background: var(--av-disabled);
 	cursor: not-allowed;
 }
 
 [data-scope='switch'][data-part='root']:is([data-disabled], :has(input:disabled))
 	[data-part='thumb'] {
-	background: var(--ds-icon-disabled);
+	background: var(--av-text-disabled);
 }
 
 [data-scope='switch'][data-part='label'] {
@@ -1016,8 +1048,8 @@
 }
 
 [data-scope='switch'][data-part='root'][data-focus-visible] [data-part='control'] {
-	outline: var(--ds-border-width-focused) solid var(--ds-border-focused);
-	outline-offset: var(--ds-border-width-focused);
+	outline: var(--av-border-width-focus) solid var(--av-focus);
+	outline-offset: var(--av-border-width-focus);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1617,8 +1649,8 @@
 .field-box :is(input, textarea):disabled,
 .field-box [data-scope='select'][data-part='trigger']:disabled,
 .field-box [data-scope='date-picker'][data-part='trigger']:disabled {
-	border-color: var(--ds-background-disabled);
-	background: var(--ds-background-disabled);
+	border-color: var(--av-disabled);
+	background: var(--av-disabled);
 	color: var(--color-text-disabled);
 	cursor: not-allowed;
 }

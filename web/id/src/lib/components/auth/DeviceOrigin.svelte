@@ -32,9 +32,8 @@
 		display: grid;
 		gap: var(--space-2);
 		padding: var(--space-3);
-		border: 1px solid var(--color-border);
 		border-radius: var(--radius-box);
-		background: var(--color-surface-alt);
+		background: var(--color-well);
 	}
 
 	h2 {

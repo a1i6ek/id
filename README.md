@@ -227,12 +227,15 @@ tests/integration/   the whole server over HTTP
   Sans Code for code (Regular and SemiBold, Latin), from @fontsource 5.3
   under the SIL Open Font License 1.1 (`OFL.txt` beside them). Type is set
   by roles (`--font-heading-xl` 24/32 to `--font-heading-xs` 12/16,
-  semibold; `--font-body` 14/20 and `--font-body-sm` 12/16, regular).
+  semibold; `--font-body` 14/20 and `--font-body-sm` 12/16, regular), a
+  step larger on the sign-in pages (15/22 text, 30/36 titles).
 - **Design system (admin):** the Atlassian Design System's tokens from
   `@atlaskit/tokens` 20.15.0 and its components' specs, Apache License 2.0
-  (`ads.css` and `ADS-LICENSE` in `web/admin/src/lib/styles`; `web/id`
-  and `web/docs` use the same tokens). Tokens and specs only: no Atlassian logos,
+  (`ads.css` and `ADS-LICENSE` in `web/admin/src/lib/styles`; `web/docs`
+  uses the same tokens). Tokens and specs only: no Atlassian logos,
   fonts or code.
+- **Design system (sign-in pages):** AVTOTET's own, in `web/id/src/lib/styles`
+  (`palette.css`, `themes.css`, `components.css`).
 - **Icons:** [Remix Icon](https://remixicon.com) 4.8.0, Apache License 2.0;
   provider marks remain their owners' trademarks.
 - **Logo:** the Avtotet wordmark (`app-logo.svg`) in each app's

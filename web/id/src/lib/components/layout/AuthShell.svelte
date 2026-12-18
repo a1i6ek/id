@@ -24,18 +24,19 @@
 </script>
 
 <!-- The frame around a page outside the account: signing in, or an error.
-     One quiet column: the company's logo above the step, the language
-     and theme in the corner, and how to get help below. -->
+     AVTOTET's: a bar with the company's logo, the language and the theme,
+     the step as a card on the grey page, and how to get help below. -->
 <div class="shell">
 	<header class="bar">
-		<LanguagePicker {languages} current={language} />
-		<ThemeToggle />
+		<span class="identity"><BrandLogo height={24} label={BRAND.company} /></span>
+		<span class="tools">
+			<LanguagePicker {languages} current={language} />
+			<ThemeToggle />
+		</span>
 	</header>
 
 	<main>
 		<div class="column">
-			<div class="identity"><BrandLogo height={32} label={BRAND.company} /></div>
-
 			{@render children()}
 		</div>
 	</main>
@@ -57,24 +58,37 @@
 		display: grid;
 		grid-template-rows: auto 1fr auto;
 		min-height: 100dvh;
-		padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-			env(safe-area-inset-left);
-		background: var(--color-surface);
+		padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+		background: var(--color-body);
 	}
 
 	.bar {
 		display: flex;
 		align-items: center;
-		justify-content: flex-end;
+		justify-content: space-between;
+		gap: var(--space-3);
+		height: calc(var(--bar-height) + env(safe-area-inset-top));
+		padding: env(safe-area-inset-top) var(--space-3) 0 var(--space-4);
+		background: var(--color-header);
+	}
+
+	.identity {
+		display: flex;
+		min-width: 0;
+		color: var(--color-text);
+	}
+
+	.tools {
+		display: flex;
+		align-items: center;
 		gap: var(--space-1);
-		height: var(--bar-height);
-		padding: 0 var(--space-3);
 	}
 
 	main {
 		display: flex;
+		align-items: flex-start;
 		justify-content: center;
-		padding: var(--space-2) var(--space-4) var(--space-6);
+		padding: var(--space-4) var(--space-3) var(--space-6);
 	}
 
 	.column {
@@ -82,12 +96,9 @@
 		max-width: var(--auth-width);
 	}
 
-	.identity {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		min-width: 0;
-		margin-bottom: var(--space-5);
+	/* A step with the showcase beside it takes the wider card. */
+	.column:has(:global(.card[data-showcase])) {
+		max-width: var(--auth-wide-width);
 	}
 
 	footer {
@@ -110,20 +121,15 @@
 		color: var(--color-text);
 	}
 
-	/* From a tablet up the step is a card on a sunken page, the logo centred
-	   above it. */
+	/* From a tablet up the card stands in the middle of the page. */
 	@media (min-width: 40rem) {
-		.shell {
-			background: var(--color-surface-alt);
+		.bar {
+			padding: env(safe-area-inset-top) var(--space-5) 0 var(--space-6);
 		}
 
 		main {
-			align-items: flex-start;
-			padding-top: 8vh;
-		}
-
-		.identity {
-			justify-content: center;
+			align-items: center;
+			padding: var(--space-7) var(--space-5);
 		}
 	}
 </style>

@@ -339,6 +339,7 @@
 	<AuthCard
 		organization={data.organization}
 		application={app}
+		showcase={!phoneWaiting}
 		title={phoneWaiting
 			? t('login.phone_code_title', {
 					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
@@ -515,9 +516,9 @@
 		align-items: center;
 		gap: var(--space-2);
 		min-height: var(--field-height);
-		padding: 0 var(--nudge-12);
+		padding: 0 var(--space-2) 0 var(--nudge-14);
 		border-radius: var(--radius-field);
-		background: var(--color-field);
+		background: var(--color-well);
 	}
 
 	.address {

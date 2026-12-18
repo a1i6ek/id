@@ -74,7 +74,7 @@
 	.tab[aria-pressed='true'] {
 		background: var(--color-surface);
 		color: var(--color-text);
-		box-shadow: var(--ds-shadow-raised);
+		box-shadow: var(--av-shadow-raised);
 	}
 
 	.tab:disabled {

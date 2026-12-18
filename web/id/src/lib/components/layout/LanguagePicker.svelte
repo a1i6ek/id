@@ -136,7 +136,7 @@
 
 	summary:hover,
 	.picker[open] summary {
-		background: var(--color-field);
+		background: var(--color-well);
 		color: var(--color-text);
 	}
 
@@ -203,7 +203,7 @@
 
 	a:hover,
 	a:focus-visible {
-		background: var(--color-field);
+		background: var(--color-well);
 		outline: none;
 	}
 

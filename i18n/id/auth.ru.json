@@ -42,6 +42,7 @@
     "method_phone": "Телефон",
     "phone_hint": "Мы отправим на него код — пароль не нужен.",
     "phone_send_by": "Отправить код в {channel}",
+    "phone_channel_pick": "Куда прислать код",
     "phone_channel": {
       "telegram": "Telegram",
       "whatsapp": "WhatsApp"

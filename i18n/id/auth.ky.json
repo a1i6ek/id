@@ -42,6 +42,7 @@
     "method_phone": "Телефон",
     "phone_hint": "Ага код жөнөтөбүз — сырсөз керек эмес.",
     "phone_send_by": "Кодду {channel} аркылуу жөнөтүү",
+    "phone_channel_pick": "Кодду кайда жөнөтөбүз",
     "phone_channel": {
       "telegram": "Telegram",
       "whatsapp": "WhatsApp"
