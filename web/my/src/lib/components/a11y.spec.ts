@@ -24,12 +24,10 @@ import ConnectedApplication from './account/ConnectedApplication.svelte';
 import ConnectedAppsEmpty from './account/ConnectedAppsEmpty.svelte';
 import Alert from './ui/Alert.svelte';
 import Button from './ui/Button.svelte';
-import Checkbox from './ui/Checkbox.svelte';
 import Panel from './ui/Panel.svelte';
 import Badge from './ui/Badge.svelte';
 import LinkButton from './ui/LinkButton.svelte';
 import Note from './ui/Note.svelte';
-import Skeleton from './ui/Skeleton.svelte';
 import Spinner from './ui/Spinner.svelte';
 import NewPasswordFields from './ui/NewPasswordFields.svelte';
 import PasswordField from './ui/PasswordField.svelte';
@@ -256,12 +254,6 @@ describe('the account pages are usable without seeing them', () => {
 	it('a panel whose list meets its edges', () =>
 		expectAccessible(Panel, { title: 'Sessions', flush: true, children: text('Rows') }));
 
-	it('a checkbox with a remark under it', () =>
-		expectAccessible(Checkbox, { checked: true, children: text('Stay signed in') }));
-
-	it('a disabled checkbox', () =>
-		expectAccessible(Checkbox, { checked: false, disabled: true, children: text('Remember') }));
-
 	it('a field nobody may change', () =>
 		expectAccessible(TextField, { label: 'Email', value: 'ada@example.com', readonly: true }));
 
@@ -275,8 +267,6 @@ describe('the account pages are usable without seeing them', () => {
 
 	it('a spinner that says what it waits for', () =>
 		expectAccessible(Spinner, { label: 'Loading', size: 'lg' }));
-
-	it('the shape of what is loading', () => expectAccessible(Skeleton, { lines: 3 }));
 
 	it('a badge with an icon', () =>
 		expectAccessible(Badge, {

@@ -27,6 +27,17 @@ func TestBlockedAddress(t *testing.T) {
 		{"8.8.8.8", false},
 		{"2001:4860:4860::8888", false},
 		{"100.128.0.1", false},
+		{"0.1.2.3", true},
+		{"192.0.0.170", true},
+		{"198.18.0.1", true},
+		{"255.255.255.255", true},
+		{"64:ff9b::a9fe:a9fe", true},
+		{"64:ff9b::7f00:1", true},
+		{"64:ff9b::808:808", false},
+		{"64:ff9b:1::1", true},
+		{"2002:a00:1::", true},
+		{"2002:808:808::", false},
+		{"2001:0:4136:e378::1", true},
 	} {
 		if got := blockedAddress(net.ParseIP(tt.address)); got != tt.blocked {
 			t.Errorf("blockedAddress(%s) = %v, want %v", tt.address, got, tt.blocked)

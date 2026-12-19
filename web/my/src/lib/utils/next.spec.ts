@@ -36,4 +36,15 @@ describe('safeNext', () => {
 			expect(safeNext(next.replace(/%09/g, '\t'))).toBe('/');
 		}
 	});
+
+	it('refuses a path whose dot segments resolve to //host', () => {
+		for (const next of [
+			'/.//evil.example',
+			'/..//evil.example',
+			'/a/..//evil.example',
+			'/%2e//evil.example'
+		]) {
+			expect(safeNext(next)).toBe('/');
+		}
+	});
 });

@@ -3,6 +3,7 @@ package session
 import (
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -104,6 +105,50 @@ func TestSessionCookiesAreReadUnderTheirSitesName(t *testing.T) {
 				t.Errorf("UserToken = %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+// CSRF lets a request with a bearer token through on the token alone, so
+// that request carries no session: a cookie beside the token is never read.
+func TestABearerTokenHidesEverySessionCookie(t *testing.T) {
+	readers := []struct {
+		name string
+		base string
+		read func(c *gin.Context) string
+	}{
+		{"the administrator's session", Cookie, Token},
+		{"the user's session", UserCookie, UserToken},
+		{"the sign-in state", SignInStateCookie, SignInState},
+		{"the second factor", SecondFactorCookie, SecondFactor},
+	}
+	headers := []struct {
+		authorization string
+		want          string
+	}{
+		{"", "value"},
+		{"Bearer ", "value"},
+		{"Basic YTpi", "value"},
+		{"Bearer token", ""},
+		{"bearer token", ""},
+	}
+
+	for _, r := range readers {
+		for _, h := range headers {
+			t.Run(r.name+" with "+strconv.Quote(h.authorization), func(t *testing.T) {
+				gin.SetMode(gin.TestMode)
+				c, _ := gin.CreateTestContext(httptest.NewRecorder())
+				c.Request = httptest.NewRequest(http.MethodPost, "/", nil)
+				c.Request.Header.Set("Cookie", r.base+"=value")
+				if h.authorization != "" {
+					c.Request.Header.Set("Authorization", h.authorization)
+				}
+				CookieMode(false)(c)
+
+				if got := r.read(c); got != h.want {
+					t.Errorf("read = %q, want %q", got, h.want)
+				}
+			})
+		}
 	}
 }
 

@@ -161,11 +161,6 @@ export type SecondFactorAnswer =
 			passkey: unknown;
 	  };
 
-/** Recovery codes, the one time they are shown; empty when none were made. */
-export type RecoveryCodes = {
-	recovery_codes: string[] | null;
-};
-
 /** An authenticator being set up: the key, and the address its QR code draws. */
 export type AuthenticatorSecret = {
 	secret: string;

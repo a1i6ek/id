@@ -845,8 +845,6 @@ export type SocialSpec = {
 	userinfo_url: string;
 };
 
-export type AppPlatform = 'android' | 'ios';
-
 export type SocialProvider = {
 	allow_registration: boolean;
 	authorize_url: string;
