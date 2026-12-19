@@ -12,7 +12,7 @@
     "terms": "Terms of service",
     "privacy": "Privacy policy",
     "label": "Legal",
-    "consent": "By pressing “Continue”, you accept the {terms} and the {privacy}.",
+    "consent": "By pressing “{action}”, you accept the {terms} and the {privacy}.",
     "consent_terms": "terms of service",
     "consent_privacy": "privacy policy"
   },
@@ -38,7 +38,8 @@
     "back_to_sign_in": "Back to sign in",
     "go_to_account": "Go to your account",
     "try_again": "Try again",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "back": "Back"
   },
   "page_error": {
     "not_found": "Page not found",

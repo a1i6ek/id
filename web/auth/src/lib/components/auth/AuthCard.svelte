@@ -15,8 +15,11 @@
 		subtitle?: string;
 		children: Snippet;
 		below?: Snippet;
-		/** Under the button that goes on, as VK ID's: pressing it accepts the terms. */
-		consent?: boolean;
+		/** The words on the button that goes on: under it, as VK ID's, that pressing it
+		    accepts the terms. */
+		consent?: string;
+		/** A step back within the page, as VK ID's arrow at the box's top left. */
+		onback?: () => void;
 	};
 
 	let {
@@ -26,7 +29,8 @@
 		subtitle,
 		children,
 		below,
-		consent = false
+		consent = '',
+		onback
 	}: Props = $props();
 
 	const t = useTranslator();
@@ -40,6 +44,7 @@
 	const accepted = $derived(legalLinks(application, organization));
 	const consentParts = $derived.by(() => {
 		const marked = t('legal.consent', {
+			action: consent,
 			terms: '\u0000terms\u0000',
 			privacy: '\u0000privacy\u0000'
 		});
@@ -53,6 +58,20 @@
 
 <section class="card" aria-labelledby="auth-title-{uid}">
 	<header>
+		{#if onback}
+			<button
+				type="button"
+				class="control back"
+				data-icon
+				data-variant="ghost"
+				data-size="sm"
+				aria-label={t('action.back')}
+				onclick={onback}
+			>
+				<i class="ri-arrow-left-line" aria-hidden="true"></i>
+			</button>
+		{/if}
+
 		<!-- One mark heads the box, as VK ID's: the application's own where
 		     it has one, else the company's logo. -->
 		{#if application?.logo_url}
@@ -98,6 +117,7 @@
 	   on the grey page, its title and what it asks for centred over the
 	   fields, which span the card. */
 	.card {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		width: 100%;
@@ -114,6 +134,13 @@
 		gap: var(--space-2);
 		margin-bottom: var(--space-5);
 		text-align: center;
+	}
+
+	/* Level with the mark, at the box's corner. */
+	.back {
+		position: absolute;
+		top: var(--space-3);
+		left: var(--space-3);
 	}
 
 	.logo {

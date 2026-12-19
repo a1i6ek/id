@@ -31,7 +31,8 @@
 		IdentifierField,
 		Note,
 		PageTitle,
-		PasswordField
+		PasswordField,
+		SegmentedControl
 	} from '#lib/components/ui/index.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
 	import { nameOf } from '#lib/utils/app-name.js';
@@ -50,12 +51,16 @@
 	const ways = $derived(waysIn(flow, app));
 	const closed = $derived(!flow.allow_sign_in);
 
-	/** One field takes a number or an address, whichever the flow offers; the server reads it
-	    again and decides. */
-	const accepts = $derived(ways.phone && ways.email ? 'either' : ways.phone ? 'phone' : 'email');
 	// The application may already know who is signing in (login_hint).
 	// svelte-ignore state_referenced_locally
 	let identifier = $state(data.signInRequest?.login_hint ?? '');
+	/** Where both are offered, tabs pick a number or an address, as VK ID's: the number
+	    first, unless the application named an address. */
+	const tabbed = $derived(ways.phone && ways.email);
+	// svelte-ignore state_referenced_locally
+	let method = $state<'phone' | 'email'>(identifier.includes('@') ? 'email' : 'phone');
+	/** What the field takes; the server reads it again and decides. */
+	const accepts = $derived(tabbed ? method : ways.phone ? 'phone' : 'email');
 	let kind = $state<IdentifierKind | null>(null);
 	let ready = $state(false);
 	/** The address, once the field holds one: what the password and SSO steps name. */
@@ -195,6 +200,21 @@
 		void sendCode();
 	}
 
+	/** Another tab: the field starts empty, for the other kind. */
+	function switchMethod() {
+		identifier = '';
+		error = '';
+		notice = '';
+	}
+
+	/** The arrow at the box's top: from any later step, back to the first, keeping
+	    what was typed. */
+	function back() {
+		challenge = null;
+		phoneWaiting = null;
+		changeAddress();
+	}
+
 	function changeAddress() {
 		// Another address gets a code first again.
 		withPassword = false;
@@ -326,6 +346,7 @@
 		application={app}
 		title={t('login.code_title')}
 		subtitle={t('login.code_subtitle', { email: challenge.email })}
+		onback={back}
 	>
 		<CodeForm
 			{challenge}
@@ -362,7 +383,12 @@
 					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
 				})
 			: t('login.start_subtitle')}
-		consent={!phoneWaiting && stage === 'identify'}
+		consent={!phoneWaiting && stage === 'identify'
+			? kind === 'phone'
+				? t('login.phone_send_by', { channel: t(`login.phone_channel.${channel}`) })
+				: t('login.next')
+			: ''}
+		onback={phoneWaiting || stage !== 'identify' ? back : undefined}
 	>
 		{#if phoneWaiting}
 			<PhoneCodeForm
@@ -382,24 +408,33 @@
 					<Alert tone="info">{t('login.sso_redirecting', { name: redirecting })}</Alert>
 				{/if}
 
-				<IdentifierField
-					label={t(
-						accepts === 'either'
-							? 'field.identifier'
-							: accepts === 'phone'
-								? 'field.phone'
-								: 'field.email'
-					)}
-					bind:value={identifier}
-					bind:kind
-					bind:ready
-					{accepts}
-					countries={flow.phone_countries}
-					defaultCountry={flow.phone_default_country}
-					passkeys={ways.passkey}
-					disabled={submitting}
-					hint={accepts === 'email' ? undefined : t('login.identifier_hint')}
-				/>
+				{#if tabbed}
+					<SegmentedControl
+						label={t('login.tabs')}
+						options={[
+							{ value: 'phone', label: t('login.tab_phone'), icon: 'ri-smartphone-line' },
+							{ value: 'email', label: t('login.tab_email'), icon: 'ri-mail-line' }
+						]}
+						bind:value={method}
+						disabled={submitting}
+						onchange={switchMethod}
+					/>
+				{/if}
+
+				{#key accepts}
+					<IdentifierField
+						label={t(accepts === 'phone' ? 'field.phone' : 'field.email')}
+						bind:value={identifier}
+						bind:kind
+						bind:ready
+						{accepts}
+						countries={flow.phone_countries}
+						defaultCountry={flow.phone_default_country}
+						passkeys={ways.passkey}
+						disabled={submitting}
+						hint={accepts === 'email' ? undefined : t('login.identifier_hint')}
+					/>
+				{/key}
 
 				{#if kind === 'phone' && flow.phone_channels.length > 1}
 					<ChannelPicker

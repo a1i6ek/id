@@ -9,8 +9,10 @@ import PageProgress from './layout/PageProgress.svelte';
 import SiteFooter from './layout/SiteFooter.svelte';
 import SupportHelp from './layout/SupportHelp.svelte';
 import Select from './ui/Select.svelte';
+import SegmentedControl from './ui/SegmentedControl.svelte';
 import Decision from './auth/Decision.svelte';
 import ErrorCard from './auth/ErrorCard.svelte';
+import AuthCard from './auth/AuthCard.svelte';
 import DeviceCodeField from './auth/DeviceCodeField.svelte';
 import DeviceOrigin from './auth/DeviceOrigin.svelte';
 import LegalLinkList from './auth/LegalLinkList.svelte';
@@ -81,6 +83,33 @@ describe('the sign-in pages are usable without seeing them', () => {
 				support_email: 'support@example.com',
 				support_phone: '+996 555 555 555'
 			} as never
+		}));
+
+	it('a later sign-in step, with its back arrow and the consent line', () =>
+		expectAccessible(
+			AuthCard,
+			{
+				title: 'Check your email',
+				children: text('The code'),
+				onback: nothing,
+				consent: 'Continue',
+				organization: {
+					name: 'Avtotet',
+					terms_url: 'https://example.com/terms',
+					privacy_url: 'https://example.com/privacy'
+				} as never
+			},
+			{ page: true }
+		));
+
+	it('the phone and email tabs', () =>
+		expectAccessible(SegmentedControl, {
+			options: [
+				{ value: 'phone', label: 'Phone', icon: 'ri-smartphone-line' },
+				{ value: 'email', label: 'Email', icon: 'ri-mail-line' }
+			],
+			value: 'phone',
+			label: 'How you sign in'
 		}));
 
 	it('the custom select', () =>

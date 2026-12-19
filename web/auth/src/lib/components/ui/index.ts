@@ -12,6 +12,7 @@ export { default as Note } from './Note.svelte';
 export { default as PageTitle } from './PageTitle.svelte';
 export { default as Panel } from './Panel.svelte';
 export { default as PasswordField } from './PasswordField.svelte';
+export { default as SegmentedControl } from './SegmentedControl.svelte';
 export { default as Select, type SelectOption } from './Select.svelte';
 export { default as Skeleton } from './Skeleton.svelte';
 export { default as Spinner } from './Spinner.svelte';
