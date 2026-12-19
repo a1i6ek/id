@@ -41,7 +41,7 @@ type Config struct {
 	Issuer string
 
 	// SignInURL is where the provider sends browsers to sign in: the auth
-	// app, on the issuer's origin unless set (ID_SIGNIN_URL).
+	// app, always the issuer's site.
 	SignInURL string
 
 	// MyURL is the account app (my.<domain>): the built-in my application's
@@ -316,7 +316,7 @@ func Load() (Config, error) {
 	v.SetDefault(env("KEY_ROTATION_DAYS"), 90)
 	v.SetDefault(env("AUDIT_RETENTION_DAYS"), 365)
 	v.SetDefault(env("ISSUER"), "http://localhost:8080")
-	v.SetDefault(env("ADMIN_URL"), "http://localhost:5174")
+	v.SetDefault(env("ADMIN_URL"), "http://localhost:5175")
 	v.SetDefault(env("SMTP_PORT"), 587)
 	v.SetDefault(env("SMTP_FROM"), "no-reply@localhost")
 	v.SetDefault(env("WHATSAPP_TEMPLATE_LANGUAGE"), "en")
@@ -333,10 +333,9 @@ func Load() (Config, error) {
 	v.SetDefault(env("REDIS_PREFIX"), brand.RedisPrefix)
 
 	issuer := strings.TrimRight(v.GetString(env("ISSUER")), "/")
-	signInURL := strings.TrimRight(v.GetString(env("SIGNIN_URL")), "/")
-	if signInURL == "" {
-		signInURL = issuer
-	}
+	// The sign-in pages are the issuer's own site: its session cookie is
+	// what /oauth2/authorize reads, so they can be nowhere else (ADR 0031).
+	signInURL := issuer
 	adminURL := strings.TrimRight(v.GetString(env("ADMIN_URL")), "/")
 	myURL := strings.TrimRight(v.GetString(env("MY_URL")), "/")
 	if myURL == "" {
@@ -420,7 +419,7 @@ func Load() (Config, error) {
 		// from an https site is one anybody on the path can read.
 		if !secure && (cfg.SecureUserCookies || cfg.SecureAdminCookies) {
 			return Config{}, fmt.Errorf("%s=false cannot be used while %s or %s is https: it only turns Secure on, never off",
-				env("SECURE_COOKIES"), env("SIGNIN_URL"), env("ADMIN_URL"))
+				env("SECURE_COOKIES"), env("ISSUER"), env("ADMIN_URL"))
 		}
 		cfg.SecureUserCookies = secure
 		cfg.SecureAdminCookies = secure
@@ -444,11 +443,8 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("%s must be at least %d characters; make one with: openssl rand -base64 32", env("SECRET_KEY"), minSecretKeyLength)
 	}
 
-	// In this order, so the sign-in URL, which is the issuer's unless set,
-	// is not blamed for the issuer.
 	urls := []struct{ name, value string }{
 		{env("ISSUER"), cfg.Issuer},
-		{env("SIGNIN_URL"), cfg.SignInURL},
 		{env("MY_URL"), cfg.MyURL},
 		{env("ADMIN_URL"), cfg.AdminURL},
 	}
@@ -533,7 +529,8 @@ func Load() (Config, error) {
 	// The single listener and the account URL before ADR 0030: someone who
 	// still sets them may think they decide something.
 	for _, old := range []struct{ name, now string }{
-		{env("ACCOUNT_URL"), env("SIGNIN_URL") + " (the sign-in pages) and " + env("MY_URL") + " (the account)"},
+		{env("ACCOUNT_URL"), env("ISSUER") + " (the sign-in pages) and " + env("MY_URL") + " (the account)"},
+		{env("SIGNIN_URL"), env("ISSUER") + ": the sign-in pages are the issuer's site"},
 		{env("ADDR"), env("AUTH_ADDR") + ", " + env("MY_ADDR") + " and " + env("ADMIN_ADDR")},
 	} {
 		if v.GetString(old.name) != "" {
@@ -610,7 +607,7 @@ func defaultMyURL(issuer string) string {
 	if err != nil || !loopback(parsed.Hostname()) {
 		return ""
 	}
-	return parsed.Scheme + "://" + net.JoinHostPort(parsed.Hostname(), "5176")
+	return parsed.Scheme + "://" + net.JoinHostPort(parsed.Hostname(), "5174")
 }
 
 // checkListeners holds the APIs to addresses of their own: two on one port

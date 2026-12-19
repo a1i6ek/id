@@ -7,7 +7,7 @@ Look at $ARGUMENTS (default: `/settings`) in a running
 panel, without disturbing whatever is already running.
 
 First check whether the normal stack is up — anything answering on 8080, 5173
-or 5174. If nothing is, `make dev` is the simple way and you can stop
+or 5175. If nothing is, `make dev` is the simple way and you can stop
 reading. If something is, leave it alone and raise a throwaway instance beside
 it:
 

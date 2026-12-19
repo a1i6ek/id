@@ -581,7 +581,7 @@ func TestLiveOrganizationSaveIgnoresAStaleCache(t *testing.T) {
 	stale := model.DefaultOrganization()
 	stale.ID = uuid.New()
 	stale.Name = "stale"
-	s.cache.Cache.Set(context.Background(), cache.Organization, "settings", stale)
+	plant(s.cache.Cache, cache.Organization, stale)
 
 	var answer struct {
 		Organization struct {
@@ -660,7 +660,7 @@ func TestLiveOTPSaveIgnoresAStaleCache(t *testing.T) {
 
 	stale := model.DefaultOTPSettings()
 	stale.ID = uuid.New()
-	s.cache.Cache.Set(context.Background(), cache.OTPSettings, "settings", stale)
+	plant(s.cache.Cache, cache.OTPSettings, stale)
 
 	super.must(http.StatusOK, http.MethodPatch, "/otp", map[string]any{"resend_seconds": 90}, nil)
 
@@ -851,4 +851,13 @@ func TestLiveReadyFollowsTheDatabase(t *testing.T) {
 	if status := raw(t, http.MethodGet, s.root+"/readyz", "", nil); status != http.StatusServiceUnavailable {
 		t.Errorf("readyz with the database gone = %d, want 503", status)
 	}
+}
+
+// plant writes value as the group's cached settings at its current
+// generation, as a stale copy from another process would sit there.
+func plant(c *cache.Cache, group string, value any) {
+	ctx := context.Background()
+	var ignored json.RawMessage
+	generation, _ := c.GetAt(ctx, group, "settings", &ignored)
+	c.SetAt(ctx, group, "settings", value, generation)
 }

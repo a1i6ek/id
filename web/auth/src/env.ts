@@ -6,5 +6,5 @@ import { defineEnvVars } from '@sveltejs/kit/env';
 // with nowhere else to go is sent. Development runs both on this machine.
 export const variables = defineEnvVars({
 	API_URL: { schema: (input) => input || 'http://localhost:8080' },
-	MY_URL: { schema: (input) => input || 'http://localhost:5176' }
+	MY_URL: { schema: (input) => input || 'http://localhost:5174' }
 });

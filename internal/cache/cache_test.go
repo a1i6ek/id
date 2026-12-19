@@ -80,11 +80,11 @@ func TestNoRedisIsAnEmptyCache(t *testing.T) {
 	c := r.CacheDB()
 
 	ctx := context.Background()
-	c.Set(ctx, Languages, "all", []string{"en"})
+	c.set(ctx, Languages, "all", []string{"en"})
 	c.Forget(ctx, Languages)
 
 	var out []string
-	if c.Get(ctx, Languages, "all", &out) {
+	if c.get(ctx, Languages, "all", &out) {
 		t.Error("a nil cache had something in it")
 	}
 	if r.SessionDB() != nil || r.Databases() != nil {
@@ -112,26 +112,26 @@ func TestLiveCacheForgetsAGroupAtOnce(t *testing.T) {
 
 	type text struct{ Messages map[string]string }
 
-	c.Set(ctx, Languages, "text:ru:id", text{Messages: map[string]string{"action.sign_in": "Войти"}})
-	c.Set(ctx, Organization, "settings", brand.Name)
+	c.set(ctx, Languages, "text:ru:id", text{Messages: map[string]string{"action.sign_in": "Войти"}})
+	c.set(ctx, Organization, "settings", brand.Name)
 
 	var got text
-	if !c.Get(ctx, Languages, "text:ru:id", &got) || got.Messages["action.sign_in"] != "Войти" {
+	if !c.get(ctx, Languages, "text:ru:id", &got) || got.Messages["action.sign_in"] != "Войти" {
 		t.Fatalf("Get() = %+v, want what was set", got)
 	}
 
-	if c.Get(ctx, Languages, "text:de:id", &got) {
+	if c.get(ctx, Languages, "text:de:id", &got) {
 		t.Error("a field nobody set was found")
 	}
 
 	c.Forget(ctx, Languages)
 
-	if c.Get(ctx, Languages, "text:ru:id", &got) {
+	if c.get(ctx, Languages, "text:ru:id", &got) {
 		t.Error("a forgotten group still answered")
 	}
 
 	var name string
-	if !c.Get(ctx, Organization, "settings", &name) || name != brand.Name {
+	if !c.get(ctx, Organization, "settings", &name) || name != brand.Name {
 		t.Error("forgetting one group forgot another")
 	}
 
@@ -146,7 +146,7 @@ func TestLiveCacheForgetsAGroupAtOnce(t *testing.T) {
 	c.client.Set(ctx, stale, `["stale"]`, TTL)
 
 	var all []string
-	if c.Get(ctx, Languages, "all", &all) {
+	if c.get(ctx, Languages, "all", &all) {
 		t.Errorf("a value written to a forgotten generation was read back: %v", all)
 	}
 }
@@ -190,21 +190,21 @@ func TestLiveAForgetThatFailedIsMadeFirst(t *testing.T) {
 	c := liveCache(t)
 	ctx := context.Background()
 
-	c.Set(ctx, Languages, "text:ru:id", "before the write")
+	c.set(ctx, Languages, "text:ru:id", "before the write")
 
 	// What Forget leaves behind when Redis did not answer it.
 	c.pending = map[string]bool{Languages: true}
 
 	var got string
-	if c.Get(ctx, Languages, "text:ru:id", &got) {
+	if c.get(ctx, Languages, "text:ru:id", &got) {
 		t.Errorf("Get() = %q, the value from before a write whose forget was pending", got)
 	}
 	if len(c.pending) != 0 {
 		t.Errorf("pending = %v after Redis answered, want it made", c.pending)
 	}
 
-	c.Set(ctx, Languages, "text:ru:id", "after the write")
-	if !c.Get(ctx, Languages, "text:ru:id", &got) || got != "after the write" {
+	c.set(ctx, Languages, "text:ru:id", "after the write")
+	if !c.get(ctx, Languages, "text:ru:id", &got) || got != "after the write" {
 		t.Errorf("Get() = %q, want the cache working again", got)
 	}
 }
@@ -216,11 +216,11 @@ func TestLiveCooldownAfterAFailure(t *testing.T) {
 	c := liveCache(t)
 	ctx := context.Background()
 
-	c.Set(ctx, Languages, "all", []string{"en"})
+	c.set(ctx, Languages, "all", []string{"en"})
 	c.failed(errors.New("redis did not answer"))
 
 	var all []string
-	if c.Get(ctx, Languages, "all", &all) {
+	if c.get(ctx, Languages, "all", &all) {
 		t.Error("the cache was read during its cooldown")
 	}
 	if _, _, err := c.Take(ctx, "public:203.0.113.7", 5); !errors.Is(err, errUnavailable) {
@@ -234,11 +234,11 @@ func TestLiveCooldownAfterAFailure(t *testing.T) {
 	c.downUntil = time.Time{}
 	c.mu.Unlock()
 
-	if c.Get(ctx, Languages, "all", &all) {
+	if c.get(ctx, Languages, "all", &all) {
 		t.Errorf("Get() = %v, the value from before a write made during the cooldown", all)
 	}
-	c.Set(ctx, Languages, "all", []string{"en", "ru"})
-	if !c.Get(ctx, Languages, "all", &all) || len(all) != 2 {
+	c.set(ctx, Languages, "all", []string{"en", "ru"})
+	if !c.get(ctx, Languages, "all", &all) || len(all) != 2 {
 		t.Errorf("Get() = %v after the cooldown, want the cache working again", all)
 	}
 }

@@ -320,6 +320,12 @@ Restoring is in the comment at the top of `scripts/db-backup.sh`.
 
 ## Checking it
 
+Before deploying a change, `make stack-test` builds the images and runs
+them on this machine as the server will, with a throwaway configuration and
+database (never `.env.prod`), checking that each site reaches its own API and
+that an administrator's session works end to end. CI runs it on every pull
+request.
+
 ```sh
 make docker-ps                         # every container healthy, with its address
 make docker-logs service=id-server           # the API's log

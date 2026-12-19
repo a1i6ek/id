@@ -112,7 +112,7 @@ func TestLoadUsesDefaults(t *testing.T) {
 	if !cfg.DB.Migrate {
 		t.Error("Migrate = false, want the default true")
 	}
-	if cfg.Issuer != "http://localhost:8080" || cfg.SignInURL != cfg.Issuer || cfg.MyURL != "http://localhost:5176" || cfg.AdminURL != "http://localhost:5174" {
+	if cfg.Issuer != "http://localhost:8080" || cfg.SignInURL != cfg.Issuer || cfg.MyURL != "http://localhost:5174" || cfg.AdminURL != "http://localhost:5175" {
 		t.Errorf("Issuer, SignInURL, MyURL, AdminURL = %q, %q, %q, %q, want the local defaults", cfg.Issuer, cfg.SignInURL, cfg.MyURL, cfg.AdminURL)
 	}
 	if cfg.RateLimit != 20 {
@@ -369,7 +369,7 @@ func TestLoadKeepsCookiesPlainOnHTTP(t *testing.T) {
 ID_DB_DSN=postgres://u:p@localhost:5432/db
 ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
 ID_ISSUER=http://localhost:5173
-ID_ADMIN_URL=http://localhost:5174
+ID_ADMIN_URL=http://localhost:5175
 `)
 
 	cfg, err := Load()
@@ -391,6 +391,7 @@ func TestLoadSaysTheSettingsBeforeTheSplitAreIgnored(t *testing.T) {
 	}{
 		{"the single listener", "ID_ADDR=:8080\n", 1},
 		{"the account URL", "ID_ACCOUNT_URL=http://localhost:5173\n", 1},
+		{"the sign-in URL", "ID_SIGNIN_URL=http://localhost:5173\n", 1},
 		{"both", "ID_ADDR=:8080\nID_ACCOUNT_URL=http://localhost:5173\n", 2},
 		{"empty", "ID_ADDR=\n", 0},
 		{"not set", "", 0},
@@ -569,21 +570,20 @@ func TestLoadRefusesInsecureProductionSettings(t *testing.T) {
 	}{
 		{name: "https everywhere", env: base + httpsSite},
 		{name: "an http issuer on a public host", env: base + "ID_ISSUER=http://id.example.com\n", wantErr: "ID_ISSUER"},
-		{name: "an http sign-in URL on a public host", env: base + httpsSite + "ID_SIGNIN_URL=http://id.example.com\n", wantErr: "ID_SIGNIN_URL"},
 		{name: "an http account URL on a public host", env: base + httpsSite + "ID_MY_URL=http://my.example.com\n", wantErr: "ID_MY_URL"},
 		{name: "no account URL beside a public issuer", env: base + "ID_ISSUER=https://id.example.com\nID_ADMIN_URL=https://admin.example.com\n", wantErr: "ID_MY_URL"},
 		{name: "an http admin URL on a private address", env: base + "ID_ADMIN_URL=http://10.0.0.5:8081\n", wantErr: "ID_ADMIN_URL"},
-		{name: "localhost", env: base + "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=http://localhost:5174\n"},
+		{name: "localhost", env: base + "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=http://localhost:5175\n"},
 		{name: "a name under .localhost", env: base + "ID_ISSUER=http://id.example.localhost\nID_ADMIN_URL=http://admin.example.localhost\n"},
 		{name: "localhost in capitals", env: base + "ID_ISSUER=http://LOCALHOST:5173\n"},
 		{name: "127.0.0.1", env: base + "ID_ISSUER=http://127.0.0.1:5173\n"},
 		{name: "anywhere in 127.0.0.0/8", env: base + "ID_ISSUER=http://127.8.9.10\n"},
-		{name: "::1", env: base + "ID_ISSUER=http://[::1]:5173\nID_ADMIN_URL=http://[::1]:5174\n"},
+		{name: "::1", env: base + "ID_ISSUER=http://[::1]:5173\nID_ADMIN_URL=http://[::1]:5175\n"},
 		{name: "a name that only starts like localhost", env: base + "ID_ISSUER=http://localhost.example.com\n", wantErr: "ID_ISSUER"},
 		{
 			name:         "the escape, for a test setup on a public host",
 			env:          base + escape + "ID_ISSUER=http://id.example.test\nID_MY_URL=http://my.example.test\nID_ADMIN_URL=http://admin.example.test\n",
-			wantInsecure: 4,
+			wantInsecure: 3,
 		},
 		{name: "secure cookies turned on over http", env: base + "ID_SECURE_COOKIES=true\n"},
 		{name: "secure cookies turned off over https", env: base + httpsSite + "ID_SECURE_COOKIES=false\n", wantErr: "ID_SECURE_COOKIES"},
@@ -701,13 +701,13 @@ MODE=dev
 		urls    string
 		refused string
 	}{
-		{"localhost", "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=http://localhost:5174", ""},
+		{"localhost", "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=http://localhost:5175", ""},
 		{"loopback addresses", "ID_ISSUER=http://127.0.0.1:3000\nID_ADMIN_URL=http://[::1]:3001", ""},
 		{"a .localhost name", "ID_ISSUER=https://id.localhost\nID_ADMIN_URL=https://admin.localhost", ""},
-		{"a public issuer", "ID_ISSUER=https://id.example.com\nID_ADMIN_URL=http://localhost:5174", "ID_ISSUER"},
-		{"a public account app", "ID_ISSUER=http://localhost:5173\nID_MY_URL=https://my.example.com\nID_ADMIN_URL=http://localhost:5174", "ID_MY_URL"},
+		{"a public issuer", "ID_ISSUER=https://id.example.com\nID_ADMIN_URL=http://localhost:5175", "ID_ISSUER"},
+		{"a public account app", "ID_ISSUER=http://localhost:5173\nID_MY_URL=https://my.example.com\nID_ADMIN_URL=http://localhost:5175", "ID_MY_URL"},
 		{"a public admin panel", "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=https://admin.example.com", "ID_ADMIN_URL"},
-		{"plain http let through elsewhere", "ID_ISSUER=http://10.0.0.5:3000\nID_ADMIN_URL=http://localhost:5174\nID_ALLOW_INSECURE_HTTP=true", "ID_ISSUER"},
+		{"plain http let through elsewhere", "ID_ISSUER=http://10.0.0.5:3000\nID_ADMIN_URL=http://localhost:5175\nID_ALLOW_INSECURE_HTTP=true", "ID_ISSUER"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

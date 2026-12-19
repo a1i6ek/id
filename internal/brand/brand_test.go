@@ -64,7 +64,6 @@ var logoApps = map[string]string{
 	"web/admin": "src/lib/components/ui/BrandLogo.svelte",
 	"web/auth":  "src/lib/components/layout/BrandLogo.svelte",
 	"web/my":    "src/lib/components/layout/BrandLogo.svelte",
-	"web/docs":  "src/lib/components/BrandLogo.svelte",
 }
 
 // Every app ships the same logo and favicon, and draws the logo from its own

@@ -11,8 +11,8 @@ func TestLiveKeyNamesAndFlush(t *testing.T) {
 	r := liveRedis(t)
 	ctx := context.Background()
 
-	r.Cache.Set(ctx, Languages, "all", []string{"en"})
-	r.Sessions.Set(ctx, Admins, "ada", map[string]string{"username": "ada"})
+	r.Cache.set(ctx, Languages, "all", []string{"en"})
+	r.Sessions.set(ctx, Admins, "ada", map[string]string{"username": "ada"})
 
 	if names, err := r.Cache.KeyNames(ctx, "languages:v0:all"); err != nil || len(names) != 1 {
 		t.Fatalf("key names = %v, %v; want the languages' one value", names, err)
@@ -22,11 +22,11 @@ func TestLiveKeyNamesAndFlush(t *testing.T) {
 		t.Fatal(err)
 	}
 	var all []string
-	if r.Cache.Get(ctx, Languages, "all", &all) {
+	if r.Cache.get(ctx, Languages, "all", &all) {
 		t.Error("a flushed cache still answered")
 	}
 	var admin map[string]string
-	if !r.Sessions.Get(ctx, Admins, "ada", &admin) {
+	if !r.Sessions.get(ctx, Admins, "ada", &admin) {
 		t.Error("flushing the cache database removed what the session database holds")
 	}
 }

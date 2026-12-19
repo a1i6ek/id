@@ -1,4 +1,4 @@
-# Production: the API and the two apps, every setting from .env.prod
+# Production: the API and the three apps, every setting from .env.prod
 # (DEPLOY.md). Including the stack is what fills its ${...} from .env.prod
 # rather than .env.
 #

@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 #
-# Run the whole stack: the server's three APIs and the auth, my, admin and
-# docs apps. Each app renders its pages and passes its API paths on to its own
+# Run the whole stack: the server's three APIs and the auth, my and admin
+# apps. Each app renders its pages and passes its API paths on to its own
 # API (src/hooks.server.ts), so the browser talks to one origin per app:
 #
 #   http://localhost:5173  the sign-in pages and the provider (the issuer)
-#   http://localhost:5176  the account, signed in at the issuer
-#   http://localhost:5174  the panel and the admin API
-#   http://localhost:5175  the API documentation
+#   http://localhost:5174  the account, signed in at the issuer
+#   http://localhost:5175  the panel and the admin API
 #
 #   scripts/start.sh dev   the apps as Vite dev servers, with hot reload
 #   scripts/start.sh prod  the API and the apps built, and run as they are
@@ -40,8 +39,8 @@ auth_url="${ID_PUBLIC_AUTH_URL:-http://localhost:5173}"
 auth_url="${auth_url%/}"
 host_of() { local rest="${1#*://}"; rest="${rest%%/*}"; echo "${rest%%:*}"; }
 export ID_ISSUER="$auth_url"
-export ID_MY_URL=http://localhost:5176
-export ID_ADMIN_URL=http://localhost:5174
+export ID_MY_URL=http://localhost:5174
+export ID_ADMIN_URL=http://localhost:5175
 export ID_TRUSTED_PROXIES=127.0.0.1/32,::1/128
 load_env
 
@@ -62,9 +61,8 @@ export MY_SESSION_KEY="${MY_SESSION_KEY:-$(openssl rand -base64 32)}"
 # name  port  API
 apps=(
 	"auth  5173  $auth_port"
-	"my    5176  $my_port"
-	"admin 5174  $admin_port"
-	"docs  5175  $auth_port"
+	"my    5174  $my_port"
+	"admin 5175  $admin_port"
 )
 
 # app_env <name> <API port>: what the app's server is told.
@@ -82,7 +80,7 @@ logs="$root/.logs"
 mkdir -p "$logs" bin
 
 # A port is taken when anything at all answers on it (curl exit 7: refused).
-for port in "$auth_port" "$my_port" "$admin_port" 5173 5174 5175 5176; do
+for port in "$auth_port" "$my_port" "$admin_port" 5173 5174 5175; do
 	code=0 && curl -s -o /dev/null --max-time 1 "http://localhost:$port" || code=$?
 	[[ $code == 7 ]] || die "port $port is already in use"
 done
@@ -144,7 +142,7 @@ for app in "${apps[@]}"; do
 	pids+=($!)
 done
 
-echo "==> ID ($mode, MODE=${MODE:-prod}) — open http://localhost:5174/login — logs in .logs/"
+echo "==> ID ($mode, MODE=${MODE:-prod}) — open http://localhost:5175/login — logs in .logs/"
 bin/id &
 pids+=($!)
 wait $!

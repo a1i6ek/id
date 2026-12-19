@@ -39,17 +39,25 @@ func (s *Store) Language(ctx context.Context, code string) (*model.Language, err
 }
 
 func (s *Store) DefaultLanguage(ctx context.Context) (*model.Language, error) {
-	var found model.Language
-	if s.cache.Get(ctx, cache.Languages, "default", &found) {
-		return &found, nil
+	language, err := cached(ctx, s, cache.Languages, "default", func() (model.Language, error) {
+		loaded, err := s.loadDefaultLanguage(ctx)
+		if err != nil {
+			return model.Language{}, err
+		}
+		return *loaded, nil
+	})
+	if err != nil {
+		return nil, err
 	}
+	return &language, nil
+}
 
+// loadDefaultLanguage reads the default language, creating it on first use.
+func (s *Store) loadDefaultLanguage(ctx context.Context) (*model.Language, error) {
 	var language model.Language
-
 	err := translate(s.db.WithContext(ctx).Order("position, code").First(&language, "is_default = ?", true).Error)
 	switch {
 	case err == nil:
-		s.cache.Set(ctx, cache.Languages, "default", language)
 		return &language, nil
 	case !errors.Is(err, ErrNotFound):
 		return nil, err

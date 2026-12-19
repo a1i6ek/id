@@ -9,7 +9,6 @@ hosted sign-in pages and an admin panel.
 | `web/auth`  | The sign-in pages, at the issuer (`auth.example.com`)                        |
 | `web/my`    | Each person's own account (`my.example.com`), a client of the issuer         |
 | `web/admin` | The admin panel                                                              |
-| `web/docs`  | The API documentation, in English and Russian                                |
 
 ## Features
 
@@ -126,25 +125,23 @@ make dev     # the API and the apps, with hot reload; sign-in codes are 000000
 
 | Open                  | What                                    |
 | --------------------- | --------------------------------------- |
-| http://localhost:5174 | The admin panel: create the first admin |
 | http://localhost:5173 | The sign-in pages (the issuer)          |
-| http://localhost:5176 | Each person's own account               |
-| http://localhost:5175 | The API documentation                   |
+| http://localhost:5174 | Each person's own account               |
+| http://localhost:5175 | The admin panel: create the first admin |
 
 On a server, `docker-compose.yml` runs the API and the three apps on a network
 of their own, with `.env.prod`, beside your own Postgres, Redis and nginx (`DEPLOY.md`). `make` lists every target.
 
-## Docs and endpoints
+## Endpoints and design notes
 
-| Where                               | What                                                                                |
-| ----------------------------------- | ----------------------------------------------------------------------------------- |
-| `/.well-known/openid-configuration` | Discovery: every endpoint and what it supports                                      |
-| `/.well-known/jwks.json`            | The public signing keys                                                             |
-| `web/docs` (`make dev`, :5175)      | Tokens, sessions, registration, roles, mobile apps and every endpoint, in en and ru |
-| `docs/clients.md`                   | Integrating each kind of application                                                |
-| `docs/threat-model.md`              | What is protected, and how                                                          |
-| `docs/adr/`                         | Why things are the way they are                                                     |
-| `DEPLOY.md`                         | A server, from DNS to backups                                                       |
+| Where                               | What                                           |
+| ----------------------------------- | ---------------------------------------------- |
+| `/.well-known/openid-configuration` | Discovery: every endpoint and what it supports |
+| `/.well-known/jwks.json`            | The public signing keys                        |
+| `docs/clients.md`                   | Integrating each kind of application           |
+| `docs/threat-model.md`              | What is protected, and how                     |
+| `docs/adr/`                         | Why things are the way they are                |
+| `DEPLOY.md`                         | A server, from DNS to backups                  |
 
 The provider's endpoints, on the id origin:
 
@@ -223,7 +220,6 @@ internal/
   app/             builds and runs it all
 i18n/              the text that ships: sign-in pages in en, ru, ky; the admin API in en
 web/auth, web/my, web/admin  the apps
-web/docs           the API documentation, prerendered (en, ru)
 tests/integration/   the whole server over HTTP
 ```
 
@@ -238,8 +234,7 @@ tests/integration/   the whole server over HTTP
   step larger on the sign-in pages (15/22 text, 30/36 titles).
 - **Design system (admin):** the Atlassian Design System's tokens from
   `@atlaskit/tokens` 20.15.0 and its components' specs, Apache License 2.0
-  (`ads.css` and `ADS-LICENSE` in `web/admin/src/lib/styles`; `web/docs`
-  uses the same tokens). Tokens and specs only: no Atlassian logos,
+  (`ads.css` and `ADS-LICENSE` in `web/admin/src/lib/styles`). Tokens and specs only: no Atlassian logos,
   fonts or code.
 - **Design system (sign-in pages):** AVTOTET's own, in `web/auth/src/lib/styles` (and `web/my`'s copy)
   (`palette.css`, `themes.css`, `components.css`).

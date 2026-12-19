@@ -52,6 +52,6 @@ The account pages move to `web/my`, a client of the issuer (0031).
   (3002); the server's three ports are reached only on the compose network,
   each by its own app (`my-app` also reaches the token endpoint at 8080).
 - `make dev` runs the APIs on 8080–8082 and the apps on 5173 (auth), 5174
-  (admin), 5175 (docs) and 5176 (my).
+  (my) and 5175 (admin).
 - A deployment that published 8080 for the admin API breaks: the admin API
   is on 8082, behind the admin app.

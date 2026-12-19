@@ -22,8 +22,8 @@ func TestEveryRouteIsReachableThroughItsApp(t *testing.T) {
 		source string
 	}{
 		{"the auth API, through the sign-in pages", testEngine(), "../../web/auth/src/lib/server/api.ts"},
-		{"the My API, through the account app", testMyEngine(testConfig("http://localhost:5173", "http://localhost:5176", "http://localhost:5174")), "../../web/my/src/lib/server/api.ts"},
-		{"the admin API, through the admin panel", testAdminEngine(testConfig("http://localhost:5173", "http://localhost:5176", "http://localhost:5174")), "../../web/admin/src/lib/server/api.ts"},
+		{"the My API, through the account app", testMyEngine(testConfig("http://localhost:5173", "http://localhost:5174", "http://localhost:5175")), "../../web/my/src/lib/server/api.ts"},
+		{"the admin API, through the admin panel", testAdminEngine(testConfig("http://localhost:5173", "http://localhost:5174", "http://localhost:5175")), "../../web/admin/src/lib/server/api.ts"},
 	}
 
 	for _, test := range tests {
@@ -105,7 +105,7 @@ func TestTheAuthAppLetsTheProviderTakeFormPosts(t *testing.T) {
 // plugin, no <base> pointing its links elsewhere, no form sending what was
 // typed to another site, and no frame around it.
 func TestTheAppsPoliciesHoldTheirPagesIn(t *testing.T) {
-	for _, app := range []string{"auth", "my", "admin", "docs"} {
+	for _, app := range []string{"auth", "my", "admin"} {
 		config := read(t, "../../web/"+app+"/vite.config.ts")
 		for _, directive := range []string{
 			`'script-src': ['self']`,
@@ -126,7 +126,7 @@ func TestTheAppsPoliciesHoldTheirPagesIn(t *testing.T) {
 // admin panel refuses its own forms over plain http. Each app reads ORIGIN as it
 // is built, and the stack builds each with its own address.
 func TestEachAppIsBuiltWithItsOwnAddress(t *testing.T) {
-	for _, app := range []string{"auth", "my", "admin", "docs"} {
+	for _, app := range []string{"auth", "my", "admin"} {
 		if config := read(t, "../../web/"+app+"/vite.config.ts"); !strings.Contains(config, "paths: { origin: process.env.ORIGIN") {
 			t.Errorf("web/%s/vite.config.ts does not take its origin from ORIGIN as it is built", app)
 		}
@@ -140,11 +140,16 @@ func TestEachAppIsBuiltWithItsOwnAddress(t *testing.T) {
 
 	compose := read(t, "../../docker-compose.stack.yml")
 	for app, url := range map[string]string{"web/auth": "ID_ISSUER", "web/my": "ID_MY_URL", "web/admin": "ID_ADMIN_URL"} {
-		if !strings.Contains(compose, "dockerfile: "+app+"/Dockerfile\n      args: { VERSION: \"${VERSION:-dev}\", ORIGIN: \"${"+url+"}\" }") {
+		if !strings.Contains(compose, "dockerfile: "+app+"/Dockerfile\n      args: { VERSION: \"${VERSION:-dev}\", ORIGIN: \"${"+url+"?set "+url+" in .env.prod}\" }") {
 			t.Errorf("docker-compose.stack.yml does not build %s with ORIGIN ${%s}", app, url)
 		}
 		if dockerfile := read(t, "../../"+app+"/Dockerfile"); !strings.Contains(dockerfile, `ORIGIN="${ORIGIN}" bun run build`) {
 			t.Errorf("%s/Dockerfile does not build the app with its ORIGIN", app)
+		}
+		// Each image is built from the repository root with everything
+		// ignored but what its ignore file lets in: its own folder.
+		if ignore := read(t, "../../"+app+"/Dockerfile.dockerignore"); !strings.Contains(ignore, "\n!"+app+"\n") {
+			t.Errorf("%s/Dockerfile.dockerignore does not let %s into the build", app, app)
 		}
 	}
 }

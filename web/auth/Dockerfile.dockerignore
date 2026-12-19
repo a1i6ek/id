@@ -1,8 +1,8 @@
 *
 !i18n
-!web/id
-web/id/node_modules
-web/id/build
-web/id/.svelte-kit
-web/id/.env
-web/id/.env.*
+!web/auth
+web/auth/node_modules
+web/auth/build
+web/auth/.svelte-kit
+web/auth/.env
+web/auth/.env.*

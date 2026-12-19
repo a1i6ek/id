@@ -20,8 +20,18 @@ func TestLiveTheAccountAPIBecomesTheMyAPI(t *testing.T) {
 	db, _ := databasetest.Open(t)
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
-	if err := database.MigrateDown(db, log); err != nil {
-		t.Fatal(err)
+	// Back to the setup alone, as an installation from before the split is.
+	for {
+		var version int64
+		if err := db.Raw(`SELECT COALESCE(MAX(version_id), 0) FROM ` + database.VersionTable + ` WHERE is_applied`).Scan(&version).Error; err != nil {
+			t.Fatal(err)
+		}
+		if version <= 1 {
+			break
+		}
+		if err := database.MigrateDown(db, log); err != nil {
+			t.Fatal(err)
+		}
 	}
 	old := model.API{
 		Name:             "Account API",
@@ -53,8 +63,18 @@ func TestLiveTheAccountAPIBecomesTheMyAPI(t *testing.T) {
 		t.Errorf("scopes = %v, want my.read and my.write, under their old ids", names)
 	}
 
-	if err := database.MigrateDown(db, log); err != nil {
-		t.Fatal(err)
+	// Back to the setup alone, as an installation from before the split is.
+	for {
+		var version int64
+		if err := db.Raw(`SELECT COALESCE(MAX(version_id), 0) FROM ` + database.VersionTable + ` WHERE is_applied`).Scan(&version).Error; err != nil {
+			t.Fatal(err)
+		}
+		if version <= 1 {
+			break
+		}
+		if err := database.MigrateDown(db, log); err != nil {
+			t.Fatal(err)
+		}
 	}
 	var back model.API
 	if err := db.First(&back, "id = ?", old.ID).Error; err != nil || back.System != "account" || back.Identifier != old.Identifier {

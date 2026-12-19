@@ -22,7 +22,7 @@ func init() {
 
 // testEngine builds the real auth router, with its logging discarded.
 func testEngine() *gin.Engine {
-	r, err := newAuth(testConfig("http://localhost:5173", "http://localhost:5176", "http://localhost:5174"), nil, nil, discard(), &services.Provider{}, nil)
+	r, err := newAuth(testConfig("http://localhost:5173", "http://localhost:5174", "http://localhost:5175"), nil, nil, discard(), &services.Provider{}, nil)
 	if err != nil {
 		panic(err)
 	}

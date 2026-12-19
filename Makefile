@@ -6,7 +6,7 @@ SHELL         := bash
 .DELETE_ON_ERROR:
 MAKEFLAGS     += --no-print-directory
 
-APPS    := admin auth my docs
+APPS    := admin auth my
 # Not ./...: that walks into web/*/node_modules.
 PKGS    := . ./cmd/... ./internal/... ./i18n/... ./tests/...
 GO_DIRS := cmd internal i18n tests layers_test.go
@@ -21,10 +21,10 @@ COMPOSE := docker compose
 # first that fails.
 each-app = for app in $(APPS); do echo "==> web/$$app"; (cd web/$$app && $(1)) || exit 1; done
 
-.PHONY: help setup deps tidy dev start run build build-api build-web \
+.PHONY: help setup deps deps-web tidy dev start run build build-api build-web \
 	fmt lint lint-go lint-web test test-go test-web test-integration bench vuln audit check ci \
 	migrate-up migrate-down migrate-status migrate-new db-create db-reset db-psql \
-	docker-up db-backup docker-down docker-logs docker-build docker-ps docker-config \
+	docker-up db-backup docker-down docker-logs docker-build docker-ps docker-config stack-test \
 	clean
 
 help: ## Show this help
@@ -35,8 +35,10 @@ help: ## Show this help
 setup: ## Prepare a fresh checkout: .env.local, the database, dependencies
 	@scripts/setup.sh
 
-deps: ## Install the Go modules and the apps' packages
+deps: deps-web ## Install the Go modules and the apps' packages
 	go mod download
+
+deps-web: ## Install the apps' packages only
 	@$(call each-app,bun install --frozen-lockfile)
 
 tidy: ## Tidy go.mod and go.sum
@@ -44,7 +46,7 @@ tidy: ## Tidy go.mod and go.sum
 
 ## Run
 
-dev: ## Start the API and the apps with hot reload, as .env.local says — auth :5173, my :5176, admin :5174, docs :5175
+dev: ## Start the API and the apps with hot reload, as .env.local says — auth :5173, my :5174, admin :5175
 	@scripts/start.sh dev
 
 start: ## Start the API and the apps from production builds — `make start env=dev` for hot reload
@@ -169,3 +171,6 @@ docker-ps: ## Show the containers, their health and their ports
 
 docker-config: ## Validate the stack, with .env.example for .env.prod (the include is internal/http's test)
 	@docker compose -f docker-compose.stack.yml --env-file .env.example config -q --no-env-resolution && echo "docker-compose.stack.yml is valid"
+
+stack-test: ## Build the images and run them as a server does, on a throwaway database, checking every site
+	@scripts/stack-test.sh
