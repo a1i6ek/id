@@ -375,8 +375,11 @@ every new case.
   sign-in pages follow VK ID's: no header, one mark at the top of the
   step's box (the application's logo where it has one, else the
   company's), the box a centred white card on the grey page from 768
-  wide and the plain white screen on a phone; under the first step's
-  button, what pressing it accepts (`legal.consent`); under the box a
+  wide and the plain white screen on a phone; tabs for a number or an address
+  where both are offered (`ui/SegmentedControl`, still one field the
+  server reads); a back arrow on every later step; under the first
+  step's button, what pressing it accepts, naming that button
+  (`legal.consent`); under the box a
   Help button opening the support contacts (`SupportHelp`); the
   language at the end of a one-line footer. Selects are `ui/Select`,
   VKUI's CustomSelect (a listbox, never a native `<select>`). The

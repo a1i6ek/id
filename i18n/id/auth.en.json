@@ -57,7 +57,10 @@
     "next": "Continue",
     "change": "Change",
     "or_password": "Or enter your password",
-    "start_subtitle": "Enter the phone number or email linked to your account"
+    "start_subtitle": "Enter the phone number or email linked to your account",
+    "tab_phone": "Phone",
+    "tab_email": "Email",
+    "tabs": "How you sign in"
   },
   "register": {
     "head": "Create an account",

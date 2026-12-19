@@ -71,6 +71,10 @@
 	--vk-border-width: 1px;
 	--vk-border-width-focus: 2px;
 	--vk-thumb: #fff;
+
+	/* VKUI's SegmentedControl: its track, and the chosen segment on it. */
+	--vk-segment-track: #f2f3f5;
+	--vk-segment-chosen: #fff;
 	--vk-text-subhead: #6d7885;
 	--vk-placeholder: #818c99;
 	--vk-icon-secondary: #99a2ad;
@@ -141,6 +145,8 @@
 	--vk-overlay: #2c2d2e80;
 	--vk-shadow-raised: 0 0 2px #0000001a, 0 2px 2px #00000033;
 	--vk-shadow-card: none;
+	--vk-segment-track: #232324;
+	--vk-segment-chosen: #5d5f61;
 	--vk-shadow-overlay: 0 0 2px #0000004d, 0 4px 16px #0000004d;
 
 	--vk-text-subhead: #969a9f;
@@ -214,6 +220,8 @@
 		--vk-overlay: #2c2d2e80;
 		--vk-shadow-raised: 0 0 2px #0000001a, 0 2px 2px #00000033;
 		--vk-shadow-card: none;
+		--vk-segment-track: #232324;
+		--vk-segment-chosen: #5d5f61;
 		--vk-shadow-overlay: 0 0 2px #0000004d, 0 4px 16px #0000004d;
 
 		--vk-text-subhead: #969a9f;
