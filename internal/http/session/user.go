@@ -55,13 +55,13 @@ func ClearSignInState(c *gin.Context, secure bool) {
 // name (which a sibling subdomain can plant) count as none, so the sign-in
 // fails closed.
 func SignInState(c *gin.Context) string {
-	return read(c, SignInStateCookie)
+	return sessionCookie(c, SignInStateCookie)
 }
 
 // UserToken is the user's session cookie, or "" when absent or duplicated (a
 // planted sibling-subdomain cookie cannot stand in).
 func UserToken(c *gin.Context) string {
-	return read(c, UserCookie)
+	return sessionCookie(c, UserCookie)
 }
 
 // Language is the language the reader chose on the sign-in pages, which
@@ -116,7 +116,7 @@ func ClearSecondFactor(c *gin.Context, secure bool) {
 // SecondFactor is the waiting sign-in's handle, or "" when absent or
 // duplicated (a planted sibling-subdomain cookie cannot stand in).
 func SecondFactor(c *gin.Context) string {
-	return read(c, SecondFactorCookie)
+	return sessionCookie(c, SecondFactorCookie)
 }
 
 func writeSecondFactor(c *gin.Context, value string, maxAge int, secure bool) {

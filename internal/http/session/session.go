@@ -96,6 +96,16 @@ func read(c *gin.Context, name string) string {
 	return single(c, name)
 }
 
+// sessionCookie is read for a session or sign-in cookie: none at all on a
+// request that carries a bearer token. CSRF lets such a request through on
+// its token alone, so it must never be judged by a cookie instead.
+func sessionCookie(c *gin.Context, name string) string {
+	if Bearer(c) != "" {
+		return ""
+	}
+	return read(c, name)
+}
+
 // Require refuses the request unless it carries a session for an
 // administrator who may sign in. Handlers behind it can call Admin without
 // checking.
@@ -167,7 +177,7 @@ func Bearer(c *gin.Context) string {
 // Token is the administrator's session cookie, or "" when absent or
 // duplicated: a cookie planted from a sibling subdomain cannot stand in for it.
 func Token(c *gin.Context) string {
-	return read(c, Cookie)
+	return sessionCookie(c, Cookie)
 }
 
 // RequireSetup admits signed-in administrators and half-signed-in ones waiting

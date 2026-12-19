@@ -104,8 +104,8 @@ every new case.
   `SignInState` (a duplicated cookie is none), written `__Host-` over https.
   Sessions are read from Postgres on every request, never cached.
 - **Outbound calls to supplied URLs** go through
-  `outbound.NewFederationClient` (no private, link-local or metadata
-  addresses). A provider's or client's keys are refetched at most once a
+  `outbound.NewFederationClient` (no private, link-local, reserved or
+  metadata addresses, nor a NAT64 or 6to4 one carrying them). A provider's or client's keys are refetched at most once a
   minute per key set. Keys from outside are 2048–4096-bit RSA, measured.
 - **Redirects** are exact-matched URIs (`Application.AllowsRedirect`; a
   desktop app's `127.0.0.1`/`[::1]` on any port, never `localhost`) or paths
@@ -127,7 +127,8 @@ every new case.
 - **Client assertions** (`private_key_jwt`) are verified fully, then their
   `jti` taken once, last. One authentication method per request.
 - **Bearer tokens only** (ADR 0014): no DPoP. Only the `Bearer` scheme is a
-  token, to the session and CSRF alike. A token naming a key (`cnf`) is
+  token, to the session and CSRF alike: a request carrying one has no
+  session or sign-in cookie (`session.sessionCookie`). A token naming a key (`cnf`) is
   refused in `verifyAccessToken`; registering for bound tokens is refused.
 - **Development mode** (`MODE=dev` in `.env.local`, `config.Development`) makes
   every emailed and phone sign-in code zeros (`model.DevelopmentOTP`), sends
