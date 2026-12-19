@@ -225,19 +225,23 @@ tests/integration/   the whole server over HTTP
 
 ## Third-party assets
 
-- **Fonts:** every app uses Google Sans for text (Regular, Medium, SemiBold
-  and Regular italic, in Latin and Cyrillic, Kyrgyz included) and Google
-  Sans Code for code (Regular and SemiBold, Latin), from @fontsource 5.3
-  under the SIL Open Font License 1.1 (`OFL.txt` beside them). Type is set
-  by roles (`--font-heading-xl` 24/32 to `--font-heading-xs` 12/16,
-  semibold; `--font-body` 14/20 and `--font-body-sm` 12/16, regular), a
-  step larger on the sign-in pages (15/22 text, 30/36 titles).
+- **Fonts:** the admin panel uses Google Sans for text (Regular, Medium,
+  SemiBold and Regular italic, in Latin and Cyrillic, Kyrgyz included) and
+  Google Sans Code for code (Regular and SemiBold, Latin), from @fontsource
+  5.3 under the SIL Open Font License 1.1 (`OFL.txt` beside them). The
+  sign-in pages and the account ship no font: they use the system's, as
+  VKUI does (`-apple-system, system-ui, "Helvetica Neue", Roboto,
+  sans-serif`). Type is set by roles (`--font-heading-xl` to
+  `--font-heading-xs`, `--font-body`, `--font-body-sm`).
 - **Design system (admin):** the Atlassian Design System's tokens from
   `@atlaskit/tokens` 20.15.0 and its components' specs, Apache License 2.0
   (`ads.css` and `ADS-LICENSE` in `web/admin/src/lib/styles`). Tokens and specs only: no Atlassian logos,
   fonts or code.
-- **Design system (sign-in pages):** AVTOTET's own, in `web/auth/src/lib/styles` (and `web/my`'s copy)
-  (`palette.css`, `themes.css`, `components.css`).
+- **Design system (sign-in pages and account):** after
+  [VKUI](https://vkui.io) (MIT): its vkBase colours, type, sizes and
+  components' specs, written as plain CSS in `web/auth/src/lib/styles` (and
+  `web/my`'s copy: `palette.css`, `themes.css`, `components.css`). Values
+  only: no VKUI code, icons or fonts.
 - **Icons:** [Remix Icon](https://remixicon.com) 4.8.0, Apache License 2.0;
   provider marks remain their owners' trademarks.
 - **Logo:** the Avtotet wordmark (`app-logo.svg`) in each app's

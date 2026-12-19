@@ -5,7 +5,13 @@ import { expectAccessible } from '#lib/testing/a11y.js';
 import AuthenticatorSetup from './account/AuthenticatorSetup.svelte';
 import AuthShell from './layout/AuthShell.svelte';
 import BrandLogo from './layout/BrandLogo.svelte';
+import PageProgress from './layout/PageProgress.svelte';
+import SiteFooter from './layout/SiteFooter.svelte';
+import SupportHelp from './layout/SupportHelp.svelte';
+import Select from './ui/Select.svelte';
+import AccountMenu from './account/AccountMenu.svelte';
 import ProfileIntro from './account/ProfileIntro.svelte';
+import Cell from './ui/Cell.svelte';
 import ErrorCard from './layout/ErrorCard.svelte';
 import PasskeyAdd from './account/PasskeyAdd.svelte';
 import PresenceCheck from './account/PresenceCheck.svelte';
@@ -64,6 +70,42 @@ describe('the account pages are usable without seeing them', () => {
 	it('a password field', () =>
 		expectAccessible(PasswordField, { label: 'Password', value: 'secret' }));
 
+	it('the help button under the sign-in box', () =>
+		expectAccessible(SupportHelp, {
+			organization: {
+				name: 'Avtotet',
+				support_email: 'support@example.com',
+				support_phone: '+996 555 555 555'
+			} as never
+		}));
+
+	it('the custom select', () =>
+		expectAccessible(Select, {
+			options: [
+				{ value: 'en', label: 'English' },
+				{ value: 'ru', label: 'Русский', hint: 'Russian' }
+			],
+			value: 'en',
+			label: 'Language'
+		}));
+
+	it("the organisation's footer", () =>
+		expectAccessible(
+			SiteFooter,
+			{
+				organization: {
+					name: 'Avtotet',
+					support_email: 'support@example.com',
+					support_phone: '+996 555 555 555',
+					terms_url: 'https://example.com/terms',
+					privacy_url: 'https://example.com/privacy'
+				} as never
+			},
+			{ page: true }
+		));
+
+	it('the page progress bar, while nothing loads', () => expectAccessible(PageProgress, {}));
+
 	it('a button', () => expectAccessible(Button, { children: text('Continue') }));
 
 	it('who the account is', () =>
@@ -95,6 +137,45 @@ describe('the account pages are usable without seeing them', () => {
 				last_login_at: null
 			},
 			twoStep: null
+		}));
+
+	it('an account whose second step is off, asked to turn it on', () =>
+		expectAccessible(ProfileIntro, {
+			user: {
+				id: '1',
+				email: '',
+				email_verified: false,
+				phone: '+996555123456',
+				phone_verified: true,
+				username: 'ada',
+				first_name: 'Ada',
+				last_name: '',
+				created_at: '',
+				last_login_at: null
+			} as never,
+			twoStep: { enabled: false, offered: true } as never
+		}));
+
+	it('the account menu behind the avatar', () =>
+		expectAccessible(AccountMenu, {
+			user: {
+				id: '1',
+				email: 'ada@example.com',
+				first_name: 'Ada',
+				last_name: 'Lovelace',
+				username: 'ada',
+				created_at: '',
+				last_login_at: null
+			} as never
+		}));
+
+	it('a row of the profile, with its action', () =>
+		expectAccessible(Cell, {
+			icon: 'ri-user-line',
+			label: 'Name',
+			hint: 'As applications see it.',
+			after: text('Edit'),
+			children: text('Ada Lovelace')
 		}));
 
 	it('a button that is waiting', () =>

@@ -3,7 +3,7 @@
 
 	type Props = {
 		user: { first_name: string; last_name: string; email: string };
-		size?: 'md' | 'lg';
+		size?: 'md' | 'lg' | 'xl';
 	};
 
 	let { user, size = 'md' }: Props = $props();
@@ -32,5 +32,11 @@
 		width: 48px;
 		height: 48px;
 		font-size: var(--font-size-lg);
+	}
+
+	.xl {
+		width: 72px;
+		height: 72px;
+		font-size: var(--font-size-2xl);
 	}
 </style>

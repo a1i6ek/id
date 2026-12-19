@@ -4,6 +4,7 @@
 	import { Alert, Button, Form, Note, PageTitle, TextField } from '#lib/components/ui/index.js';
 	import { LIMITS } from '#lib/constants.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
+	import { nameOf } from '#lib/utils/app-name.js';
 	import { authHref, leaveTo, ssoHref } from '#lib/utils/links.js';
 	import type { PageProps } from './$types';
 
@@ -48,7 +49,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('forgot.head'), app?.name]} />
+<PageTitle parts={[t('forgot.head'), nameOf(app, t)]} />
 
 {#if sentTo}
 	<AuthCard organization={data.organization} application={app} title={t('forgot.sent_title')}>

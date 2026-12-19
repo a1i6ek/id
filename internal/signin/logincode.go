@@ -40,6 +40,10 @@ type CodeChallenge struct {
 	// AttemptsLeft is how many more codes may be typed before this sign-in
 	// is spent and has to be started again.
 	AttemptsLeft int `json:"attempts_left"`
+
+	// CodeLength is how many digits the code has, so the page can send it
+	// as soon as the last one is typed or filled in.
+	CodeLength int `json:"code_length"`
 }
 
 type codeContext struct {
@@ -327,6 +331,7 @@ func challenge(handle string, code model.LoginCode, settings model.OTPSettings, 
 		ExpiresAt:    code.ExpiresAt,
 		ResendAfter:  wait,
 		AttemptsLeft: max(settings.MaxAttempts-code.Attempts, 0),
+		CodeLength:   settings.CodeLength,
 	}
 }
 

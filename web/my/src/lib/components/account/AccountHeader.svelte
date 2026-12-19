@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { signOut as endSession, type PublicLanguage, type User } from '#lib/api/index.js';
+	import type { PublicLanguage, User } from '#lib/api/index.js';
 	import { useTranslator } from '#lib/i18n/index.js';
-	import { displayName } from '#lib/utils/format.js';
 	import { Brand, LanguagePicker, ThemeToggle } from '../layout/index.js';
-	import { Avatar, Button } from '../ui/index.js';
+	import AccountMenu from './AccountMenu.svelte';
 
 	type Props = {
 		user: User;
@@ -15,22 +14,11 @@
 	let { user, languages, language }: Props = $props();
 
 	const t = useTranslator();
-
-	let signingOut = $state(false);
-
-	/** Ends the session here, then at the issuer, which comes back to the account and so to its
-	    sign-in. A full navigation: nothing of the account stays on screen. */
-	async function signOut() {
-		signingOut = true;
-		let location = '/';
-		try {
-			location = await endSession();
-		} finally {
-			window.location.replace(location);
-		}
-	}
 </script>
 
+<!-- VKUI's panel header: a white bar with a hairline under it, the
+     company's logo at its start and, at its end, the language, the theme
+     and the account menu behind the avatar. -->
 <header>
 	<div class="bar">
 		<a class="home" href={resolve('')} aria-label={t('account.your_account')}><Brand /></a>
@@ -38,29 +26,22 @@
 		<div class="end">
 			<LanguagePicker {languages} current={language} />
 			<ThemeToggle />
-			<span class="who" title={displayName(user)}><Avatar {user} /></span>
-			<Button
-				variant="outline"
-				size="sm"
-				icon="ri-logout-box-r-line"
-				loading={signingOut}
-				onclick={signOut}
-				aria-label={t('action.sign_out')}
-			>
-				<span class="signout">{t('action.sign_out')}</span>
-			</Button>
+			<span class="divider" aria-hidden="true"></span>
+			<AccountMenu {user} />
 		</div>
 	</div>
 </header>
 
 <style>
 	header {
-		position: sticky;
+		position: fixed;
 		top: 0;
-		z-index: 10;
+		right: 0;
+		left: 0;
+		z-index: 20;
 		padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-		background: color-mix(in srgb, var(--color-header), transparent 6%);
-		backdrop-filter: blur(12px);
+		border-bottom: 1px solid var(--color-border);
+		background: var(--color-header);
 	}
 
 	.bar {
@@ -72,14 +53,12 @@
 		max-width: var(--account-width);
 		height: var(--bar-height);
 		margin: 0 auto;
-		padding: 0 var(--space-3) 0 var(--space-4);
+		padding: 0 var(--space-2) 0 var(--space-4);
 	}
 
 	.home {
+		display: flex;
 		min-width: 0;
-	}
-
-	.home:hover {
 		text-decoration: none;
 	}
 
@@ -90,27 +69,16 @@
 		min-width: 0;
 	}
 
-	/* Who is signed in is the avatar; the profile says the rest. */
-	.who {
-		display: flex;
-		padding: 0 var(--space-1);
+	.divider {
+		width: 1px;
+		height: 24px;
+		margin: 0 var(--space-1);
+		background: var(--color-border);
 	}
 
-	.signout {
-		display: none;
-	}
-
-	@media (min-width: 40rem) {
+	@media (min-width: 48rem) {
 		.bar {
 			padding: 0 var(--space-5);
-		}
-
-		.end {
-			gap: var(--space-2);
-		}
-
-		.signout {
-			display: inline;
 		}
 	}
 </style>

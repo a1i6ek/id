@@ -24,6 +24,7 @@
 		PageTitle
 	} from '#lib/components/ui/index.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
+	import { nameOf } from '#lib/utils/app-name.js';
 	import type { IdentifierKind } from '#lib/utils/identifier.js';
 	import { legalLinks } from '#lib/utils/legal.js';
 	import { authHref, leaveTo, secondFactorHref, ssoHref } from '#lib/utils/links.js';
@@ -160,7 +161,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('register.head'), app?.name]} />
+<PageTitle parts={[t('register.head'), nameOf(app, t)]} />
 
 {#if sent}
 	<AuthCard organization={data.organization} application={app} title={t('verify.title')}>
@@ -178,7 +179,7 @@
 {:else if !open}
 	<AuthCard organization={data.organization} application={app} title={t('register.closed_title')}>
 		<Alert tone="info">
-			{app ? t('register.closed_body', { app: app.name }) : t('register.closed_body_here')}
+			{app ? t('register.closed_body', { app: nameOf(app, t) }) : t('register.closed_body_here')}
 		</Alert>
 
 		{#snippet below()}
@@ -190,7 +191,6 @@
 	<AuthCard
 		organization={data.organization}
 		application={app}
-		showcase={!phoneWaiting}
 		title={phoneWaiting
 			? t('login.phone_code_title', {
 					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
@@ -201,7 +201,7 @@
 					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
 				})
 			: app
-				? t('register.subtitle_app', { app: app.name })
+				? t('register.subtitle_app', { app: nameOf(app, t) })
 				: undefined}
 	>
 		{#if phoneWaiting}

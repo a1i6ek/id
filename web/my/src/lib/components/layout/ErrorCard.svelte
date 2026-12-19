@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { BRAND } from '#lib/brand.js';
 	import { useTranslator } from '#lib/i18n/index.js';
 	import { Button, LinkButton, PageTitle } from '../ui/index.js';
+	import BrandLogo from './BrandLogo.svelte';
 
 	let { status }: { status: number } = $props();
 
@@ -15,6 +17,8 @@
 <PageTitle parts={[title]} />
 
 <section class="card" aria-labelledby="error-title">
+	<span class="logo"><BrandLogo height={28} label={BRAND.company} /></span>
+
 	<p class="number">{status}</p>
 
 	<div class="words">
@@ -35,6 +39,11 @@
 </section>
 
 <style>
+	.logo {
+		display: flex;
+		color: var(--color-text);
+	}
+
 	.card {
 		display: flex;
 		flex-direction: column;

@@ -44,22 +44,22 @@
 	legend {
 		margin-bottom: var(--space-2);
 		padding: 0;
-		font: var(--font-heading-xs);
+		color: var(--color-text-hint);
+		font: var(--font-body-sm);
 	}
 
-	/* A tile: the card's ground and a hairline; the chosen one in the accent,
-	   on its soft ground. */
+	/* A tile, a field's height and fill; the chosen one bordered in blue. */
 	.channel {
 		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		gap: var(--space-2);
-		height: var(--control-height);
-		border: var(--av-border-width) solid var(--color-input-border);
-		border-radius: var(--radius-control);
-		background: var(--color-surface);
-		font: var(--font-heading-sm);
+		height: var(--field-height);
+		border: var(--vk-border-width) solid var(--color-input-border);
+		border-radius: var(--radius-field);
+		background: var(--color-field);
+		font: var(--font-button-lg);
 		cursor: pointer;
 		transition:
 			background-color var(--speed-fast),
@@ -67,14 +67,16 @@
 	}
 
 	.channel:hover {
-		background: var(--color-field-hover);
+		border-color: var(--color-input-border-hover);
 	}
 
 	.channel:has(input:checked) {
-		border-color: var(--color-brand);
-		background: var(--color-selected);
-		box-shadow: inset 0 0 0 var(--av-border-width) var(--color-brand);
-		color: var(--color-selected-text);
+		border-color: var(--vk-brand);
+		box-shadow: inset 0 0 0 var(--vk-border-width) var(--vk-brand);
+	}
+
+	.channel:has(input:checked) i {
+		color: var(--vk-brand);
 	}
 
 	.channel:has(input:focus-visible) {
@@ -84,7 +86,7 @@
 
 	.channels:disabled .channel {
 		cursor: not-allowed;
-		opacity: 0.6;
+		opacity: 0.52;
 	}
 
 	.channel input {

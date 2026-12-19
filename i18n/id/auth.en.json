@@ -2,7 +2,6 @@
   "login": {
     "head": "Sign in",
     "title": "Sign in",
-    "title_or_sign_up": "Sign in or sign up",
     "subtitle_app": "to continue to {app}",
     "subtitle_account": "to manage your account",
     "submit": "Continue",
@@ -57,7 +56,8 @@
     "passkey_cancelled": "No passkey was used. Try again, or sign in another way.",
     "next": "Continue",
     "change": "Change",
-    "or_password": "Or enter your password"
+    "or_password": "Or enter your password",
+    "start_subtitle": "Enter the phone number or email linked to your account"
   },
   "register": {
     "head": "Create an account",

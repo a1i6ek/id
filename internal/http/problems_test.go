@@ -12,10 +12,12 @@ import (
 	"github.com/a1i6ek/id/internal/http/respond"
 )
 
-// clientCodes are the `error.*` keys an app says about a request that never
-// got an answer, so no server defines them: the server could not be reached,
-// or answered with something that was not an answer.
-var clientCodes = []string{"network", "unknown"}
+// clientCodes are the `error.*` keys an app says itself, so this server
+// defines none of them: about a request that never got an answer (the server
+// could not be reached, or answered with something that was not an answer),
+// and what web/my's own server answers before passing a call on
+// (`src/lib/server/api.ts`).
+var clientCodes = []string{"network", "unknown", "signed_out", "csrf_failed", "method_not_allowed"}
 
 // The server and the catalogs have to agree about errors in both directions.
 // Every problem the server can answer with is said in the catalog of every app

@@ -59,6 +59,24 @@
 	const busy = $derived(sending !== null || submitting);
 	const canSubmit = $derived(code.trim() !== '' && !busy && (!needsConsent || accepted));
 
+	// A whole code, typed or filled in from a message, is sent at once:
+	// once per code, so a wrong one cleared and retyped goes again, and
+	// one waiting on the terms waits for the button.
+	let sentByItself = '';
+	$effect(() => {
+		const typed = code.trim();
+		if (
+			canSubmit &&
+			waiting.code_length > 0 &&
+			typed.length === waiting.code_length &&
+			/^\d+$/.test(typed) &&
+			typed !== sentByItself
+		) {
+			sentByItself = typed;
+			void submit();
+		}
+	});
+
 	$effect(() => {
 		if (countdown <= 0) return;
 

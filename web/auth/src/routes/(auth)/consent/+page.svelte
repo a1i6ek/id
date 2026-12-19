@@ -3,6 +3,7 @@
 	import { AuthCard, Decision, ScopeList } from '#lib/components/auth/index.js';
 	import { Alert, Note, PageTitle } from '#lib/components/ui/index.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
+	import { nameOf } from '#lib/utils/app-name.js';
 	import { leaveTo } from '#lib/utils/links.js';
 	import { accountLabel } from '#lib/utils/format.js';
 	import type { PageProps } from './$types';
@@ -33,7 +34,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('consent.head'), app?.name]} />
+<PageTitle parts={[t('consent.head'), nameOf(app, t)]} />
 
 {#if !consent}
 	<AuthCard organization={data.organization} title={t('consent.expired_title')}>
@@ -43,7 +44,7 @@
 	<AuthCard
 		organization={data.organization}
 		application={app}
-		title={t('consent.title', { app: consent.application.name })}
+		title={t('consent.title', { app: nameOf(consent.application, t) })}
 		subtitle={data.user ? t('consent.signed_in_as', { email: accountLabel(data.user) }) : undefined}
 	>
 		{#if error}<Alert tone="danger">{error}</Alert>{/if}
@@ -54,7 +55,7 @@
 
 		<p class="never">
 			<i class="ri-lock-line" aria-hidden="true"></i>
-			{t('consent.never', { app: consent.application.name })}
+			{t('consent.never', { app: nameOf(consent.application, t) })}
 		</p>
 
 		<Decision yes={t('consent.allow')} no={t('consent.deny')} {sending} onanswer={answer} />

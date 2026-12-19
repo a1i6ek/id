@@ -99,6 +99,9 @@
     "agreements_required": "Accept the terms to allow this device.",
     "native_sign_in_off": "This app can’t sign you in on its own screen right now. Close it and try again, or sign in through the browser.",
     "webhook_not_verified": "The webhook's verify token does not match.",
-    "webhook_signature_invalid": "The webhook is not signed with the app's secret."
+    "webhook_signature_invalid": "The webhook is not signed with the app's secret.",
+    "signed_out": "Sign in again to continue.",
+    "csrf_failed": "This request did not come from this site.",
+    "method_not_allowed": "This address only reads."
   }
 }

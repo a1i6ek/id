@@ -61,6 +61,24 @@
 
 	const canSubmit = $derived(code.trim() !== '' && !submitting && (!askTerms || accepted));
 
+	// A whole code, typed or filled in from a message, is sent at once:
+	// once per code, so a wrong one cleared and retyped goes again, and
+	// one waiting on the terms waits for the button.
+	let sentByItself = '';
+	$effect(() => {
+		const typed = code.trim();
+		if (
+			canSubmit &&
+			waiting.code_length > 0 &&
+			typed.length === waiting.code_length &&
+			/^\d+$/.test(typed) &&
+			typed !== sentByItself
+		) {
+			sentByItself = typed;
+			void submit();
+		}
+	});
+
 	function isOver(err: unknown): boolean {
 		return (
 			err instanceof ApiError && (err.code === 'code_expired' || err.code === 'code_attempts_used')

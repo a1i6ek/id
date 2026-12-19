@@ -202,7 +202,7 @@ func (s *Store) Translation(ctx context.Context, language uuid.UUID, app string)
 }
 
 func (s *Store) ResolvedTranslation(ctx context.Context, language *model.Language, app i18n.App) (map[string]string, error) {
-	return cached(ctx, s, cache.Languages, "text:"+language.Code+":"+string(app), func() (map[string]string, error) {
+	return cached(ctx, s, cache.Languages, "text:"+i18n.Fingerprint()+":"+language.Code+":"+string(app), func() (map[string]string, error) {
 		return s.resolveTranslation(ctx, language, app)
 	})
 }

@@ -11,6 +11,7 @@
 	import { AuthCard } from '#lib/components/auth/index.js';
 	import { Alert, Button, Form, Note, PageTitle, TextField } from '#lib/components/ui/index.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
+	import { nameOf } from '#lib/utils/app-name.js';
 	import { authHref, leaveTo } from '#lib/utils/links.js';
 	import type { PageProps } from './$types';
 
@@ -111,7 +112,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('second_factor.head'), app?.name]} />
+<PageTitle parts={[t('second_factor.head'), nameOf(app, t)]} />
 
 {#if !challenge}
 	<AuthCard organization={data.organization} title={t('second_factor.expired_title')}>
@@ -128,7 +129,7 @@
 		application={app}
 		title={t('second_factor.enrol_title')}
 		subtitle={app
-			? t('second_factor.enrol_app', { app: app.name })
+			? t('second_factor.enrol_app', { app: nameOf(app, t) })
 			: t('second_factor.enrol_subtitle')}
 	>
 		{#if finished}
@@ -179,7 +180,7 @@
 		title={challenge.step_up ? t('second_factor.step_up_title') : t('second_factor.title')}
 		subtitle={app
 			? t(challenge.step_up ? 'second_factor.step_up_app' : 'second_factor.subtitle_app', {
-					app: app.name
+					app: nameOf(app, t)
 				})
 			: challenge.step_up
 				? t('second_factor.step_up_subtitle')

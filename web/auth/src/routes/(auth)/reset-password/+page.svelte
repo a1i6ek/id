@@ -11,6 +11,7 @@
 		PageTitle
 	} from '#lib/components/ui/index.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
+	import { nameOf } from '#lib/utils/app-name.js';
 	import { authHref } from '#lib/utils/links.js';
 	import { newPasswordReady } from '#lib/utils/password.js';
 	import type { PageProps } from './$types';
@@ -46,14 +47,14 @@
 	}
 </script>
 
-<PageTitle parts={[t('reset.head'), app?.name]} />
+<PageTitle parts={[t('reset.head'), nameOf(app, t)]} />
 
 {#if done}
 	<AuthCard organization={data.organization} application={app} title={t('reset.done_title')}>
 		<Alert tone="success">{t('reset.done_body')}</Alert>
 
 		<LinkButton block href={authHref('/login', data.openRequest)}>
-			{app ? t('reset.done_action_app', { app: app.name }) : t('reset.done_action')}
+			{app ? t('reset.done_action_app', { app: nameOf(app, t) }) : t('reset.done_action')}
 		</LinkButton>
 	</AuthCard>
 {:else if !data.valid}

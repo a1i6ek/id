@@ -10,7 +10,7 @@
 </script>
 
 {#if label}
-	<span class="spinner" data-size={size} role="status" aria-label={label}></span>
+	<i class="ri-loader-4-line spinner" data-size={size} role="status" aria-label={label}></i>
 {:else}
-	<span class="spinner" data-size={size} aria-hidden="true"></span>
+	<i class="ri-loader-4-line spinner" data-size={size} aria-hidden="true"></i>
 {/if}

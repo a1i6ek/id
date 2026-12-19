@@ -10,6 +10,7 @@ const application = (over: Partial<Application> = {}): Application => ({
 	privacy_url: '',
 	terms_url: '',
 	allow_registration: true,
+	account: false,
 	...over
 });
 

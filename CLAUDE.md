@@ -311,7 +311,9 @@ every new case.
 - **An activity entry:** `audit.Record`, then its sentence and icon in the
   admin panel's `activity/actions.ts`; who may see its target in `maySeeName`.
 - **A cached read:** only in the store, `cached(...)` for what every request
-  reads and almost nothing changes; every write `forget`s its group. Never
+  reads and almost nothing changes; every write `forget`s its group. Text
+  resolved from the shipped catalogue is keyed by `i18n.Fingerprint()`,
+  so a release never serves the last one's. Never
   users, sessions, codes or tokens. `cache.Overview` alone ages out (30 s).
   Everything works with no Redis.
 - **A setting people sign in under:** a singleton row seeded from
@@ -363,16 +365,34 @@ every new case.
   `themes.css` maps the panel's names onto them (page #fff light, #0f0f0f
   dark), and buttons (`.control`), fields, checkboxes, toggles, tabs,
   tables, tags and lozenges follow its components' specs. The sign-in
-  pages' (`web/auth`, copied in `web/my`) is AVTOTET's: `palette.css` holds its "Steel" colours
-  as `--av-*` (light and dark), `themes.css` its type (15/22 text, 30/36
-  `--font-display` titles), 4px spacing, radii (10 a field or button, 16 a
-  card) and 44/52 controls; a step is a white card on the grey page, the
-  first sign-in step with the dark showcase beside it. Text is Google
-  Sans and code Google Sans Code in every app, each app shipping its own
-  copy (`fonts.css`, checked by `fonts.spec.ts`); code is set with
-  `font-family: var(--font-family-mono)`, never a `font:` shorthand after
-  it. Type is set by role: `font: var(--font-heading-xl…xs)`
-  (semibold, 24/32 to 12/16 in the panel, a step up on the
+  pages' (`web/auth`, copied in `web/my`, the two kept identical) follows
+  VKUI (vkui.io): `palette.css` holds its vkBase colours as `--vk-*` (light
+  and dark; its blue and greys a step deeper where text sits on them, for
+  4.5:1), `themes.css` its type (16/20 text, 24/28 titles), radii (8 a
+  field or button, 12 a card) and sizes, with VKUI's density media query:
+  fields 44 and buttons 30/36/44 by touch, 36 and 28/32/36 with a mouse
+  from 768 wide; fields follow VKUI's FormItem and Input to the pixel. The
+  sign-in pages follow VK ID's: no header, one mark at the top of the
+  step's box (the application's logo where it has one, else the
+  company's), the box a centred white card on the grey page from 768
+  wide and the plain white screen on a phone; under the first step's
+  button, what pressing it accepts (`legal.consent`); under the box a
+  Help button opening the support contacts (`SupportHelp`); the
+  language at the end of a one-line footer. Selects are `ui/Select`,
+  VKUI's CustomSelect (a listbox, never a native `<select>`). The
+  built-in account app is named in the reader's language
+  (`nameOf`, `account` on the public application). The account has a fixed header (the logo, the language, the
+  theme, the account menu). Both have a page progress bar
+  (`PageProgress`) and the organisation's footer (`SiteFooter`), each
+  identical in the two; a whole code is sent once its last
+  digit is in (`code_length`). Every icon is Remix Icon, the spinner too.
+  The admin panel ships Google Sans and Google Sans Code (`fonts.css`,
+  checked by `fonts.spec.ts`); the sign-in pages and the account ship no
+  font and use the system's (`-apple-system, system-ui, "Helvetica
+  Neue", Roboto, sans-serif`, also held by their `fonts.spec.ts`). Code is
+  set with `font-family: var(--font-family-mono)`, never a `font:`
+  shorthand after it. Type is set by role: `font: var(--font-heading-xl…xs)`
+  (24/32 to 12/16 in the panel; VKUI's titles, 24/28 to 14/18, on the
   sign-in pages) and `--font-body-lg`, `--font-body`,
   `--font-body-sm` (regular), built from the `--font-size-*`,
   `--font-weight-*` and `--line-height-*` tokens; Stylelint refuses a raw

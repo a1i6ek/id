@@ -12,6 +12,7 @@
 	} from '#lib/components/auth/index.js';
 	import { Alert, Button, Form, Note, PageTitle } from '#lib/components/ui/index.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
+	import { nameOf } from '#lib/utils/app-name.js';
 	import { legalLinks } from '#lib/utils/legal.js';
 	import { secondFactorHref } from '#lib/utils/links.js';
 	import { accountLabel } from '#lib/utils/format.js';
@@ -100,7 +101,7 @@
 
 		<DeviceOrigin origin={data.device.requested_from} />
 
-		<p class="asks">{t('device.asks', { app: data.device.application.name })}</p>
+		<p class="asks">{t('device.asks', { app: nameOf(data.device.application, t) })}</p>
 		<ScopeList scopes={data.device.scopes} user={data.user} />
 
 		{#if askTerms}
