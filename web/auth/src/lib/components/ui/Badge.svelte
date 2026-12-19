@@ -17,7 +17,7 @@
 	{@render children()}
 </span>
 
-<!-- A status, as AVTOTET's: a short pill in its tone's soft colours. -->
+<!-- A status, as VKUI's: a short pill in its tone's soft colours. -->
 <style>
 	.badge {
 		display: inline-flex;
@@ -47,27 +47,27 @@
 	}
 
 	.neutral {
-		background: var(--av-neutral);
-		color: var(--av-text-secondary);
+		background: var(--vk-neutral);
+		color: var(--vk-text-secondary);
 	}
 
 	.success {
-		background: var(--av-success-soft);
-		color: var(--av-success-text);
+		background: var(--vk-success-soft);
+		color: var(--vk-success-text);
 	}
 
 	.warning {
-		background: var(--av-warning-soft);
-		color: var(--av-warning-text);
+		background: var(--vk-warning-soft);
+		color: var(--vk-warning-text);
 	}
 
 	.danger {
-		background: var(--av-danger-soft);
-		color: var(--av-danger-text);
+		background: var(--vk-danger-soft);
+		color: var(--vk-danger-text);
 	}
 
 	.info {
-		background: var(--av-info-soft);
-		color: var(--av-info-text);
+		background: var(--vk-info-soft);
+		color: var(--vk-info-text);
 	}
 </style>

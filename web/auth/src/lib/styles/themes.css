@@ -1,82 +1,83 @@
-/* The sign-in pages' tokens: AVTOTET's design system (the "Steel" palette
-   in palette.css, its type, sizes and radii here), under the names every
-   component draws with. The admin panel has a design system of its own. */
+/* The sign-in pages' and the account's tokens, after VKUI (vkui.io): its
+   palette in palette.css, its type, sizes and radii here, under the names
+   every component draws with. The admin panel has a design system of its
+   own. */
 
 :root {
-	--font-family-system-sans:
-		system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Noto Sans', Ubuntu,
-		Cantarell, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
-	--font-family-system-mono:
-		ui-monospace, SFMono-Regular, 'SF Mono', Menlo, 'Liberation Mono', 'DejaVu Sans Mono', monospace;
+	/* VKUI's faces: the system's own, no font shipped. */
+	--font-family-sans: -apple-system, system-ui, 'Helvetica Neue', Roboto, sans-serif;
+	--font-family-mono:
+		ui-monospace, SFMono-Regular, 'SF Mono', Menlo, 'Roboto Mono', 'Liberation Mono', monospace;
 
-	/* Shipped (fonts.css): Google Sans for text, Google Sans Code for code;
-	   the system's faces only stand in while they load. */
-	--font-family-sans: 'Google Sans', var(--font-family-system-sans);
-	--font-family-mono: 'Google Sans Code', var(--font-family-system-mono);
-
-	/* AVTOTET's type scale: 13 for small print, 15 for text, 17 for what
-	   is typed, 20 to 30 for titles; 11 only for badges and key hints. */
-	--font-size-xs: 11px;
-	--font-size-sm: 13px;
-	--font-size-md: 15px;
+	/* VKUI's type scale: 13 footnote, 14 subhead, 16 text, 17 title 3,
+	   20 title 2, 24 title 1. */
+	--font-size-xs: 13px;
+	--font-size-sm: 14px;
+	--font-size-md: 16px;
+	--font-size-md-compact: 15px;
 	--font-size-lg: 17px;
 	--font-size-xl: 20px;
 	--font-size-2xl: 24px;
-	--font-size-3xl: 30px;
+	--font-size-3xl: 28px;
 	--font-weight-regular: 400;
 	--font-weight-medium: 500;
 	--font-weight-semibold: 600;
 	--icon-md: 16px;
 	--icon-lg: 20px;
-	--icon-xl: 26px;
+	--icon-xl: 24px;
+	--line-height-xs: 16px;
 	--line-height-sm: 18px;
-	--line-height-md: 22px;
-	--line-height-lg: 24px;
-	--line-height-xl: 28px;
-	--line-height-2xl: 32px;
-	--line-height-3xl: 36px;
+	--line-height-md: 20px;
+	--line-height-lg: 22px;
+	--line-height-xl: 24px;
+	--line-height-2xl: 28px;
+	--line-height-3xl: 32px;
 
-	/* 22px on 15px text, in proportion on any other. */
-	--line-height-body: 1.5;
+	/* 20px on 16px text, in proportion on any other. */
+	--line-height-body: 1.25;
 
-	/* Typography roles: each pairs a size with its line height and weight.
-	   The display role titles a page or a sign-in step; headings are
-	   semibold, body text regular. */
-	--font-display: var(--font-weight-semibold) var(--font-size-3xl) / var(--line-height-3xl)
+	/* Typography roles, VKUI's: title 1 (24/28 semibold) heads a page or a
+	   sign-in step, title 2 (20/24 medium) a section, title 3 (17/22
+	   semibold) and headline (16/20 medium) what is inside it; text is
+	   16/20, subhead 14/18. */
+	--font-display: var(--font-weight-semibold) var(--font-size-2xl) / var(--line-height-2xl)
 		var(--font-family-sans);
 	--font-heading-xl: var(--font-weight-semibold) var(--font-size-2xl) / var(--line-height-2xl)
 		var(--font-family-sans);
-	--font-heading-lg: var(--font-weight-semibold) var(--font-size-xl) / var(--line-height-xl)
+	--font-heading-lg: var(--font-weight-medium) var(--font-size-xl) / var(--line-height-xl)
 		var(--font-family-sans);
 	--font-heading-md: var(--font-weight-semibold) var(--font-size-lg) / var(--line-height-lg)
 		var(--font-family-sans);
-	--font-heading-sm: var(--font-weight-semibold) var(--font-size-md) / var(--line-height-md)
+	--font-heading-sm: var(--font-weight-medium) var(--font-size-md) / var(--line-height-md)
 		var(--font-family-sans);
-	--font-heading-xs: var(--font-weight-medium) 14px / 20px var(--font-family-sans);
+	--font-heading-xs: var(--font-weight-medium) var(--font-size-sm) / var(--line-height-sm)
+		var(--font-family-sans);
 	--font-body-lg: var(--font-weight-regular) var(--font-size-lg) / var(--line-height-lg)
 		var(--font-family-sans);
 	--font-body: var(--font-weight-regular) var(--font-size-md) / var(--line-height-md)
 		var(--font-family-sans);
 	--font-body-sm: var(--font-weight-regular) var(--font-size-sm) / var(--line-height-sm)
 		var(--font-family-sans);
+	--font-caption: var(--font-weight-regular) var(--font-size-xs) / var(--line-height-xs)
+		var(--font-family-sans);
 
-	/* Radii: 6 a checkbox, 10 a field or a button, 12 a tile, 16 a card. */
+	/* Radii, VKUI's: 4 a checkbox, 8 a field or a button, 12 a card. */
 	--radius-xs: 4px;
 	--radius-sm: 6px;
-	--radius-md: 10px;
-	--radius-lg: 12px;
-	--radius-xl: 16px;
+	--radius-md: 8px;
+	--radius-lg: 10px;
+	--radius-xl: 12px;
 	--radius-round: 999px;
 	--radius-key: var(--radius-xs);
-	--radius-check: 5px;
-	--radius-tile: var(--radius-lg);
-	--radius-mark: var(--radius-lg);
+	--radius-check: var(--radius-xs);
+	--radius-tile: var(--radius-xl);
+	--radius-mark: var(--radius-xl);
 	--radius-field: var(--radius-md);
 	--radius-control: var(--radius-md);
-	--radius-control-sm: 8px;
+	--radius-control-sm: var(--radius-md);
 	--radius-surface: var(--radius-xl);
-	--radius-box: var(--radius-lg);
-	--radius-popover: var(--radius-lg);
+	--radius-box: var(--radius-xl);
+	--radius-popover: var(--radius-xl);
 
 	/* Spacing on a 4px grid: 4, 8, 12, 16, 24, 32, 40. */
 	--space-1: 4px;
@@ -98,12 +99,30 @@
 	--nudge-12: 12px;
 	--nudge-14: 14px;
 
-	/* Touch targets of 44 and up: a button 44, a field and a step's main
-	   action 52. */
-	--control-height: 44px;
-	--control-height-sm: 36px;
-	--control-height-lg: 52px;
-	--field-height: 52px;
+	/* VKUI's sizes, regular density: buttons 30, 36 and 44, a field 44;
+	   compact below. */
+	--control-height: 36px;
+	--control-height-sm: 30px;
+	--control-height-lg: 44px;
+	--control-padding-lg: 20px;
+	--field-height: 44px;
+	--field-icon: 24px;
+	--field-icon-sm: 20px;
+	--field-label-gap: 8px;
+	--field-bottom-gap: 8px;
+
+	/* What is typed (VKUI's Input, 16/20 at either density), a field's
+	   label (Subhead) and a button's words (Headline 1 and 2, Subhead). */
+	--font-field: var(--font-weight-regular) var(--font-size-md) / var(--line-height-md)
+		var(--font-family-sans);
+	--font-field-label: var(--font-weight-regular) var(--font-size-sm) / var(--line-height-sm)
+		var(--font-family-sans);
+	--font-button-lg: var(--font-weight-medium) var(--font-size-md) / var(--line-height-md)
+		var(--font-family-sans);
+	--font-button-md: var(--font-weight-medium) var(--font-size-md-compact) / var(--line-height-md)
+		var(--font-family-sans);
+	--font-button-sm: var(--font-weight-medium) var(--font-size-sm) / var(--line-height-sm)
+		var(--font-family-sans);
 	--nav-item-height: 40px;
 	--header-height: 64px;
 	--sidebar-width: 240px;
@@ -116,108 +135,129 @@
 	--speed: 140ms;
 	--speed-slow: 200ms;
 
-	/* Colours and elevation: AVTOTET's palette (palette.css), which switches
+	/* Colours and elevation: VKUI's palette (palette.css), which switches
 	   with the theme itself. */
-	--color-brand: var(--av-accent);
-	--color-brand-hover: var(--av-accent-hover);
-	--color-brand-text: var(--av-on-accent);
-	--color-brand-subtle: var(--av-accent-soft);
-	--color-mark: var(--av-brand);
-	--color-surface: var(--av-card);
-	--color-body: var(--av-page);
-	--color-surface-alt: var(--av-page);
-	--color-well: var(--av-well);
-	--color-header: var(--av-header);
+	--color-brand: var(--vk-accent);
+	--color-brand-hover: var(--vk-accent-hover);
+	--color-brand-text: var(--vk-on-accent);
+	--color-brand-subtle: var(--vk-accent-soft);
+	--color-mark: var(--vk-brand);
+	--color-surface: var(--vk-card);
+	--color-body: var(--vk-page);
+	--color-surface-alt: var(--vk-page);
+	--color-well: var(--vk-well);
+	--color-header: var(--vk-header);
 	--color-primary: var(--color-brand);
 	--color-primary-text: var(--color-brand-text);
-	--color-secondary: var(--av-neutral);
-	--color-secondary-alt: var(--av-neutral-hover);
+	--color-secondary: var(--vk-neutral);
+	--color-secondary-alt: var(--vk-neutral-hover);
 	--color-accent: var(--color-brand);
 	--color-accent-text: var(--color-brand-text);
-	--color-selected: var(--av-accent-soft);
-	--color-selected-text: var(--av-accent-text);
-	--color-text: var(--av-text);
-	--color-text-hint: var(--av-text-secondary);
-	--color-text-faint: var(--av-text-tertiary);
-	--color-text-disabled: var(--av-text-disabled);
-	--color-placeholder: var(--av-text-tertiary);
-	--color-input: var(--av-field);
-	--color-field: var(--av-field);
-	--color-field-hover: var(--av-field-hover);
-	--color-field-focus: var(--av-field);
-	--color-input-border: var(--av-field-line);
-	--color-input-border-hover: var(--av-line-strong);
-	--color-border: var(--av-line);
-	--color-link: var(--av-link);
-	--color-focus: var(--av-focus);
-	--color-border-strong: var(--av-line-strong);
-	--color-success: var(--av-success-text);
-	--color-danger: var(--av-danger-text);
-	--color-warning: var(--av-warning-text);
-	--color-info: var(--av-info-text);
-	--surface-success: var(--av-success-soft);
-	--surface-danger: var(--av-danger-soft);
-	--surface-info: var(--av-info-soft);
-	--surface-warning: var(--av-warning-soft);
-	--shadow-toast: var(--av-shadow-overlay);
+	--color-selected: var(--vk-accent-soft);
+	--color-selected-text: var(--vk-accent-text);
+	--color-text: var(--vk-text);
+	--color-text-hint: var(--vk-text-secondary);
+	--color-text-faint: var(--vk-text-tertiary);
+	--color-text-disabled: var(--vk-text-disabled);
+	--color-placeholder: var(--vk-placeholder);
+	--color-input: var(--vk-field);
+	--color-field: var(--vk-field);
+	--color-field-hover: var(--vk-field-hover);
+	--color-field-focus: var(--vk-field);
+	--color-input-border: var(--vk-field-line);
+	--color-input-border-hover: var(--vk-field-line-hover);
+	--color-border: var(--vk-line);
+	--color-link: var(--vk-link);
+	--color-focus: var(--vk-focus);
+	--color-border-strong: var(--vk-line-strong);
+	--color-success: var(--vk-success-text);
+	--color-danger: var(--vk-danger-text);
+	--color-warning: var(--vk-warning-text);
+	--color-info: var(--vk-info-text);
+	--surface-success: var(--vk-success-soft);
+	--surface-danger: var(--vk-danger-soft);
+	--surface-info: var(--vk-info-soft);
+	--surface-warning: var(--vk-warning-soft);
+	--shadow-toast: var(--vk-shadow-overlay);
 	--color-qr-background: #fff;
-	--shadow-card: none;
+	--shadow-card: var(--vk-shadow-card);
 	--shadow-panel: none;
-	--shadow-md: var(--av-shadow-overlay);
-	--selection: var(--av-accent-soft-hover);
-	--color-overlay: var(--av-overlay);
-	--scrollbar-thumb: var(--av-line-strong);
-	--scrollbar-thumb-hover: var(--av-text-secondary);
-	--tooltip-surface: var(--av-inverse);
-	--tooltip-text: var(--av-on-inverse);
-	--toast-surface: var(--av-inverse);
-	--toast-text: var(--av-on-inverse);
-	--toast-hint: var(--av-text-tertiary);
-	--toast-icon: var(--av-on-inverse);
-	--row-hover: var(--av-hover);
-	--nav-surface: var(--av-card);
-	--nav-hover: var(--av-hover);
-	--nav-text: var(--av-text);
-	--nav-icon: var(--av-text-secondary);
-	--nav-current: var(--av-accent-soft);
-	--nav-current-hover: var(--av-accent-soft-hover);
-	--nav-current-text: var(--av-accent-text);
-	--popover-surface: var(--av-card-overlay);
-	--popover-surface-alt: var(--av-well);
-	--popover-secondary: var(--av-neutral);
-	--popover-secondary-alt: var(--av-neutral-hover);
-	--popover-border: var(--av-line);
-	--popover-input-border: var(--av-field-line);
-	--popover-field: var(--av-field);
-	--popover-field-hover: var(--av-field-hover);
-	--popover-field-focus: var(--av-field);
-	--popover-row-hover: var(--av-hover);
-	--dialog-surface: var(--av-card);
-	--dialog-surface-alt: var(--av-well);
-	--dialog-secondary: var(--av-neutral);
-	--dialog-secondary-alt: var(--av-neutral-hover);
-	--dialog-border: var(--av-line);
-	--dialog-input-border: var(--av-field-line);
-	--dialog-field: var(--av-field);
-	--dialog-field-hover: var(--av-field-hover);
-	--dialog-field-focus: var(--av-field);
-	--dialog-row-hover: var(--av-hover);
+	--shadow-md: var(--vk-shadow-overlay);
+	--selection: var(--vk-accent-soft-hover);
+	--color-overlay: var(--vk-overlay);
+	--scrollbar-thumb: var(--vk-line-strong);
+	--scrollbar-thumb-hover: var(--vk-text-secondary);
+	--tooltip-surface: var(--vk-inverse);
+	--tooltip-text: var(--vk-on-inverse);
+	--toast-surface: var(--vk-inverse);
+	--toast-text: var(--vk-on-inverse);
+	--toast-hint: var(--vk-text-tertiary);
+	--toast-icon: var(--vk-on-inverse);
+	--row-hover: var(--vk-hover);
+	--nav-surface: var(--vk-card);
+	--nav-hover: var(--vk-hover);
+	--nav-text: var(--vk-text);
+	--nav-icon: var(--vk-text-secondary);
+	--nav-current: var(--vk-accent-soft);
+	--nav-current-hover: var(--vk-accent-soft-hover);
+	--nav-current-text: var(--vk-accent-text);
+	--popover-surface: var(--vk-card-overlay);
+	--popover-surface-alt: var(--vk-well);
+	--popover-secondary: var(--vk-neutral);
+	--popover-secondary-alt: var(--vk-neutral-hover);
+	--popover-border: var(--vk-line);
+	--popover-input-border: var(--vk-field-line);
+	--popover-field: var(--vk-field);
+	--popover-field-hover: var(--vk-field-hover);
+	--popover-field-focus: var(--vk-field);
+	--popover-row-hover: var(--vk-hover);
+	--dialog-surface: var(--vk-card);
+	--dialog-surface-alt: var(--vk-well);
+	--dialog-secondary: var(--vk-neutral);
+	--dialog-secondary-alt: var(--vk-neutral-hover);
+	--dialog-border: var(--vk-line);
+	--dialog-input-border: var(--vk-field-line);
+	--dialog-field: var(--vk-field);
+	--dialog-field-hover: var(--vk-field-hover);
+	--dialog-field-focus: var(--vk-field);
+	--dialog-row-hover: var(--vk-hover);
 
 	/* The sign-in shell and the account: the card's corner, the column a
 	   sign-in step takes, the account's reading width and its bars. */
 	--app-radius: var(--radius-xl);
-	--app-inset: 12px;
-	--auth-width: 30rem;
-	--auth-wide-width: 60rem;
+	--auth-width: 22.5rem;
 	--account-width: 64rem;
 	--content-width: 44rem;
-	--bar-height: 64px;
+	--bar-height: 56px;
 	--tab-bar-height: 60px;
 }
 
 @media (min-width: 48rem) {
 	:root {
 		--page-gutter: 24px;
+	}
+}
+
+/* VKUI's compact density, its own media query (--density-compact): a
+   mouse on a screen 768 wide and up, or a very short one. Fields 36,
+   buttons 28, 32 and 36, labels and buttons' words a size down. */
+@media (pointer: fine) and (min-width: 768px), (max-height: 414.9px) {
+	:root {
+		--control-height: 32px;
+		--control-height-sm: 28px;
+		--control-height-lg: 36px;
+		--field-height: 36px;
+		--field-icon: 20px;
+		--field-label-gap: 6px;
+		--field-bottom-gap: 6px;
+		--font-field-label: var(--font-weight-regular) var(--font-size-xs) / var(--line-height-xs)
+			var(--font-family-sans);
+		--font-button-lg: var(--font-weight-medium) var(--font-size-md-compact) / var(--line-height-md)
+			var(--font-family-sans);
+		--font-button-md: var(--font-weight-medium) var(--font-size-sm) / var(--line-height-md)
+			var(--font-family-sans);
+		--font-button-sm: var(--font-weight-medium) var(--font-size-xs) / var(--line-height-xs)
+			var(--font-family-sans);
 	}
 }
 

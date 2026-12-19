@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { refreshAll } from '$app/navigation';
 	import { account, type User } from '#lib/api/index.js';
 	import { LIMITS } from '#lib/constants.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
 	import { notify } from '#lib/state/toast.svelte.js';
-	import { Button, FieldRow, Form, Panel, TextField } from '../ui/index.js';
+	import { Button, Cell, FieldRow, Form, Panel, TextField } from '../ui/index.js';
 	import EmailChange from './EmailChange.svelte';
 
 	type Props = {
@@ -28,11 +29,13 @@
 		firstName.trim() !== user.first_name || lastName.trim() !== user.last_name
 	);
 
-	// Each edit starts from the saved names.
-	function edit() {
+	// Each edit starts from the saved names, the cursor in the first.
+	async function edit() {
 		firstName = user.first_name;
 		lastName = user.last_name;
 		editing = true;
+		await tick();
+		document.querySelector<HTMLInputElement>('input[autocomplete="given-name"]')?.focus();
 	}
 
 	async function save() {
@@ -53,79 +56,88 @@
 	}
 </script>
 
-<!-- Read as rows, each changed in place: the row's own button opens its
-     fields, and only then does the card carry Save and Cancel. -->
+<!-- Read as VKUI's cells, each changed in place: the row's own button opens
+     its fields under it, and only then does the card carry Save and Cancel. -->
 <Form onsubmit={save}>
 	<Panel
 		title={t('profile.personal_title')}
 		description={t('profile.personal_description')}
 		footer={editing ? actions : undefined}
+		flush
 	>
-		<div class="rows">
-			<div class="row">
-				<span class="label">{t('profile.name')}</span>
-				{#if editing}
-					<div class="fields">
-						<FieldRow>
-							<TextField
-								label={t('field.first_name')}
-								bind:value={firstName}
-								autocomplete="given-name"
-								maxlength={LIMITS.name}
-								disabled={saving}
-							/>
-							<TextField
-								label={t('field.last_name')}
-								bind:value={lastName}
-								autocomplete="family-name"
-								maxlength={LIMITS.name}
-								disabled={saving}
-							/>
-						</FieldRow>
-					</div>
-				{:else}
-					<span class={['value', { empty: name === '' }]}>{name || t('profile.no_name')}</span>
-					<Button variant="subtle" size="sm" icon="ri-pencil-line" onclick={edit}>
-						{t('profile.edit')}
-					</Button>
-				{/if}
-			</div>
+		<Cell
+			icon="ri-user-line"
+			label={t('profile.name')}
+			after={editing ? undefined : editName}
+			below={editing ? nameFields : undefined}
+		>
+			<span class={{ empty: name === '' }}>{name || t('profile.no_name')}</span>
+		</Cell>
 
-			{#if user.phone}
-				<div class="row">
-					<span class="label">{t('field.phone')}</span>
-					<div class="value">
-						<span>{user.phone}</span>
-						<span class="hint">{t('profile.phone_hint')}</span>
-					</div>
-				</div>
-			{/if}
-
-			{#if user.email}
-				<div class="row">
-					<span class="label">{t('field.email')}</span>
-					<div class="value">
-						<span>{user.email}</span>
-						<span class="hint">
-							{mayChangeEmail ? t('account.email_change_body') : t('profile.email_hint')}
-						</span>
-					</div>
-					{#if mayChangeEmail && !changingEmail}
-						<Button variant="subtle" size="sm" onclick={() => (changingEmail = true)}>
-							{t('account.email_change')}
-						</Button>
-					{/if}
-				</div>
-			{/if}
-
-			{#if changingEmail}
-				<div class="fields">
-					<EmailChange bind:open={changingEmail} />
-				</div>
-			{/if}
-		</div>
+		{#if user.username}
+			<Cell icon="ri-at-line" label={t('profile.username')} hint={t('profile.username_hint')}>
+				{user.username}
+			</Cell>
+		{/if}
 	</Panel>
 </Form>
+
+{#if user.phone || user.email}
+	<Panel title={t('profile.sign_in_title')} flush>
+		{#if user.phone}
+			<Cell icon="ri-smartphone-line" label={t('field.phone')} hint={t('profile.phone_hint')}>
+				{user.phone}
+			</Cell>
+		{/if}
+
+		{#if user.email}
+			<Cell
+				icon="ri-mail-line"
+				label={t('field.email')}
+				hint={mayChangeEmail ? t('account.email_change_body') : t('profile.email_hint')}
+				after={mayChangeEmail && !changingEmail ? changeEmail : undefined}
+				below={changingEmail ? emailForm : undefined}
+			>
+				{user.email}
+			</Cell>
+		{/if}
+	</Panel>
+{/if}
+
+{#snippet nameFields()}
+	<FieldRow>
+		<TextField
+			label={t('field.first_name')}
+			bind:value={firstName}
+			autocomplete="given-name"
+			maxlength={LIMITS.name}
+			disabled={saving}
+		/>
+		<TextField
+			label={t('field.last_name')}
+			bind:value={lastName}
+			autocomplete="family-name"
+			maxlength={LIMITS.name}
+			disabled={saving}
+		/>
+	</FieldRow>
+{/snippet}
+
+{#snippet emailForm()}
+	<EmailChange bind:open={changingEmail} />
+{/snippet}
+
+{#snippet editName()}
+	<Button variant="soft" size="sm" icon="ri-pencil-line" onclick={edit}>
+		{t('profile.edit')}
+	</Button>
+{/snippet}
+
+{#snippet changeEmail()}
+	<Button variant="soft" size="sm" onclick={() => (changingEmail = true)}>
+		{t('account.email_change')}
+	</Button>
+{/snippet}
 
 {#snippet actions()}
 	<Button variant="subtle" disabled={saving} onclick={() => (editing = false)}>
@@ -137,81 +149,7 @@
 {/snippet}
 
 <style>
-	.rows {
-		display: flex;
-		flex-direction: column;
-	}
-
-	.row {
-		display: grid;
-		grid-template-columns: 9rem minmax(0, 1fr) auto;
-		align-items: center;
-		gap: var(--space-3);
-		min-height: var(--control-height-lg);
-		padding: var(--space-3) 0;
-	}
-
-	.row + .row {
-		border-top: 1px solid var(--color-border);
-	}
-
-	/* Open, the row's label stays level with its fields rather than their top. */
-	.row:has(.fields) {
-		align-items: start;
-	}
-
-	.row:has(.fields) > .label {
-		line-height: var(--field-height);
-	}
-
-	.row .fields {
-		grid-column: 2 / -1;
-	}
-
-	.label {
+	.empty {
 		color: var(--color-text-hint);
-		font-size: var(--font-size-md);
-	}
-
-	.value {
-		display: flex;
-		flex-direction: column;
-		gap: var(--nudge-2);
-		min-width: 0;
-		font-weight: var(--font-weight-medium);
-		overflow-wrap: anywhere;
-	}
-
-	.value.empty {
-		color: var(--color-text-hint);
-		font-weight: var(--font-weight-regular);
-	}
-
-	.hint {
-		color: var(--color-text-hint);
-		font-size: var(--font-size-md);
-		font-weight: var(--font-weight-regular);
-	}
-
-	.rows > .fields {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-3);
-		padding-bottom: var(--space-2);
-	}
-
-	@media (max-width: 34rem) {
-		.row {
-			grid-template-columns: minmax(0, 1fr) auto;
-			row-gap: var(--space-1);
-		}
-
-		.label {
-			grid-column: 1 / -1;
-		}
-
-		.row .fields {
-			grid-column: 1 / -1;
-		}
 	}
 </style>

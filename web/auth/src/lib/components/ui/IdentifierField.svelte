@@ -303,43 +303,34 @@
 </div>
 
 <style>
-	/* The box is the field's own: the country button, shown for a number,
-	   and the text share its border, and it takes the focus ring when either
-	   has focus. */
+	/* VKUI's FormField with a slot before the value: the country button,
+	   shown for a number, and the text share its border, which takes the
+	   accent when either has focus. */
 	.identifier {
 		display: flex;
 		align-items: stretch;
 		height: var(--field-height);
-		border: var(--av-border-width) solid var(--color-input-border);
+		border: var(--vk-border-width) solid var(--vk-field-line);
 		border-radius: var(--radius-field);
-		background: var(--color-field);
-		transition:
-			background-color var(--speed-fast),
-			border-color var(--speed-fast),
-			box-shadow var(--speed-fast);
+		background: var(--vk-field);
 	}
 
 	.identifier:hover {
-		border-color: var(--color-input-border-hover);
-		background: var(--color-field-hover);
+		border-color: var(--vk-field-line-hover);
 	}
 
 	.identifier:focus-within,
 	.identifier[data-open] {
-		border-color: var(--color-focus);
-		background: var(--color-field-focus);
-		box-shadow: inset 0 0 0 var(--av-border-width) var(--color-focus);
+		border-color: var(--vk-stroke-accent);
 	}
 
 	[data-invalid] .identifier {
-		border-color: var(--color-danger);
-		box-shadow: inset 0 0 0 var(--av-border-width) var(--color-danger);
+		border-color: var(--vk-stroke-negative);
+		background: var(--vk-danger-soft);
 	}
 
 	[data-disabled] .identifier {
-		border-color: var(--av-disabled);
-		background: var(--av-disabled);
-		color: var(--color-text-disabled);
+		opacity: 0.52;
 	}
 
 	.country {
@@ -347,7 +338,7 @@
 		flex-shrink: 0;
 		align-items: center;
 		gap: var(--space-1);
-		margin: var(--nudge-3);
+		margin: var(--nudge-4);
 		padding: 0 var(--space-2);
 		border: 0;
 		border-radius: var(--radius-control-sm);
@@ -358,7 +349,7 @@
 	}
 
 	.country:hover:not(:disabled) {
-		background: var(--color-secondary);
+		background: var(--vk-neutral-hover);
 	}
 
 	.country:disabled {
@@ -482,8 +473,7 @@
 
 	.note {
 		margin: 0;
-		padding: 0;
-		font-size: var(--font-size-sm);
-		line-height: 1.45;
+		padding: var(--field-bottom-gap) 0 0;
+		font: var(--font-caption);
 	}
 </style>

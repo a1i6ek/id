@@ -72,24 +72,12 @@
 		gap: var(--space-2);
 	}
 
-	.under > p {
-		margin: 0;
-		padding: 0;
-		font-size: var(--font-size-sm);
-		line-height: 1.45;
-	}
-
-	[data-part='helper-text'] {
-		color: var(--color-text-hint);
-	}
-
-	[data-part='error-text'] {
-		color: var(--color-danger);
-	}
-
+	/* A link beside the bottom text (Forgot password?) is VKUI's
+	   Footnote too, on the text's line. */
 	.under > :global(a) {
 		margin-left: auto;
-		font-size: var(--font-size-md);
+		padding-top: var(--field-bottom-gap);
+		font: var(--font-caption);
 		white-space: nowrap;
 	}
 </style>

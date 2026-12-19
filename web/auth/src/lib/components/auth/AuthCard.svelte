@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { Application, Organization } from '#lib/api/index.js';
 	import { useTranslator } from '#lib/i18n/index.js';
+	import { nameOf } from '#lib/utils/app-name.js';
 	import { legalLinks } from '#lib/utils/legal.js';
 	import { BRAND } from '#lib/brand.js';
 	import BrandLogo from '../layout/BrandLogo.svelte';
@@ -12,11 +13,10 @@
 		organization?: Organization | null;
 		title: string;
 		subtitle?: string;
-		/** The first step of signing in or up: from a laptop up, what the
-		    account is for stands beside it, on the dark panel. */
-		showcase?: boolean;
 		children: Snippet;
 		below?: Snippet;
+		/** Under the button that goes on, as VK ID's: pressing it accepts the terms. */
+		consent?: boolean;
 	};
 
 	let {
@@ -24,188 +24,181 @@
 		organization = null,
 		title,
 		subtitle,
-		showcase = false,
 		children,
-		below
+		below,
+		consent = false
 	}: Props = $props();
 
 	const t = useTranslator();
 	const uid = $props.id();
 
-	const legal = $derived(legalLinks(application, organization));
+	// The application's own terms: the organisation's are in the footer.
+	const legal = $derived(legalLinks(application, null));
+
+	// What pressing Continue accepts: the application's terms, else the
+	// organisation's. Each part names its link, plain text where none is set.
+	const accepted = $derived(legalLinks(application, organization));
+	const consentParts = $derived.by(() => {
+		const marked = t('legal.consent', {
+			terms: '\u0000terms\u0000',
+			privacy: '\u0000privacy\u0000'
+		});
+		return marked.split('\u0000').map((part, index) => {
+			if (index % 2 === 0) return { text: part, href: '' };
+			const href = accepted.find((link) => link.key === `legal.${part}`)?.href ?? '';
+			return { text: t(`legal.consent_${part}`), href };
+		});
+	});
 </script>
 
-<section class="card" data-showcase={showcase || undefined} aria-labelledby="auth-title-{uid}">
-	{#if showcase}
-		<aside class="showcase">
-			<BrandLogo height={24} label={BRAND.company} />
-			<p class="pitch">{t('shell.showcase_title')}</p>
-			<ul>
-				{#each ['shell.showcase_once', 'shell.showcase_place', 'shell.showcase_private'] as key (key)}
-					<li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i>{t(key)}</li>
-				{/each}
-			</ul>
-		</aside>
+<section class="card" aria-labelledby="auth-title-{uid}">
+	<header>
+		<!-- One mark heads the box, as VK ID's: the application's own where
+		     it has one, else the company's logo. -->
+		{#if application?.logo_url}
+			<AppMark name={nameOf(application, t)} logo={application.logo_url} size={48} />
+		{:else}
+			<span class="logo"><BrandLogo height={28} label={BRAND.company} /></span>
+		{/if}
+		<h1 id="auth-title-{uid}">{title}</h1>
+		{#if subtitle}<p class="subtitle">{subtitle}</p>{/if}
+	</header>
+
+	<div class="body">
+		{@render children()}
+	</div>
+
+	{#if below}
+		<p class="below">{@render below()}</p>
 	{/if}
 
-	<div class="step">
-		<header>
-			<!-- The organisation's mark is the shell's; an application's own is
-			     shown here, as the one being signed in to. -->
-			{#if application}
-				<AppMark
-					name={application.name}
-					logo={application.logo_url || organization?.logo_url}
-					size={48}
-				/>
-			{/if}
-			<h1 id="auth-title-{uid}">{title}</h1>
-			{#if subtitle}<p class="subtitle">{subtitle}</p>{/if}
-		</header>
-
-		<div class="body">
-			{@render children()}
-		</div>
-
-		{#if below}
-			<p class="below">{@render below()}</p>
-		{/if}
-
-		{#if legal.length > 0}
-			<nav class="legal" aria-label={t('legal.label')}>
-				{#each legal as link (link.key)}
+	{#if consent && accepted.length > 0}
+		<p class="consent">
+			{#each consentParts as part, index (index)}
+				{#if part.href}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-					<a href={link.href} target="_blank" rel="noopener noreferrer">{t(link.key)}</a>
-				{/each}
-			</nav>
-		{/if}
-	</div>
+					<a href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a>
+				{:else}
+					{part.text}
+				{/if}
+			{/each}
+		</p>
+	{:else if legal.length > 0}
+		<nav class="legal" aria-label={t('legal.label')}>
+			{#each legal as link (link.key)}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<a href={link.href} target="_blank" rel="noopener noreferrer">{t(link.key)}</a>
+			{/each}
+		</nav>
+	{/if}
 </section>
 
 <style>
-	/* AVTOTET's sign-in card: white on the grey page, 16px corners, the
-	   title large and on the same left edge as every field under it. */
+	/* A sign-in step as VKUI lays one out: a white card with 12px corners
+	   on the grey page, its title and what it asks for centred over the
+	   fields, which span the card. */
 	.card {
 		display: flex;
-		overflow: hidden;
-		width: 100%;
-		border-radius: var(--app-radius);
-		background: var(--color-surface);
-	}
-
-	.step {
-		display: flex;
-		flex: 1 1 0;
 		flex-direction: column;
-		min-width: 0;
-		padding: var(--space-5);
+		width: 100%;
+		padding: var(--space-5) var(--space-4);
+		border-radius: var(--radius-surface);
+		background: var(--color-surface);
+		box-shadow: var(--shadow-card);
 	}
 
 	header {
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
+		align-items: center;
 		gap: var(--space-2);
 		margin-bottom: var(--space-5);
+		text-align: center;
+	}
+
+	.logo {
+		display: flex;
+		margin-bottom: var(--space-4);
+		color: var(--color-text);
+	}
+
+	header :global(.mark) {
+		margin-bottom: var(--space-2);
 	}
 
 	h1 {
-		font: var(--font-heading-xl);
-		letter-spacing: -0.01em;
+		font: var(--font-heading-lg);
+		overflow-wrap: anywhere;
 	}
 
 	.subtitle {
 		color: var(--color-text-hint);
-		font: var(--font-body);
+		font: var(--font-body-sm);
 		overflow-wrap: anywhere;
 	}
 
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--space-4);
 	}
 
 	.below {
-		margin-top: var(--space-4);
+		margin-top: var(--space-5);
 		color: var(--color-text-hint);
-		font: var(--font-body);
+		font: var(--font-body-sm);
+		text-align: center;
 	}
 
 	.below :global(a) {
 		color: var(--color-link);
 		font-weight: var(--font-weight-medium);
+		text-decoration: none;
+	}
+
+	.below :global(a:hover) {
+		text-decoration: underline;
+	}
+
+	.consent {
+		margin: var(--space-4) 0 0;
+		color: var(--color-text-hint);
+		font: var(--font-caption);
+		text-align: center;
+		text-wrap: pretty;
+	}
+
+	.consent a {
+		color: var(--color-link);
+		text-decoration: none;
+	}
+
+	.consent a:hover {
+		text-decoration: underline;
 	}
 
 	.legal {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-1) var(--space-3);
-		margin-top: var(--space-4);
-		font: var(--font-body-sm);
+		justify-content: center;
+		gap: var(--space-1) var(--space-4);
+		margin-top: var(--space-5);
+		font: var(--font-caption);
 	}
 
 	.legal a {
-		color: var(--color-link);
+		color: var(--color-text-hint);
+		text-decoration: none;
+	}
+
+	.legal a:hover {
 		text-decoration: underline;
-		text-underline-offset: 0.2em;
 	}
 
-	/* The showcase is the brand's dark panel, in either theme. */
-	.showcase {
-		/* The logo draws in the text colour: here, the panel's. */
-		--color-text: var(--av-on-showcase);
-
-		display: none;
-		flex: 1 1 0;
-		flex-direction: column;
-		gap: var(--space-5);
-		padding: var(--space-7);
-		background: var(--av-showcase);
-		color: var(--av-on-showcase);
-	}
-
-	.pitch {
-		font: var(--font-display);
-		letter-spacing: -0.01em;
-	}
-
-	ul {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-3);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	li {
-		display: flex;
-		align-items: center;
-		gap: var(--space-3);
-		color: var(--av-on-showcase-hint);
-		font: var(--font-body);
-	}
-
-	li i {
-		flex: none;
-		color: var(--av-showcase-tick);
-		font-size: var(--icon-lg);
-	}
-
-	@media (min-width: 40rem) {
-		.step {
-			padding: var(--space-7);
-		}
-
-		h1 {
-			font: var(--font-display);
-		}
-	}
-
-	@media (min-width: 60rem) {
-		.showcase {
-			display: flex;
+	/* From a tablet up: VK ID's narrow box, 360 wide, 24 in from each side. */
+	@media (min-width: 48rem) {
+		.card {
+			padding: var(--space-5);
 		}
 	}
 </style>

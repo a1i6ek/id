@@ -290,3 +290,10 @@ func leaves(t *testing.T, path string) []string {
 
 	return out
 }
+
+func TestTheFingerprintNamesTheShippedText(t *testing.T) {
+	first, again := Fingerprint(), Fingerprint()
+	if len(first) != 16 || first != again {
+		t.Fatalf("fingerprint %q, then %q: want one 16-character name", first, again)
+	}
+}

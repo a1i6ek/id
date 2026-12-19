@@ -10,7 +10,8 @@
     "email_change_body": "We will send a link to the new address. Your email changes when you open it.",
     "email_change_sent": "Check {email} for a link. Your email changes when you open it.",
     "email_change_submit": "Send the link",
-    "email_change_cancel": "Cancel"
+    "email_change_cancel": "Cancel",
+    "menu": "Account menu"
   },
   "profile": {
     "head": "Profile",
@@ -29,7 +30,15 @@
     "no_name": "No name yet",
     "edit": "Edit",
     "two_step_on": "Two-step on",
-    "two_step_off": "Two-step off"
+    "two_step_off": "Two-step off",
+    "username": "Username",
+    "username_hint": "Shown to the apps you use. You never sign in with it.",
+    "copy_id": "Copy account ID",
+    "copied": "Account ID copied.",
+    "protect_title": "Turn on two-step verification",
+    "protect_body": "Ask for a second step at sign-in, so nobody else gets into your account.",
+    "protect_action": "Set up",
+    "sign_in_title": "How you sign in"
   },
   "security": {
     "head": "Security",

@@ -34,6 +34,7 @@
 		PasswordField
 	} from '#lib/components/ui/index.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
+	import { nameOf } from '#lib/utils/app-name.js';
 	import { kindOf, type IdentifierKind } from '#lib/utils/identifier.js';
 	import { authHref, leaveTo, secondFactorHref, ssoHref } from '#lib/utils/links.js';
 	import { waysIn } from '#lib/utils/ways.js';
@@ -295,7 +296,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('login.head'), app?.name]} />
+<PageTitle parts={[t('login.head'), nameOf(app, t)]} />
 
 {#if data.expired}
 	<AuthCard
@@ -315,7 +316,7 @@
 		organization={data.organization}
 		application={app}
 		title={t('login.closed_title')}
-		subtitle={app ? t('login.subtitle_app', { app: app.name }) : t('login.subtitle_account')}
+		subtitle={app ? t('login.subtitle_app', { app: nameOf(app, t) }) : t('login.subtitle_account')}
 	>
 		<Alert tone="warning">{t('login.closed_body')}</Alert>
 	</AuthCard>
@@ -351,21 +352,17 @@
 	<AuthCard
 		organization={data.organization}
 		application={app}
-		showcase={!phoneWaiting}
 		title={phoneWaiting
 			? t('login.phone_code_title', {
 					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
 				})
-			: ways.signsUpByCode
-				? t('login.title_or_sign_up')
-				: t('login.title')}
+			: t('login.title')}
 		subtitle={phoneWaiting
 			? t('login.phone_code_subtitle', {
 					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
 				})
-			: app
-				? t('login.subtitle_app', { app: app.name })
-				: t('login.subtitle_account')}
+			: t('login.start_subtitle')}
+		consent={!phoneWaiting && stage === 'identify'}
 	>
 		{#if phoneWaiting}
 			<PhoneCodeForm

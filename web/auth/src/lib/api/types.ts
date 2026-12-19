@@ -5,6 +5,8 @@
 import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
 
 export type Application = {
+	/** The built-in account app, named in the reader's language. */
+	account: boolean;
 	allow_registration: boolean;
 	logo_url: string;
 	name: string;
@@ -54,6 +56,8 @@ export type PhoneChallenge = {
 	channel: PhoneChannel;
 	/** The ways another code may be asked for instead. */
 	channels: PhoneChannel[];
+	/** How many digits the code has: it is sent once the last is typed. */
+	code_length: number;
 	expires_at: string;
 	/** Names the sign-in; the code alone is no use without it. */
 	handle: string;
@@ -88,6 +92,8 @@ export type SignInRequest = {
 
 export type CodeChallenge = {
 	attempts_left: number;
+	/** How many digits the code has: it is sent once the last is typed. */
+	code_length: number;
 	email: string;
 	expires_at: string;
 	/**

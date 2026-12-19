@@ -23,30 +23,29 @@
 	<div class="body">{@render children()}</div>
 </div>
 
-<!-- AVTOTET's message: the tone's soft ground, its filled icon, and the
+<!-- VKUI's form status: the tone's soft ground, its filled icon, and the
      sentence in the tone's text colour, saying what to do next. -->
 <style>
 	.alert {
-		--tone: var(--av-danger);
-		--tone-surface: var(--av-danger-soft);
-		--tone-text: var(--av-danger-text);
+		--tone: var(--vk-danger);
+		--tone-surface: var(--vk-danger-soft);
+		--tone-text: var(--vk-danger-text);
 
 		display: flex;
 		align-items: flex-start;
 		gap: var(--nudge-8);
-		padding: var(--space-3) var(--nudge-14);
+		padding: var(--space-3);
 		border-radius: var(--radius-md);
 		background: var(--tone-surface);
 		color: var(--tone-text);
-		font-size: var(--font-size-md);
-		line-height: var(--line-height-md);
+		font: var(--font-body-sm);
 	}
 
 	.alert > i {
 		flex-shrink: 0;
 		color: var(--tone);
 		font-size: var(--icon-lg);
-		line-height: var(--line-height-md);
+		line-height: var(--line-height-sm);
 	}
 
 	.body {
@@ -61,20 +60,20 @@
 	}
 
 	.warning {
-		--tone: var(--av-warning);
-		--tone-surface: var(--av-warning-soft);
-		--tone-text: var(--av-warning-text);
+		--tone: var(--vk-warning);
+		--tone-surface: var(--vk-warning-soft);
+		--tone-text: var(--vk-warning-text);
 	}
 
 	.info {
-		--tone: var(--av-accent);
-		--tone-surface: var(--av-info-soft);
-		--tone-text: var(--av-info-text);
+		--tone: var(--vk-brand);
+		--tone-surface: var(--vk-info-soft);
+		--tone-text: var(--vk-info-text);
 	}
 
 	.success {
-		--tone: var(--av-success);
-		--tone-surface: var(--av-success-soft);
-		--tone-text: var(--av-success-text);
+		--tone: var(--vk-success);
+		--tone-surface: var(--vk-success-soft);
+		--tone-text: var(--vk-success-text);
 	}
 </style>

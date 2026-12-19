@@ -3,6 +3,7 @@
 	import { AuthCard, Decision, LegalLinkList } from '#lib/components/auth/index.js';
 	import { Alert, PageTitle } from '#lib/components/ui/index.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
+	import { nameOf } from '#lib/utils/app-name.js';
 	import { legalLinks } from '#lib/utils/legal.js';
 	import { leaveTo } from '#lib/utils/links.js';
 	import type { PageProps } from './$types';
@@ -36,7 +37,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('agreements.head'), app?.name]} />
+<PageTitle parts={[t('agreements.head'), nameOf(app, t)]} />
 
 {#if !data.openRequest}
 	<AuthCard {organization} title={t('agreements.expired_title')}>
@@ -47,7 +48,7 @@
 		{organization}
 		application={app}
 		title={t('agreements.title')}
-		subtitle={app ? t('agreements.subtitle_app', { app: app.name }) : undefined}
+		subtitle={app ? t('agreements.subtitle_app', { app: nameOf(app, t) }) : undefined}
 	>
 		{#if error}<Alert tone="danger">{error}</Alert>{/if}
 

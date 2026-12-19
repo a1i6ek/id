@@ -55,7 +55,7 @@
 		display: flex;
 		align-items: flex-start;
 		gap: var(--space-2);
-		padding: var(--space-5) var(--space-5) 0;
+		padding: var(--space-4) var(--space-4) 0;
 	}
 
 	header > i {
@@ -95,7 +95,7 @@
 		flex-direction: column;
 		gap: var(--space-4);
 		min-width: 0;
-		padding: var(--space-4) var(--space-5) var(--space-5);
+		padding: var(--space-4);
 	}
 
 	/* A list or a table meets the edges, set off from the header by a
@@ -116,10 +116,8 @@
 		display: flex;
 		justify-content: flex-end;
 		gap: var(--space-2);
-		padding: var(--space-3) var(--space-5);
+		padding: var(--space-3) var(--space-4);
 		border-top: 1px solid var(--color-border);
-		border-radius: 0 0 var(--radius-surface) var(--radius-surface);
-		background: var(--color-well);
 	}
 
 	@media (max-width: 30rem) {

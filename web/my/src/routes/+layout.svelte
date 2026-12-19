@@ -2,11 +2,10 @@
 	import { beforeNavigate } from '$app/navigation';
 	import { updated } from '$app/state';
 	import { BRAND } from '#lib/brand.js';
+	import { PageProgress } from '#lib/components/layout/index.js';
 	import { Toaster } from '#lib/components/ui/index.js';
 	import { provideTranslator, translator } from '#lib/i18n/index.js';
 	import 'remixicon/fonts/remixicon.css';
-	import '#lib/styles/fonts.css';
-	import textFont from '#lib/assets/fonts/google-sans/google-sans-latin-400-normal.woff2';
 	import '#lib/styles/app.css';
 	import type { LayoutProps } from './$types';
 
@@ -32,10 +31,9 @@
 
 <svelte:head>
 	<link rel="icon" href={BRAND.favicon} type="image/svg+xml" />
-	<!-- The text face's Latin file, fetched with the page instead of after its
-	     stylesheet; fonts are fetched anonymously, so the preload is too. -->
-	<link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>
+
+<PageProgress />
 
 {@render children()}
 

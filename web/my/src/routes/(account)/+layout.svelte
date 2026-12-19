@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { AccountHeader, AccountNav } from '#lib/components/account/index.js';
+	import { SiteFooter } from '#lib/components/layout/index.js';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -18,13 +19,17 @@
 			{@render children()}
 		</main>
 	</div>
+
+	<SiteFooter organization={data.organization} />
 </div>
 
 <style>
+	/* The header is fixed along the top: the page starts under it. */
 	.frame {
 		display: grid;
-		grid-template-rows: auto 1fr;
+		grid-template-rows: 1fr auto;
 		min-height: 100dvh;
+		padding-top: calc(var(--bar-height) + env(safe-area-inset-top));
 		padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
 	}
 
@@ -49,6 +54,7 @@
 		}
 	}
 
+	/* VKUI's split layout: the sections in a column beside the page. */
 	@media (min-width: 56rem) {
 		.frame {
 			padding-bottom: 0;
@@ -58,7 +64,7 @@
 			grid-template-columns: 15rem minmax(0, var(--content-width));
 			justify-content: center;
 			align-items: start;
-			gap: var(--space-6);
+			gap: var(--space-5);
 			padding-top: var(--space-5);
 		}
 	}

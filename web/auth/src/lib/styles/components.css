@@ -1,69 +1,69 @@
 /* Colour palettes. A control names a palette (data-palette="danger"), never a
    colour; the palette sets the variables every variant draws with, all of
-   them AVTOTET's (palette.css). */
+   them VKUI's (palette.css). */
 
 [data-palette='neutral'] {
-	--palette-solid: var(--av-accent);
-	--palette-solid-hover: var(--av-accent-hover);
-	--palette-solid-pressed: var(--av-accent-pressed);
-	--palette-solid-text: var(--av-on-accent);
-	--palette-subtle: var(--av-hover);
-	--palette-subtle-hover: var(--av-pressed);
-	--palette-fg: var(--av-text);
-	--palette-border: var(--av-field-line);
+	--palette-solid: var(--vk-accent);
+	--palette-solid-hover: var(--vk-accent-hover);
+	--palette-solid-pressed: var(--vk-accent-pressed);
+	--palette-solid-text: var(--vk-on-accent);
+	--palette-subtle: var(--vk-hover);
+	--palette-subtle-hover: var(--vk-pressed);
+	--palette-fg: var(--vk-text);
+	--palette-border: var(--vk-field-line);
 }
 
 [data-palette='danger'] {
-	--palette-solid: var(--av-danger);
-	--palette-solid-hover: var(--av-danger-hover);
-	--palette-solid-pressed: var(--av-danger-pressed);
-	--palette-solid-text: var(--av-on-accent);
-	--palette-subtle: var(--av-danger-soft);
-	--palette-subtle-hover: var(--av-danger-soft-hover);
-	--palette-fg: var(--av-danger-text);
-	--palette-border: var(--av-danger);
+	--palette-solid: var(--vk-danger);
+	--palette-solid-hover: var(--vk-danger-hover);
+	--palette-solid-pressed: var(--vk-danger-pressed);
+	--palette-solid-text: var(--vk-on-accent);
+	--palette-subtle: var(--vk-danger-soft);
+	--palette-subtle-hover: var(--vk-danger-soft-hover);
+	--palette-fg: var(--vk-danger-text);
+	--palette-border: var(--vk-danger);
 }
 
 [data-palette='success'] {
-	--palette-solid: var(--av-success);
-	--palette-solid-hover: var(--av-success-hover);
-	--palette-solid-pressed: var(--av-success-pressed);
-	--palette-solid-text: var(--av-on-accent);
-	--palette-subtle: var(--av-success-soft);
-	--palette-subtle-hover: var(--av-success-soft-hover);
-	--palette-fg: var(--av-success-text);
-	--palette-border: var(--av-success);
+	--palette-solid: var(--vk-success);
+	--palette-solid-hover: var(--vk-success-hover);
+	--palette-solid-pressed: var(--vk-success-pressed);
+	--palette-solid-text: var(--vk-on-accent);
+	--palette-subtle: var(--vk-success-soft);
+	--palette-subtle-hover: var(--vk-success-soft-hover);
+	--palette-fg: var(--vk-success-text);
+	--palette-border: var(--vk-success);
 }
 
 [data-palette='info'] {
-	--palette-solid: var(--av-accent);
-	--palette-solid-hover: var(--av-accent-hover);
-	--palette-solid-pressed: var(--av-accent-pressed);
-	--palette-solid-text: var(--av-on-accent);
-	--palette-subtle: var(--av-info-soft);
-	--palette-subtle-hover: var(--av-info-soft-hover);
-	--palette-fg: var(--av-info-text);
-	--palette-border: var(--av-accent);
+	--palette-solid: var(--vk-accent);
+	--palette-solid-hover: var(--vk-accent-hover);
+	--palette-solid-pressed: var(--vk-accent-pressed);
+	--palette-solid-text: var(--vk-on-accent);
+	--palette-subtle: var(--vk-info-soft);
+	--palette-subtle-hover: var(--vk-info-soft-hover);
+	--palette-fg: var(--vk-info-text);
+	--palette-border: var(--vk-accent);
 }
 
 [data-palette='warning'] {
-	--palette-solid: var(--av-warning);
-	--palette-solid-hover: var(--av-warning-hover);
-	--palette-solid-pressed: var(--av-warning-pressed);
-	--palette-solid-text: var(--av-on-warning);
-	--palette-subtle: var(--av-warning-soft);
-	--palette-subtle-hover: var(--av-warning-soft-hover);
-	--palette-fg: var(--av-warning-text);
-	--palette-border: var(--av-warning);
+	--palette-solid: var(--vk-warning);
+	--palette-solid-hover: var(--vk-warning-hover);
+	--palette-solid-pressed: var(--vk-warning-pressed);
+	--palette-solid-text: var(--vk-on-warning);
+	--palette-subtle: var(--vk-warning-soft);
+	--palette-subtle-hover: var(--vk-warning-soft-hover);
+	--palette-fg: var(--vk-warning-text);
+	--palette-border: var(--vk-warning);
 }
 
 /* Controls: anything shaped like a button wears .control with data-size
-   (sm 36 | md 44 | lg 52), data-variant and data-palette. AVTOTET's buttons:
-     solid            primary (or danger) — the one main action, in the accent
-     soft             a second action, the accent on its soft ground
-     subtle, outline  default — the card's ground, a 1px border
-     ghost            no border until pointed at; icon buttons
-     link, plain      the words alone
+   (sm 30 | md 36 | lg 44), data-variant and data-palette. VKUI's Button:
+     solid            mode primary — the one main action, in the accent
+     soft             mode secondary — the accent's words on a faint ground
+     subtle, outline  mode outline — no ground, a 1px border
+     ghost            mode tertiary — no ground until pointed at; icon buttons
+     link, plain      mode link — the words alone
    aria-pressed="true" or data-selected marks a selected one. */
 
 .control {
@@ -73,27 +73,25 @@
 	justify-content: center;
 	gap: var(--nudge-6);
 	max-width: 100%;
-	border: var(--av-border-width) solid transparent;
-	border-radius: var(--radius-md);
+	border: var(--vk-border-width) solid transparent;
+	border-radius: var(--radius-control);
 	background: transparent;
 	color: var(--palette-fg);
-	font-family: var(--font-family-sans);
-	font-size: var(--font-size-md);
-	font-weight: var(--font-weight-semibold);
-	line-height: var(--line-height-md);
+	font: var(--font-button-md);
 	white-space: nowrap;
 	text-decoration: none;
 	vertical-align: middle;
 	cursor: pointer;
 	transition:
-		background-color 0.15s cubic-bezier(0.4, 1, 0.6, 1),
-		border-color 0.15s cubic-bezier(0.4, 1, 0.6, 1),
-		color 0.15s cubic-bezier(0.4, 1, 0.6, 1);
+		background-color 0.15s ease-out,
+		border-color 0.15s ease-out,
+		color 0.15s ease-out,
+		opacity 0.15s ease-out;
 }
 
 .control:focus-visible {
-	outline: var(--av-border-width-focus) solid var(--av-focus);
-	outline-offset: var(--av-border-width-focus);
+	outline: var(--vk-border-width-focus) solid var(--vk-focus);
+	outline-offset: var(--vk-border-width-focus);
 }
 
 .control[data-loading] {
@@ -104,10 +102,10 @@
 
 .control[data-size='sm'] {
 	height: var(--control-height-sm);
-	padding: 0 var(--space-3);
+	padding: 0 var(--space-4);
 	border-radius: var(--radius-control-sm);
 	gap: var(--space-1);
-	font-size: var(--font-size-sm);
+	font: var(--font-button-sm);
 }
 
 .control[data-size='md'] {
@@ -117,7 +115,15 @@
 
 .control[data-size='lg'] {
 	height: var(--control-height-lg);
-	padding: 0 var(--space-5);
+	padding: 0 var(--control-padding-lg);
+	gap: var(--space-2);
+	font: var(--font-button-lg);
+}
+
+/* Tertiary buttons sit closer to their words, as VKUI's do. */
+.control[data-variant='ghost'][data-size='sm'],
+.control[data-variant='ghost'][data-size='md'] {
+	padding: 0 var(--space-3);
 }
 
 /* An icon button is a square control with no text. */
@@ -155,21 +161,21 @@
 .control[data-variant='subtle'],
 .control[data-variant='outline'] {
 	border-color: var(--palette-border);
-	background: var(--av-card);
+	background: transparent;
 	color: var(--palette-fg);
 }
 
 .control[data-variant='soft'] {
-	background: var(--av-accent-soft);
-	color: var(--av-accent-text);
+	background: var(--vk-accent-soft);
+	color: var(--vk-accent-text);
 }
 
 .control[data-variant='soft']:hover {
-	background: var(--av-accent-soft-hover);
+	background: var(--vk-accent-soft-hover);
 }
 
 .control[data-variant='soft']:active {
-	background: var(--av-accent-soft-pressed);
+	background: var(--vk-accent-soft-pressed);
 }
 
 .control[data-variant='subtle']:hover,
@@ -200,25 +206,23 @@
 }
 
 .control[data-variant='plain']:hover {
-	color: var(--av-text);
+	color: var(--vk-text);
 }
 
 /* Link reads as a link: the words alone, underlined when pointed at. */
 .control[data-variant='link'] {
 	height: auto;
 	padding: 0;
-	color: var(--av-link);
+	color: var(--vk-link);
 	font-size: inherit;
 }
 
 .control[data-variant='link']:hover {
-	color: var(--av-link);
-	text-decoration: underline;
-	text-underline-offset: 3px;
+	opacity: 0.8;
 }
 
 .control[data-variant='link']:active {
-	color: var(--av-link-pressed);
+	opacity: 0.7;
 }
 
 /* A block control spans its container: a form's own buttons. */
@@ -229,43 +233,42 @@
 /* Selected: a toggled tool, the chosen one of a set. */
 .control[aria-pressed='true'],
 .control[data-selected] {
-	border-color: var(--av-accent);
-	background: var(--av-accent-soft);
-	color: var(--av-accent-text);
+	border-color: var(--vk-accent);
+	background: var(--vk-accent-soft);
+	color: var(--vk-accent-text);
 }
 
 .control[aria-pressed='true']:hover,
 .control[data-selected]:hover {
-	background: var(--av-accent-soft-hover);
+	background: var(--vk-accent-soft-hover);
 }
 
 .control[aria-pressed='true']:active,
 .control[data-selected]:active {
-	background: var(--av-accent-soft-pressed);
+	background: var(--vk-accent-soft-pressed);
 }
 
 /* Disabled, after everything else so no hover or press shows through:
-   solid ones on the disabled fill, the rest keep only a faint border. */
+   VKUI's way, the whole button dimmed as it was. */
 .control:disabled,
 .control[aria-disabled='true'] {
-	border-color: transparent;
-	background: transparent;
-	color: var(--av-text-disabled);
+	opacity: 0.64;
 	cursor: not-allowed;
 }
 
-.control[data-variant='solid']:disabled,
-.control[data-variant='solid'][aria-disabled='true'],
-.control[data-variant='soft']:disabled,
-.control[data-variant='soft'][aria-disabled='true'] {
-	background: var(--av-disabled);
+.control[data-variant='solid']:is(:disabled, [aria-disabled='true']) {
+	background: var(--palette-solid);
 }
 
-.control[data-variant='subtle']:disabled,
-.control[data-variant='subtle'][aria-disabled='true'],
-.control[data-variant='outline']:disabled,
-.control[data-variant='outline'][aria-disabled='true'] {
-	border-color: var(--av-disabled);
+.control[data-variant='soft']:is(:disabled, [aria-disabled='true']) {
+	background: var(--vk-accent-soft);
+}
+
+.control:is([data-variant='subtle'], [data-variant='outline'], [data-variant='ghost']):is(
+		:disabled,
+		[aria-disabled='true']
+	) {
+	background: transparent;
 }
 
 /* -------------------------------------------------------------- loading */
@@ -276,23 +279,17 @@
 .spinner {
 	display: inline-block;
 	flex-shrink: 0;
-	width: 1em;
-	height: 1em;
-	border: 2px solid currentcolor;
-	border-right-color: transparent;
-	border-radius: var(--radius-round);
-	animation: spin 600ms linear infinite;
+	font-size: 1.25em;
+	line-height: 1;
+	animation: spin 700ms linear infinite;
 }
 
 .spinner[data-size='md'] {
-	width: 1.5em;
-	height: 1.5em;
+	font-size: 1.75em;
 }
 
 .spinner[data-size='lg'] {
-	width: 2.25em;
-	height: 2.25em;
-	border-width: 3px;
+	font-size: 2.5em;
 }
 
 @keyframes spin {
@@ -342,141 +339,104 @@
 	}
 }
 
-/* Fields, as AVTOTET's text field: .field-root holds
-   .field-box (the label above, then the control) and the helper or error
-   text under it. The control itself (an input, a text area, a select's
-   trigger) is the bordered box, 52 tall: a 1px border, 2px in the accent
-   with focus, red when invalid; what is typed at 17px. Ark sets data-invalid, data-disabled and
-   data-readonly on the root; the sign-in pages set them by hand. */
+/* Fields, exactly as VKUI's FormItem around an Input: .field-root holds
+   .field-box (the top label, then the control) and the bottom text.
+   - The label is VKUI's Subhead (14/18, 13/16 compact) in the subhead
+     grey, 2px over it and 8px (6px compact) under it.
+   - The control is VKUI's FormField: 44 tall (36 compact), 8px corners,
+     the field grey with a 1px border at 12% black, 24% when pointed at,
+     the accent's when focused; red on a red tint when invalid; 52%
+     opacity when disabled. What is typed is 16/20, 12px from each side;
+     the placeholder is the secondary grey.
+   - Something after the value (the password's eye) takes a square slot
+     the field's height, its icon in the secondary icon grey.
+   - The bottom text is VKUI's Footnote (13/16), 8px (6px compact) under.
+   The sign-in pages set data-invalid, data-disabled and data-readonly on
+   the root by hand. */
 
 .field-root {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-1);
 	min-width: 0;
 }
 
 .field-box {
-	/* The end of the box holds buttons (a password's eye, a select's arrow,
-	   a calendar, a clear button) in slots of one size; the value stops
-	   short of them (--field-end). */
-	--field-slot: 28px;
-	--field-end: var(--space-3);
-
 	position: relative;
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-1);
 	min-width: 0;
 }
 
 /* -------------------------------------------------------------- the label */
 
 .field-box > [data-part='label'] {
-	font: var(--font-heading-xs);
 	overflow: hidden;
-	color: var(--color-text);
+	padding: var(--nudge-2) 0 var(--field-label-gap);
+	color: var(--vk-text-subhead);
+	font: var(--font-field-label);
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
 
-.field-box > [data-part='label'] > i,
-.field-box > [data-part='label'] .icon {
-	margin-right: var(--space-1);
-	vertical-align: -0.125em;
-}
-
 .field-box [data-part='required-indicator'] {
+	margin-left: var(--nudge-3);
 	color: var(--color-danger);
 }
 
-/* ---------------------------------------------------------- the controls */
+/* ---------------------------------------------------------- the control */
 
-.field-box [data-part='input'],
-.field-box [data-part='textarea'],
-.field-box [data-scope='select'][data-part='trigger'] {
+.field-box [data-part='input'] {
 	display: block;
 	width: 100%;
 	height: var(--field-height);
 	margin: 0;
-	padding: 0 var(--field-end) 0 var(--nudge-14);
-	border: var(--av-border-width) solid var(--color-input-border);
+	padding: 0 var(--space-3);
+	border: var(--vk-border-width) solid var(--vk-field-line);
 	border-radius: var(--radius-field);
-	background: var(--color-field);
+	background: var(--vk-field);
 	color: var(--color-text);
-	font-family: var(--font-family-sans);
-	font-size: var(--font-size-lg);
-	font-weight: var(--font-weight-regular);
-	line-height: var(--line-height-md);
+	font: var(--font-field);
 	outline: none;
-	transition:
-		background-color var(--speed-fast),
-		border-color var(--speed-fast),
-		box-shadow var(--speed-fast);
 }
 
-.field-box [data-part='input']:hover,
-.field-box [data-part='textarea']:hover,
-.field-box [data-scope='select'][data-part='trigger']:hover {
-	border-color: var(--color-input-border-hover);
-	background: var(--color-field-hover);
+.field-box [data-part='input']:hover {
+	border-color: var(--vk-field-line-hover);
 }
 
-.field-box [data-part='input']:focus,
-.field-box [data-part='textarea']:focus,
-.field-box [data-scope='select'][data-part='trigger']:focus-visible,
-.field-box[data-open] [data-scope='select'][data-part='trigger'] {
-	border-color: var(--color-focus);
-	background: var(--color-field-focus);
-	box-shadow: inset 0 0 0 var(--av-border-width) var(--color-focus);
+.field-box [data-part='input']:focus {
+	border-color: var(--vk-stroke-accent);
 }
 
-.field-root[data-invalid] [data-part='input'],
-.field-root[data-invalid] [data-part='textarea'],
-.field-root[data-invalid] [data-scope='select'][data-part='trigger'] {
-	border-color: var(--color-danger);
-	box-shadow: inset 0 0 0 var(--av-border-width) var(--color-danger);
+.field-box [data-part='input']::placeholder {
+	color: var(--color-placeholder);
+	opacity: 1;
 }
 
-.field-root[data-disabled] [data-part='input'],
-.field-root[data-disabled] [data-part='textarea'],
-.field-root[data-disabled] [data-scope='select'][data-part='trigger'] {
-	border-color: var(--av-disabled);
-	background: var(--av-disabled);
-	color: var(--color-text-disabled);
+.field-root[data-invalid] [data-part='input'] {
+	border-color: var(--vk-stroke-negative);
+	background: var(--vk-danger-soft);
+}
+
+.field-root[data-disabled] [data-part='input'] {
 	cursor: not-allowed;
 }
 
-/* A field nobody may change, such as a record's id: no hover, no focus
-   colour, and its value in the code face. */
+.field-root[data-disabled] .field-box > :not([data-part='label']) {
+	opacity: 0.52;
+}
+
+/* A field nobody may change: no hover and no focus colour. */
 .field-root[data-readonly] [data-part='input'],
 .field-box [data-part='input'][readonly] {
-	border-color: var(--color-border);
-	background: var(--color-surface-alt);
-	box-shadow: none;
+	border-color: var(--vk-field-line);
 	color: var(--color-text-hint);
-	font-family: var(--font-family-mono);
-	font-size: var(--font-size-md);
 	cursor: default;
 }
 
-.field-box [data-part='input']::placeholder,
-.field-box [data-part='textarea']::placeholder {
-	color: var(--color-placeholder);
-}
-
-/* A code from a message or an app: large, evenly spaced digits, as
-   AVTOTET's code boxes read. */
+/* A code from a message or an app: its digits evenly spaced. */
 .field-box [data-part='input'][autocomplete='one-time-code'] {
-	padding: 0 var(--space-4);
-	font-size: var(--font-size-2xl);
-	font-weight: var(--font-weight-semibold);
 	font-variant-numeric: tabular-nums;
-	letter-spacing: 0.4em;
-}
-
-.field-box [data-part='input'][autocomplete='one-time-code']::placeholder {
-	letter-spacing: 0.4em;
+	letter-spacing: 0.2em;
 }
 
 /* A browser's autofill paints its own fill; this keeps the field's own. */
@@ -486,241 +446,58 @@
 	transition: background-color 100000s 0s;
 }
 
-/* The text area grows with what is written, from three lines to a
-   screenful; without field-sizing it gets a drag handle. */
-.field-box [data-part='textarea'] {
-	height: auto;
-	min-height: calc(3 * var(--line-height-md) + 2 * var(--space-2));
-	max-height: 20rem;
-	padding: var(--space-2);
-	resize: none;
-	field-sizing: content;
-}
+/* ------------------------------------------------------ the bottom text */
 
-@supports not (field-sizing: content) {
-	.field-box [data-part='textarea'] {
-		resize: vertical;
-	}
-}
-
-.field-root > [data-part='helper-text'],
-.field-root > [data-part='error-text'] {
+.field-root [data-part='helper-text'],
+.field-root [data-part='error-text'] {
 	display: block;
-	font-size: var(--font-size-sm);
-	line-height: var(--line-height-sm);
+	margin: 0;
+	padding: var(--field-bottom-gap) 0 0;
+	font: var(--font-caption);
 }
 
-.field-root > [data-part='helper-text'] {
+.field-root [data-part='helper-text'] {
 	color: var(--color-text-hint);
 }
 
-.field-root > [data-part='error-text'] {
+.field-root [data-part='error-text'] {
 	color: var(--color-danger);
 }
 
-/* ------------------------------------------------------ the right-hand end */
+/* ----------------------------------------------- after the value: a slot */
 
-.field-box:has([data-part='visibility-trigger']),
-.field-box:has([data-scope='select'][data-part='indicator']),
-.field-box:has([data-scope='date-picker'][data-part='trigger']) {
-	--field-end: calc(var(--space-1) + var(--field-slot) + var(--space-1));
+.field-box:has([data-part='visibility-trigger']) [data-part='input'] {
+	padding-right: var(--field-height);
 }
 
-.field-box:has([data-scope][data-part='clear-trigger']) {
-	--field-end: calc(var(--space-1) + 2 * var(--field-slot) + var(--space-1));
-}
-
-/* The buttons sit on the control's line, at the bottom of the box under
-   its label. */
-.field-box [data-part='visibility-trigger'],
-.field-box [data-part='clear-trigger'],
-.field-box [data-scope='date-picker'][data-part='trigger'] {
+.field-box [data-part='visibility-trigger'] {
 	position: absolute;
-	right: var(--space-1);
-	bottom: calc((var(--field-height) - var(--field-slot)) / 2);
-	z-index: 2;
+	right: 0;
+	bottom: 0;
 	display: grid;
 	place-items: center;
-	width: var(--field-slot);
-	height: var(--field-slot);
+	width: var(--field-height);
+	height: var(--field-height);
 	margin: 0;
 	padding: 0;
-	border: none;
-	border-radius: var(--radius-sm);
+	border: 0;
+	border-radius: var(--radius-field);
 	background: transparent;
-	color: var(--color-text-hint);
+	color: var(--vk-icon-secondary);
 	cursor: pointer;
-	transition:
-		background-color var(--speed-fast),
-		color var(--speed-fast);
 }
 
-.field-box [data-part='visibility-trigger']:hover,
-.field-box [data-part='clear-trigger']:hover,
-.field-box [data-scope='date-picker'][data-part='trigger']:hover,
-.field-box [data-scope='date-picker'][data-part='trigger'][data-state='open'] {
-	background: var(--color-secondary);
-	color: var(--color-text);
+.field-box [data-part='visibility-trigger'] > i {
+	font-size: var(--field-icon);
 }
 
-.field-box [data-part='visibility-trigger']:focus-visible,
-.field-box [data-part='clear-trigger']:focus-visible,
-.field-box [data-scope='date-picker'][data-part='trigger']:focus-visible {
+.field-box [data-part='visibility-trigger']:hover {
+	color: var(--color-text-hint);
+}
+
+.field-box [data-part='visibility-trigger']:focus-visible {
 	outline: 2px solid var(--color-focus);
 	outline-offset: -2px;
-}
-
-.field-box [data-part='clear-trigger'] {
-	right: calc(var(--space-1) + var(--field-slot));
-}
-
-/* --------------------------------------------------------------- password */
-
-.field-box [data-scope='password-input'][data-part='control'] {
-	display: block;
-}
-
-/* ------------------------------------------------------------------ select */
-
-/* The buttons are placed against the box, not the control. */
-.field-box [data-scope='select'][data-part='control'],
-.field-box [data-scope='date-picker'][data-part='control'] {
-	position: static;
-	display: block;
-}
-
-.field-box [data-scope='select'][data-part='trigger'] {
-	display: flex;
-	align-items: center;
-	gap: var(--space-2);
-	text-align: left;
-	cursor: pointer;
-}
-
-.field-box [data-part='value-text'] {
-	flex: 1;
-	min-width: 0;
-	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-}
-
-.field-box
-	[data-scope='select'][data-part='trigger'][data-placeholder-shown]
-	[data-part='value-text'] {
-	color: var(--color-placeholder);
-}
-
-.field-box [data-scope='select'][data-part='indicator'] {
-	position: absolute;
-	right: calc(var(--space-1) + (var(--field-slot) - 16px) / 2);
-	bottom: calc((var(--field-height) - 16px) / 2);
-	z-index: 2;
-	display: flex;
-	color: var(--color-text-hint);
-	pointer-events: none;
-	transition: transform var(--speed);
-}
-
-.field-box [data-scope='select'][data-part='indicator'][data-state='open'] {
-	transform: rotate(180deg);
-}
-
-.field-box [data-scope='select'][data-part='trigger'][data-readonly] {
-	color: var(--color-text-hint);
-	cursor: default;
-}
-
-.field-box [data-scope='select'][data-part='indicator'][data-readonly] {
-	display: none;
-}
-
-/* ------------------------------------------------------------- date picker */
-
-.field-box [data-scope='date-picker'][data-part='input'] {
-	font-variant-numeric: tabular-nums;
-}
-
-.field-box [data-scope='date-picker'][data-part='trigger'][data-readonly],
-.field-box [data-scope='date-picker'][data-part='trigger'][data-disabled] {
-	display: none;
-}
-
-/* ---------------------------------------------------------------- compact */
-
-/* A filter in a toolbar is a control's height, its label a quiet prefix
-   inside the border ("Kind  Every kind"): the box is bordered, its control
-   is not. */
-/* stylelint-disable-next-line no-duplicate-selectors -- the compact box, after the default one */
-.field-box[data-compact] {
-	--field-height: var(--control-height);
-
-	flex-direction: row;
-	align-items: center;
-	gap: 0;
-	height: var(--control-height);
-	border: var(--av-border-width) solid var(--color-input-border);
-	border-radius: var(--radius-control);
-	background: var(--color-field);
-	transition:
-		background-color var(--speed-fast),
-		border-color var(--speed-fast),
-		box-shadow var(--speed-fast);
-}
-
-.field-box[data-compact]:hover {
-	border-color: var(--color-input-border-hover);
-	background: var(--color-field-hover);
-}
-
-.field-box[data-compact]:focus-within,
-.field-box[data-compact][data-open] {
-	border-color: var(--color-focus);
-	box-shadow: inset 0 0 0 var(--av-border-width) var(--color-focus);
-}
-
-.field-box[data-compact] > [data-part='label'] {
-	flex: none;
-	max-width: 45%;
-	padding-left: var(--space-2);
-	font-size: var(--font-size-md);
-	font-weight: var(--font-weight-medium);
-	line-height: var(--line-height-md);
-}
-
-.field-box[data-compact] [data-part='input'],
-.field-box[data-compact] [data-scope='select'][data-part='trigger'],
-.field-box[data-compact] [data-part='input']:focus,
-.field-box[data-compact] [data-scope='select'][data-part='trigger']:focus-visible,
-.field-box[data-compact][data-open] [data-scope='select'][data-part='trigger'] {
-	height: 100%;
-	padding: 0 var(--field-end) 0 var(--space-2);
-	border: none;
-	background: transparent;
-	box-shadow: none;
-	font-size: var(--font-size-md);
-}
-
-.field-box[data-compact] [data-scope='select'][data-part='control'],
-.field-box[data-compact] [data-scope='date-picker'][data-part='control'] {
-	flex: 1;
-	min-width: 0;
-	height: 100%;
-}
-
-.field-box[data-compact] [data-part='input'] {
-	flex: 1;
-	min-width: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.field-box [data-part='input'],
-	.field-box [data-part='textarea'],
-	.field-box [data-scope='select'][data-part='trigger'],
-	.field-box [data-scope='select'][data-part='indicator'],
-	.field-box[data-compact] {
-		transition: none;
-	}
 }
 
 /* Scrollbars, styled once for the whole app.
@@ -905,8 +682,8 @@
 	}
 }
 
-/* Checkbox, as AVTOTET's: a 20px box on the input fill
-   with a 1.5px border, filled with the accent when on. Positioned, so
+/* Checkbox, as VKUI's: a 20px box with a 2px grey border and 4px corners,
+   filled with the accent when on. Positioned, so
    the native input Ark hides absolutely inside it stays inside it. */
 [data-scope='checkbox'][data-part='root'] {
 	position: relative;
@@ -922,35 +699,35 @@
 	flex: none;
 	width: 20px;
 	height: 20px;
-	border: 1.5px solid var(--av-line-strong);
+	border: 2px solid var(--vk-line-strong);
 	border-radius: var(--radius-check);
-	background: var(--av-field);
-	color: var(--av-on-accent);
+	background: transparent;
+	color: var(--vk-on-accent);
 	transition:
 		border-color 0.2s ease-in-out,
 		background-color 0.2s ease-in-out;
 }
 
 [data-scope='checkbox'][data-part='root']:not([data-disabled]):hover [data-part='control'] {
-	background: var(--av-field-hover);
+	background: var(--vk-hover);
 }
 
 [data-scope='checkbox'][data-part='control'][data-state='checked'],
 [data-scope='checkbox'][data-part='control'][data-state='indeterminate'] {
-	border-color: var(--av-accent);
-	background: var(--av-accent);
+	border-color: var(--vk-accent);
+	background: var(--vk-accent);
 }
 
 [data-scope='checkbox'][data-part='root']:not([data-disabled]):hover
 	[data-part='control'][data-state='checked'],
 [data-scope='checkbox'][data-part='root']:not([data-disabled]):hover
 	[data-part='control'][data-state='indeterminate'] {
-	border-color: var(--av-accent-hover);
-	background: var(--av-accent-hover);
+	border-color: var(--vk-accent-hover);
+	background: var(--vk-accent-hover);
 }
 
 [data-scope='checkbox'][data-part='control'][data-invalid] {
-	border-color: var(--av-danger);
+	border-color: var(--vk-danger);
 }
 
 /* The indicator carries the hidden attribute when the box is off, so it must
@@ -960,15 +737,15 @@
 }
 
 [data-scope='checkbox'][data-part='root']:is([data-disabled], :has(input:disabled)) {
-	color: var(--av-text-disabled);
+	color: var(--vk-text-disabled);
 	cursor: not-allowed;
 }
 
 [data-scope='checkbox'][data-part='root']:is([data-disabled], :has(input:disabled))
 	[data-part='control'] {
-	border-color: var(--av-disabled);
-	background: var(--av-disabled);
-	color: var(--av-text-disabled);
+	border-color: var(--vk-disabled);
+	background: var(--vk-disabled);
+	color: var(--vk-text-disabled);
 }
 
 [data-scope='checkbox'][data-part='label'] {
@@ -976,12 +753,12 @@
 }
 
 [data-scope='checkbox'][data-part='root']:has(:focus-visible) [data-part='control'] {
-	outline: var(--av-border-width-focus) solid var(--av-focus);
-	outline-offset: var(--av-border-width-focus);
+	outline: var(--vk-border-width-focus) solid var(--vk-focus);
+	outline-offset: var(--vk-border-width-focus);
 }
 
-/* Switch, as AVTOTET's toggle: a 44 by 26 track, grey
-   off and the accent on, with a white thumb. Only the switch itself is
+/* Switch, as VKUI's: a 44 by 26 track, grey
+   off and blue on, with a white thumb. Only the switch itself is
    pressed (components/ui/switch.ts); the words beside it are for reading. */
 [data-scope='switch'][data-part='root'] {
 	position: relative;
@@ -1001,29 +778,29 @@
 	height: 22px;
 	padding: var(--nudge-2);
 	border-radius: var(--radius-round);
-	background: var(--av-neutral-hover);
+	background: var(--vk-neutral-hover);
 	cursor: pointer;
 	transition: background-color 0.15s cubic-bezier(0.4, 1, 0.6, 1);
 }
 
 [data-scope='switch'][data-part='control']:hover {
-	background: var(--av-line-strong);
+	background: var(--vk-line-strong);
 }
 
 [data-scope='switch'][data-part='control'][data-state='checked'] {
-	background: var(--av-accent);
+	background: var(--vk-brand);
 }
 
 [data-scope='switch'][data-part='control'][data-state='checked']:hover {
-	background: var(--av-accent-hover);
+	opacity: 0.9;
 }
 
 [data-scope='switch'][data-part='thumb'] {
 	width: 22px;
 	height: 22px;
 	border-radius: var(--radius-round);
-	background: var(--av-on-accent);
-	box-shadow: var(--av-shadow-raised);
+	background: var(--vk-thumb);
+	box-shadow: var(--vk-shadow-raised);
 	transition: transform 0.15s cubic-bezier(0.4, 1, 0.6, 1);
 }
 
@@ -1033,13 +810,13 @@
 
 [data-scope='switch'][data-part='root']:is([data-disabled], :has(input:disabled))
 	[data-part='control'] {
-	background: var(--av-disabled);
+	background: var(--vk-disabled);
 	cursor: not-allowed;
 }
 
 [data-scope='switch'][data-part='root']:is([data-disabled], :has(input:disabled))
 	[data-part='thumb'] {
-	background: var(--av-text-disabled);
+	background: var(--vk-text-disabled);
 }
 
 [data-scope='switch'][data-part='label'] {
@@ -1048,8 +825,8 @@
 }
 
 [data-scope='switch'][data-part='root'][data-focus-visible] [data-part='control'] {
-	outline: var(--av-border-width-focus) solid var(--av-focus);
-	outline-offset: var(--av-border-width-focus);
+	outline: var(--vk-border-width-focus) solid var(--vk-focus);
+	outline-offset: var(--vk-border-width-focus);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1649,8 +1426,8 @@
 .field-box :is(input, textarea):disabled,
 .field-box [data-scope='select'][data-part='trigger']:disabled,
 .field-box [data-scope='date-picker'][data-part='trigger']:disabled {
-	border-color: var(--av-disabled);
-	background: var(--av-disabled);
+	border-color: var(--vk-disabled);
+	background: var(--vk-disabled);
 	color: var(--color-text-disabled);
 	cursor: not-allowed;
 }

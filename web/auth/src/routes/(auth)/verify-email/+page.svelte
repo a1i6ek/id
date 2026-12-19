@@ -11,6 +11,7 @@
 		PasswordField
 	} from '#lib/components/ui/index.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
+	import { nameOf } from '#lib/utils/app-name.js';
 	import { authHref } from '#lib/utils/links.js';
 	import type { PageProps } from './$types';
 
@@ -54,14 +55,14 @@
 	}
 </script>
 
-<PageTitle parts={[t('verify.head'), app?.name]} />
+<PageTitle parts={[t('verify.head'), nameOf(app, t)]} />
 
 {#if done}
 	<AuthCard organization={data.organization} application={app} title={t('verify.done_title')}>
 		<Alert tone="success">{t('verify.done_body')}</Alert>
 
 		<LinkButton block href={authHref('/login', data.openRequest)}>
-			{app ? t('verify.continue_app', { app: app.name }) : t('verify.continue')}
+			{app ? t('verify.continue_app', { app: nameOf(app, t) }) : t('verify.continue')}
 		</LinkButton>
 	</AuthCard>
 {:else}

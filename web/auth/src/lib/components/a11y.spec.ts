@@ -5,6 +5,10 @@ import { expectAccessible } from '#lib/testing/a11y.js';
 import AuthenticatorSetup from './factors/AuthenticatorSetup.svelte';
 import AuthShell from './layout/AuthShell.svelte';
 import BrandLogo from './layout/BrandLogo.svelte';
+import PageProgress from './layout/PageProgress.svelte';
+import SiteFooter from './layout/SiteFooter.svelte';
+import SupportHelp from './layout/SupportHelp.svelte';
+import Select from './ui/Select.svelte';
 import Decision from './auth/Decision.svelte';
 import ErrorCard from './auth/ErrorCard.svelte';
 import DeviceCodeField from './auth/DeviceCodeField.svelte';
@@ -70,6 +74,42 @@ describe('the sign-in pages are usable without seeing them', () => {
 	it('a password field', () =>
 		expectAccessible(PasswordField, { label: 'Password', value: 'secret' }));
 
+	it('the help button under the sign-in box', () =>
+		expectAccessible(SupportHelp, {
+			organization: {
+				name: 'Avtotet',
+				support_email: 'support@example.com',
+				support_phone: '+996 555 555 555'
+			} as never
+		}));
+
+	it('the custom select', () =>
+		expectAccessible(Select, {
+			options: [
+				{ value: 'en', label: 'English' },
+				{ value: 'ru', label: 'Русский', hint: 'Russian' }
+			],
+			value: 'en',
+			label: 'Language'
+		}));
+
+	it("the organisation's footer", () =>
+		expectAccessible(
+			SiteFooter,
+			{
+				organization: {
+					name: 'Avtotet',
+					support_email: 'support@example.com',
+					support_phone: '+996 555 555 555',
+					terms_url: 'https://example.com/terms',
+					privacy_url: 'https://example.com/privacy'
+				} as never
+			},
+			{ page: true }
+		));
+
+	it('the page progress bar, while nothing loads', () => expectAccessible(PageProgress, {}));
+
 	it('a button', () => expectAccessible(Button, { children: text('Continue') }));
 
 	it('a choice of where to send the code', () =>
@@ -84,7 +124,8 @@ describe('the sign-in pages are usable without seeing them', () => {
 				expires_at: '',
 				handle: 'h',
 				phone: '+996 *** *** 456',
-				resend_after: 0
+				resend_after: 0,
+				code_length: 6
 			},
 			application: null,
 			organization: null,

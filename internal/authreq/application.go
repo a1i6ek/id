@@ -15,6 +15,9 @@ type PublicApplication struct {
 	PrivacyURL        string `json:"privacy_url"`
 	TermsURL          string `json:"terms_url"`
 	AllowRegistration bool   `json:"allow_registration"`
+	// Account marks the built-in account app, whose name the pages give
+	// in the reader's language.
+	Account bool `json:"account"`
 }
 
 func NewPublicApplication(app *model.Application) PublicApplication {
@@ -25,6 +28,7 @@ func NewPublicApplication(app *model.Application) PublicApplication {
 		PrivacyURL:        app.PrivacyURL,
 		TermsURL:          app.TermsURL,
 		AllowRegistration: app.AllowRegistration && app.IsEnabled,
+		Account:           app.ClientID == model.MyClientID,
 	}
 }
 

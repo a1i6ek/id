@@ -84,7 +84,7 @@
 	}
 
 	@media (min-width: 56rem) {
-		/* AVTOTET's side menu: a white card of rows, the current one in the
+		/* VKUI's side menu: a white card of rows, the current one in the
 		   accent on its soft ground. */
 		nav {
 			position: sticky;

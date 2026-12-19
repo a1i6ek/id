@@ -5,6 +5,7 @@
 	import { AuthCard } from '#lib/components/auth/index.js';
 	import { Alert, Button, Note, PageTitle } from '#lib/components/ui/index.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
+	import { nameOf } from '#lib/utils/app-name.js';
 	import { leaveTo } from '#lib/utils/links.js';
 	import { accountLabel } from '#lib/utils/format.js';
 	import type { PageProps } from './$types';
@@ -56,7 +57,7 @@
 		<Button block loading={submitting} onclick={signOut}>{t('logout.confirm')}</Button>
 		{#if app?.website_url}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a href={app.website_url}>{t('logout.stay', { app: app.name })}</a>
+			<a href={app.website_url}>{t('logout.stay', { app: nameOf(app, t) })}</a>
 		{:else}
 			<a href={resolve('')}>{t('logout.stay_account')}</a>
 		{/if}

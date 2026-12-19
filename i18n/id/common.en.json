@@ -4,15 +4,17 @@
     "language": "Language",
     "theme": "Switch theme",
     "logo": "{name} logo",
-    "showcase_title": "One account for every app",
-    "showcase_once": "Sign in once, and every app knows it’s you",
-    "showcase_place": "Your profile, devices and security in one place",
-    "showcase_private": "Apps never see your password or codes"
+    "loading": "Loading the page",
+    "help": "Need help?",
+    "account": "Account"
   },
   "legal": {
     "terms": "Terms of service",
     "privacy": "Privacy policy",
-    "label": "Legal"
+    "label": "Legal",
+    "consent": "By pressing “Continue”, you accept the {terms} and the {privacy}.",
+    "consent_terms": "terms of service",
+    "consent_privacy": "privacy policy"
   },
   "field": {
     "identifier": "Phone number or email",
@@ -62,5 +64,15 @@
     "country_chosen": "Country: {country} ({dial}). Change",
     "search": "Search countries",
     "no_country": "No country matches"
+  },
+  "support": {
+    "open": "Help",
+    "title": "Contact support",
+    "body": "If you can’t sign in or have a question about your account, we’ll help.",
+    "email": "Email",
+    "phone": "Phone",
+    "write": "Write",
+    "call": "Call",
+    "close": "Close"
   }
 }

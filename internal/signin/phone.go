@@ -38,6 +38,9 @@ type PhoneChallenge struct {
 	ExpiresAt    time.Time `json:"expires_at"`
 	ResendAfter  int       `json:"resend_after"`
 	AttemptsLeft int       `json:"attempts_left"`
+
+	// CodeLength is how many digits the code has (CodeChallenge's).
+	CodeLength int `json:"code_length"`
 }
 
 // PhoneStart is what the page sends to start a phone sign-in.
@@ -447,6 +450,7 @@ func phoneChallenge(handle string, code model.PhoneCode, settings model.OTPSetti
 		ExpiresAt:    code.ExpiresAt,
 		ResendAfter:  wait,
 		AttemptsLeft: max(settings.MaxAttempts-code.Attempts, 0),
+		CodeLength:   settings.CodeLength,
 	}
 }
 
