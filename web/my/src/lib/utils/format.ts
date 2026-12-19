@@ -82,12 +82,6 @@ export function displayName(user: Person): string {
 	);
 }
 
-/** Which account a page is signed in as: what it signs in with, else its name, for one that
- *  signs in only through a social provider. */
-export function accountLabel(user: Person): string {
-	return identifierOf(user) || displayName(user);
-}
-
 export function initials(user: Person): string {
 	const letters = `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.trim();
 	return (letters || user.username?.charAt(0) || user.email.charAt(0) || '#').toUpperCase();
