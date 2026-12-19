@@ -1,19 +1,5 @@
 import type { Translate } from '#lib/i18n/index.js';
 
-export function formatDate(
-	value: string | null | undefined,
-	t: Translate,
-	timeZone: string
-): string {
-	if (!value) return '—';
-	return new Date(value).toLocaleDateString(t.language, {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric',
-		timeZone
-	});
-}
-
 const units: [number, Intl.RelativeTimeFormatUnit][] = [
 	[60 * 60 * 24 * 365, 'year'],
 	[60 * 60 * 24 * 30, 'month'],
@@ -86,9 +72,4 @@ export function displayName(user: Person): string {
  *  signs in only through a social provider. */
 export function accountLabel(user: Person): string {
 	return identifierOf(user) || displayName(user);
-}
-
-export function initials(user: Person): string {
-	const letters = `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.trim();
-	return (letters || user.username?.charAt(0) || user.email.charAt(0) || '#').toUpperCase();
 }

@@ -1,5 +1,4 @@
 export { default as Alert } from './Alert.svelte';
-export { default as Badge } from './Badge.svelte';
 export { default as Button } from './Button.svelte';
 export type { ColorPalette, ControlProps, Size, Variant } from './control';
 export { default as Checkbox } from './Checkbox.svelte';
@@ -10,11 +9,9 @@ export { default as LinkButton } from './LinkButton.svelte';
 export { default as NewPasswordFields } from './NewPasswordFields.svelte';
 export { default as Note } from './Note.svelte';
 export { default as PageTitle } from './PageTitle.svelte';
-export { default as Panel } from './Panel.svelte';
 export { default as PasswordField } from './PasswordField.svelte';
 export { default as SegmentedControl } from './SegmentedControl.svelte';
 export { default as Select, type SelectOption } from './Select.svelte';
-export { default as Skeleton } from './Skeleton.svelte';
 export { default as Spinner } from './Spinner.svelte';
 export { default as TextField } from './TextField.svelte';
 export { default as Toaster } from './Toaster.svelte';

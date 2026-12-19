@@ -257,18 +257,15 @@
 						lang={item.lang}
 						onclick={() => choose(item)}
 					>
-						<!-- A choice of one keeps a slot for the tick before its words,
-						     so every option starts at the same place. -->
-						{#if radio}
-							<span class="mark" aria-hidden="true">
-								{#if item.checked}<i class="ri-check-line"></i>{/if}
-							</span>
-						{/if}
 						{#if item.icon}<i class="{item.icon} icon" aria-hidden="true"></i>{/if}
 						<span class="names">
 							<span class="label" title={item.label}>{item.label}</span>
 							{#if item.hint}<span class="hint">{item.hint}</span>{/if}
 						</span>
+						<!-- VKUI's selected option: its tick at the end, in the accent. -->
+						{#if radio && item.checked}
+							<i class="ri-check-line tick" aria-hidden="true"></i>
+						{/if}
 					</button>
 				{/if}
 			{/each}
@@ -344,26 +341,24 @@
 		opacity: 0.6;
 	}
 
-	/* The list: a sheet under the button, items inset in it with their own
-	   corners, as VKUI's dropdowns draw them. */
+	/* The list: VKUI's ActionSheet as a menu (its desktop look), a card under
+	   the button with 8 px above and below its rows and the overlay shadow;
+	   it rises in as VKUI's does. */
 	.list {
 		position: absolute;
 		top: calc(100% + var(--space-1));
 		z-index: 30;
 		display: flex;
 		flex-direction: column;
-		min-width: 14rem;
+		width: 17.5rem;
 		max-width: min(20rem, calc(100vw - 2 * var(--space-2)));
-		gap: var(--nudge-2);
 		max-height: min(28rem, 70dvh);
-		padding: var(--space-2);
+		padding: var(--space-2) 0;
 		overflow-y: auto;
-		border: var(--vk-border-width) solid var(--vk-field-line);
-		border-radius: var(--radius-xl);
+		border-radius: var(--radius-popover);
 		background: var(--popover-surface);
 		box-shadow: var(--shadow-md);
-		transform-origin: top right;
-		animation: drop var(--speed-open) var(--ease-emphasized);
+		animation: rise var(--speed-slow) var(--ease-platform);
 	}
 
 	.list[data-align='end'] {
@@ -372,88 +367,81 @@
 
 	.list[data-align='start'] {
 		left: 0;
-		transform-origin: top left;
 	}
 
-	/* The list grows out of its button, its rows a beat behind it. */
-	@keyframes drop {
+	@keyframes rise {
 		from {
 			opacity: 0;
-			transform: translateY(-6px) scale(0.94);
-		}
-	}
-
-	@keyframes appear {
-		from {
-			opacity: 0;
-			transform: translateY(-2px);
+			transform: translateY(var(--space-1));
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.list,
-		.list[data-radio] [data-item] {
+		.list {
 			animation: none;
 		}
 	}
 
-	/* One inset for everything in the list: the header, the rows and the
-	   line between them start 12 px in, so the avatar sits over the icons. */
+	/* One inset for everything: the header, the rows and the line between
+	   them start 16 px in, as ActionSheet's items. */
 	.header {
-		padding: var(--space-1) var(--space-3) var(--space-3);
-		margin-bottom: var(--space-1);
+		padding: var(--space-2) var(--space-4) var(--space-3);
+		margin-bottom: var(--space-2);
 		border-bottom: var(--vk-border-width) solid var(--color-border);
 	}
 
 	.separator {
 		height: var(--vk-border-width);
-		margin: var(--space-1) var(--space-3);
+		margin: var(--space-2) var(--space-4);
 		background: var(--color-border);
 	}
 
+	/* A row: ActionSheetItem, full width, 16 px in, VKUI's paragraph type, the
+	   icon in the accent 12 px before the words; 44 high by touch, 36 with a
+	   mouse (the density's control height plus its own padding). */
 	[data-item] {
 		display: flex;
+		flex: none;
 		align-items: center;
 		gap: var(--space-3);
 		width: 100%;
-		min-height: var(--control-height);
+		min-height: var(--field-height);
 		margin: 0;
-		padding: var(--space-1) var(--space-3);
+		padding: var(--space-2) var(--space-4);
 		border: 0;
-		border-radius: var(--radius-md);
+		border-radius: 0;
 		background: transparent;
 		color: var(--color-text);
-		font: var(--font-body-sm);
+		font: var(--font-body-lg);
 		text-align: start;
 		text-decoration: none;
 		cursor: pointer;
 		outline: none;
+		transition: background-color var(--speed-fast);
 	}
 
-	/* Pointed at, or reached by the keyboard. Focus that follows a click
-	   (the list opening on its item) draws nothing, so only one row ever
-	   reads as chosen. */
+	/* Pointed at, or reached by the keyboard: VKUI's transparent hover. Focus
+	   that follows a click (the list opening on its item) draws nothing, so
+	   only one row ever reads as chosen. */
 	[data-item]:hover,
 	[data-item]:focus-visible {
 		background: var(--vk-hover);
 	}
 
-	/* The page one is on: the accent's soft fill, its words and icon in the
-	   accent, as VKUI marks a current item. A chosen option: the accent and
-	   its tick. */
+	[data-item]:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: -2px;
+	}
+
+	/* The page one is on: in the accent, so it reads as where one is. A
+	   chosen option is marked by its tick alone, as VKUI marks one. */
 	[data-item][aria-current='page'] {
-		background: var(--nav-current);
 		color: var(--color-link);
 		font-weight: var(--font-weight-medium);
 	}
 
-	[data-item][aria-current='page']:hover,
-	[data-item][aria-current='page']:focus-visible {
-		background: var(--nav-current-hover);
-	}
-
-	[data-item][aria-checked='true'] {
-		color: var(--color-link);
+	[data-item][aria-current='page'] .icon {
+		color: inherit;
 	}
 
 	[data-item][data-danger] {
@@ -468,17 +456,16 @@
 	.icon {
 		display: flex;
 		flex: none;
-		color: var(--vk-icon-secondary);
+		color: var(--vk-stroke-accent);
 		font-size: var(--field-icon-sm);
 	}
 
-	[data-item][aria-current='page'] .icon,
-	[data-item][aria-checked='true'] .icon,
 	[data-item][data-danger] .icon {
 		color: inherit;
 	}
 
-	/* One line each: the menu widens to its longest item, up to its cap. */
+	/* One line each; the menu keeps its width, so a long name or address ends
+	   in an ellipsis. */
 	.names {
 		display: flex;
 		flex: 1;
@@ -498,44 +485,18 @@
 		font: var(--font-caption);
 	}
 
+	/* VKUI's selected mark: a 16 px tick at the end, in the accent. */
 	.tick {
 		display: flex;
 		flex: none;
-		font-size: var(--field-icon-sm);
+		margin-inline-start: var(--space-2);
+		color: var(--vk-stroke-accent);
+		font-size: var(--icon-md);
 	}
 
-	/* A list of places (the account's): one width whatever it holds, so a long
-	   name or address ends in an ellipsis instead of stretching it. */
-	.list:not([data-radio]) {
-		width: 17.5rem;
-	}
-
-	/* A choice of one (the language): as narrow as its options, each the
-	   tick's slot then its words in the body size, roomy enough to hit, the
-	   chosen one in the accent. */
+	/* A choice of one (the language): as narrow as its options. */
 	.list[data-radio] {
-		min-width: 11.5rem;
-		gap: var(--space-1);
-	}
-
-	.list[data-radio] [data-item] {
-		gap: var(--space-3);
-		min-height: calc(var(--control-height) + var(--space-2));
-		padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
-		font: var(--font-body);
-		transition: background-color var(--speed-fast);
-		animation: appear var(--speed-open) var(--ease-emphasized) 40ms backwards;
-	}
-
-	.list[data-radio] [data-item][aria-checked='true'] {
-		font-weight: var(--font-weight-medium);
-	}
-
-	.mark {
-		display: flex;
-		flex: none;
-		justify-content: center;
-		width: var(--field-icon-sm);
-		font-size: var(--field-icon-sm);
+		width: auto;
+		min-width: 12rem;
 	}
 </style>

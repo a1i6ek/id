@@ -16,11 +16,14 @@ export function safeNext(next: string | null, fallback = '/'): string {
 		return fallback;
 	}
 
-	if (parsed.origin !== base) {
+	// Dot segments are resolved here (`/.//evil.example` is the path
+	// `//evil.example`), and that path, sent as a Location, names another host.
+	const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+	if (parsed.origin !== base || path.startsWith('//')) {
 		return fallback;
 	}
 
-	return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+	return path;
 }
 
 function hasControlCharacter(value: string): boolean {

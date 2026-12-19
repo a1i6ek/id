@@ -165,7 +165,13 @@
 
 <!-- VKUI's CustomSelect: a field that opens a list of its own, the chosen
      option ticked; the ARIA pattern of a select-only combobox. -->
-<div class="select" data-size={size} data-open={open || undefined} bind:this={root}>
+<div
+	class="select"
+	data-size={size}
+	data-open={open || undefined}
+	data-upward={(open && upward) || undefined}
+	bind:this={root}
+>
 	<button
 		bind:this={trigger}
 		type="button"
@@ -226,8 +232,9 @@
 		min-width: 0;
 	}
 
-	/* The field: VKUI's FormField, its grey fill and 1px border, the
-	   accent's border while it is open or focused. */
+	/* The field: VKUI's CustomSelect, its grey fill and 1px border, darker
+	   when pointed at, the accent's border while focused; open, the side the
+	   list meets goes square, so the two read as one. */
 	.trigger {
 		display: flex;
 		align-items: center;
@@ -244,7 +251,9 @@
 		text-align: start;
 		cursor: pointer;
 		outline: none;
-		transition: border-color var(--speed);
+		transition:
+			border-color var(--speed),
+			background-color var(--speed);
 	}
 
 	.select[data-size='sm'] .trigger {
@@ -254,6 +263,16 @@
 
 	.trigger:hover {
 		border-color: var(--vk-field-line-hover);
+		background: var(--vk-field-hover);
+	}
+
+	.select[data-open] .trigger {
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
+	}
+
+	.select[data-open][data-upward] .trigger {
+		border-radius: 0 0 var(--radius-field) var(--radius-field);
 	}
 
 	.trigger:focus-visible,
@@ -299,33 +318,38 @@
 		transform: rotate(180deg);
 	}
 
-	/* The list: VKUI's CustomSelectDropdown, a white sheet under the field
-	   (over it at the foot of the page), as wide as the field or wider. */
+	/* The list: VKUI's CustomSelectDropdown, against the field with no gap
+	   and as wide as it, its 8 px corners and 1px border, the raised shadow (cast upward when it
+	   opens above), its options edge to edge. */
 	.list {
 		position: absolute;
-		top: calc(100% + var(--space-1));
+		top: 100%;
 		right: 0;
+		left: 0;
 		z-index: 30;
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
-		min-width: max(100%, 13.5rem);
 		max-height: min(20rem, 60dvh);
 		margin: 0;
-		padding: var(--space-2);
+		padding: 0;
 		overflow-y: auto;
 		border: var(--vk-border-width) solid var(--vk-field-line);
-		border-radius: var(--radius-xl);
+		border-top: 0;
+		border-radius: 0 0 var(--radius-field) var(--radius-field);
 		background: var(--popover-surface);
-		box-shadow: var(--shadow-md);
+		box-shadow: var(--vk-shadow-raised);
 		list-style: none;
 		transform-origin: top center;
-		animation: drop var(--speed-open) var(--ease-emphasized);
+		animation: drop var(--speed-slow) var(--ease-platform);
 	}
 
 	.list[data-upward] {
 		top: auto;
-		bottom: calc(100% + var(--space-1));
+		bottom: 100%;
+		border-top: var(--vk-border-width) solid var(--vk-field-line);
+		border-bottom: 0;
+		border-radius: var(--radius-field) var(--radius-field) 0 0;
+		box-shadow: var(--vk-shadow-raised-up);
 		transform-origin: bottom center;
 		animation-name: rise;
 	}
@@ -334,66 +358,57 @@
 		display: none;
 	}
 
-	/* The list grows out of the field, its options a beat behind it. */
 	@keyframes drop {
 		from {
 			opacity: 0;
-			transform: translateY(-6px) scale(0.96);
+			transform: translateY(calc(-1 * var(--space-1)));
 		}
 	}
 
 	@keyframes rise {
 		from {
 			opacity: 0;
-			transform: translateY(6px) scale(0.96);
-		}
-	}
-
-	@keyframes appear {
-		from {
-			opacity: 0;
+			transform: translateY(var(--space-1));
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.list,
-		li {
+		.list {
 			animation: none;
 		}
 	}
 
-	/* An option: in the body size, roomy enough to hit, inset in the list
-	   with corners of its own, the pointed or keyed one on the hover grey and
-	   the chosen one in the accent; as the language menu. */
+	/* An option: VKUI's CustomSelectOption, edge to edge, 8 px by 12, its
+	   paragraph type, 44 high by touch and 36 with a mouse; the pointed or
+	   keyed one on the transparent hover, the chosen one ticked at the end. */
 	li {
 		display: flex;
 		flex: none;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-3);
-		min-height: calc(var(--control-height) + var(--space-2));
+		gap: var(--space-2);
+		min-height: var(--field-height);
 		padding: var(--space-2) var(--space-3);
-		border-radius: var(--radius-md);
 		color: var(--color-text);
-		font: var(--font-body);
+		font: var(--font-body-lg);
 		cursor: pointer;
 		user-select: none;
-		transition: background-color var(--speed-fast);
-		animation: appear var(--speed-open) var(--ease-emphasized) 40ms backwards;
 	}
 
 	li[data-active] {
 		background: var(--vk-hover);
 	}
 
-	li[aria-selected='true'] {
-		color: var(--color-link);
-		font-weight: var(--font-weight-medium);
-	}
-
 	.names {
 		display: flex;
+		flex: 1;
 		flex-direction: column;
+		min-width: 0;
+	}
+
+	.label {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 
 	.hint {
@@ -403,5 +418,6 @@
 
 	.tick {
 		color: var(--vk-stroke-accent);
+		font-size: var(--icon-md);
 	}
 </style>

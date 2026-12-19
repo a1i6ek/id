@@ -290,7 +290,8 @@
 							<span class="flag" aria-hidden="true">{option.flag}</span>
 							<span class="name">{option.name}</span>
 							<span class="code">{option.dial}</span>
-							{#if option.code === country}<i class="ri-check-line" aria-hidden="true"></i>{/if}
+							{#if option.code === country}<i class="ri-check-line tick" aria-hidden="true"
+								></i>{/if}
 						</li>
 					{:else}
 						<li class="none" role="presentation">{t('phone.no_country')}</li>
@@ -410,15 +411,14 @@
 		border-radius: var(--radius-popover);
 		background: var(--popover-surface);
 		box-shadow: var(--shadow-md);
-		transform-origin: top center;
-		animation: drop var(--speed-open) var(--ease-emphasized);
+		animation: drop var(--speed-slow) var(--ease-platform);
 	}
 
-	/* As the language menu: the list grows out of the field. */
+	/* As VKUI's dropdowns: a short fade down from the field. */
 	@keyframes drop {
 		from {
 			opacity: 0;
-			transform: translateY(-6px) scale(0.97);
+			transform: translateY(calc(-1 * var(--space-1)));
 		}
 	}
 
@@ -450,26 +450,25 @@
 	ul {
 		display: flex;
 		flex-direction: column;
-		gap: var(--nudge-2);
 		max-height: 18rem;
 		margin: 0;
-		padding: var(--space-2);
+		padding: 0;
 		overflow-y: auto;
 		list-style: none;
 		overscroll-behavior: contain;
 	}
 
-	/* A country: in the body size, inset in the list with corners of its
-	   own, as the selects' options. */
+	/* A country: VKUI's CustomSelectOption, as ui/Select's options: edge to
+	   edge, 8 px by 12, its paragraph type, 44 high by touch and 36 with a
+	   mouse. */
 	li {
 		display: flex;
 		flex: none;
 		align-items: center;
 		gap: var(--space-3);
-		min-height: calc(var(--control-height) + var(--space-2));
+		min-height: var(--field-height);
 		padding: var(--space-2) var(--space-3);
-		border-radius: var(--radius-md);
-		font: var(--font-body);
+		font: var(--font-body-lg);
 		cursor: pointer;
 		transition: background-color var(--speed-fast);
 	}
@@ -478,9 +477,10 @@
 		background: var(--popover-row-hover);
 	}
 
-	li[aria-selected='true'] {
-		color: var(--color-link);
-		font-weight: var(--font-weight-medium);
+	/* As VKUI marks a chosen option: only its tick, at the end, in the accent. */
+	.tick {
+		color: var(--vk-stroke-accent);
+		font-size: var(--icon-md);
 	}
 
 	.name {

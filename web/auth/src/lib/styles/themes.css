@@ -18,7 +18,6 @@
 	--font-size-lg: 17px;
 	--font-size-xl: 20px;
 	--font-size-2xl: 24px;
-	--font-size-3xl: 28px;
 	--font-weight-regular: 400;
 	--font-weight-medium: 500;
 	--font-weight-semibold: 600;
@@ -31,7 +30,6 @@
 	--line-height-lg: 22px;
 	--line-height-xl: 24px;
 	--line-height-2xl: 28px;
-	--line-height-3xl: 32px;
 
 	/* 20px on 16px text, in proportion on any other. */
 	--line-height-body: 1.25;
@@ -71,10 +69,7 @@
 	--radius-lg: 10px;
 	--radius-xl: 12px;
 	--radius-round: 999px;
-	--radius-key: var(--radius-xs);
 	--radius-check: var(--radius-xs);
-	--radius-tile: var(--radius-xl);
-	--radius-mark: var(--radius-xl);
 	--radius-field: var(--radius-md);
 	--radius-control: var(--radius-md);
 	--radius-control-sm: var(--radius-md);
@@ -90,7 +85,6 @@
 	--space-5: 24px;
 	--space-6: 32px;
 	--space-7: 40px;
-	--nudge-1: 1px;
 	--nudge-2: 2px;
 	--nudge-3: 3px;
 	--nudge-4: 4px;
@@ -98,7 +92,6 @@
 	--nudge-7: 7px;
 	--nudge-8: 8px;
 	--nudge-9: 9px;
-	--nudge-11: 11px;
 	--nudge-12: 12px;
 	--nudge-14: 14px;
 
@@ -126,37 +119,26 @@
 		var(--font-family-sans);
 	--font-button-sm: var(--font-weight-medium) var(--font-size-sm) / var(--line-height-sm)
 		var(--font-family-sans);
-	--nav-item-height: 40px;
-	--header-height: 64px;
-	--sidebar-width: 240px;
-	--content-max-width: 1400px;
-	--form-max-width: 760px;
-	--page-gutter: 16px;
-	--dialog-column-width: 880px;
 	--scrollbar-size: 10px;
 	--speed-fast: 70ms;
 	--speed: 140ms;
 	--speed-slow: 200ms;
-	--speed-open: 240ms;
 
-	/* A list or sheet opening: quick out of the gate, settling softly. */
-	--ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+	/* VKUI's platform easing, for a list or sheet opening (with --speed-slow,
+	   its 0.2 s). */
+	--ease-platform: cubic-bezier(0.4, 0, 0.2, 1);
 
 	/* Colours and elevation: VKUI's palette (palette.css), which switches
 	   with the theme itself. */
 	--color-brand: var(--vk-accent);
-	--color-brand-hover: var(--vk-accent-hover);
 	--color-brand-text: var(--vk-on-accent);
-	--color-brand-subtle: var(--vk-accent-soft);
 
 	/* The mark in the logo and the browser's icon: the brand's blue, a step
 	   lighter on a dark page. */
 	--logo-mark: var(--vk-brand);
 	--logo-mark-letter: var(--vk-logo-letter);
-	--color-mark: var(--vk-brand);
 	--color-surface: var(--vk-card);
 	--color-body: var(--vk-page);
-	--color-surface-alt: var(--vk-page);
 	--color-well: var(--vk-well);
 	--color-header: var(--vk-header);
 	--color-primary: var(--color-brand);
@@ -165,74 +147,34 @@
 	--color-secondary-alt: var(--vk-neutral-hover);
 	--color-accent: var(--color-brand);
 	--color-accent-text: var(--color-brand-text);
-	--color-selected: var(--vk-accent-soft);
-	--color-selected-text: var(--vk-accent-text);
 	--color-text: var(--vk-text);
 	--color-text-hint: var(--vk-text-secondary);
-	--color-text-faint: var(--vk-text-tertiary);
 	--color-text-disabled: var(--vk-text-disabled);
 	--color-placeholder: var(--vk-placeholder);
 	--color-input: var(--vk-field);
-	--color-field: var(--vk-field);
-	--color-field-hover: var(--vk-field-hover);
-	--color-field-focus: var(--vk-field);
 	--color-input-border: var(--vk-field-line);
-	--color-input-border-hover: var(--vk-field-line-hover);
 	--color-border: var(--vk-line);
 	--color-link: var(--vk-link);
 	--color-focus: var(--vk-focus);
 	--color-border-strong: var(--vk-line-strong);
 	--color-success: var(--vk-success-text);
 	--color-danger: var(--vk-danger-text);
-	--color-warning: var(--vk-warning-text);
-	--color-info: var(--vk-info-text);
-	--surface-success: var(--vk-success-soft);
-	--surface-danger: var(--vk-danger-soft);
-	--surface-info: var(--vk-info-soft);
-	--surface-warning: var(--vk-warning-soft);
 	--shadow-toast: var(--vk-shadow-overlay);
 	--color-qr-background: #fff;
 	--shadow-card: var(--vk-shadow-card);
-	--shadow-panel: none;
 	--shadow-md: var(--vk-shadow-overlay);
 	--selection: var(--vk-accent-soft-hover);
 	--color-overlay: var(--vk-overlay);
 	--scrollbar-thumb: var(--vk-line-strong);
 	--scrollbar-thumb-hover: var(--vk-text-secondary);
-	--tooltip-surface: var(--vk-inverse);
-	--tooltip-text: var(--vk-on-inverse);
 	--toast-surface: var(--vk-inverse);
 	--toast-text: var(--vk-on-inverse);
 	--toast-hint: var(--vk-text-tertiary);
 	--toast-icon: var(--vk-on-inverse);
-	--row-hover: var(--vk-hover);
-	--nav-surface: var(--vk-card);
-	--nav-hover: var(--vk-hover);
-	--nav-text: var(--vk-text);
-	--nav-icon: var(--vk-text-secondary);
 	--nav-current: var(--vk-accent-soft);
-	--nav-current-hover: var(--vk-accent-soft-hover);
-	--nav-current-text: var(--vk-accent-text);
 	--popover-surface: var(--vk-card-overlay);
-	--popover-surface-alt: var(--vk-well);
-	--popover-secondary: var(--vk-neutral);
-	--popover-secondary-alt: var(--vk-neutral-hover);
 	--popover-border: var(--vk-line);
-	--popover-input-border: var(--vk-field-line);
-	--popover-field: var(--vk-field);
-	--popover-field-hover: var(--vk-field-hover);
-	--popover-field-focus: var(--vk-field);
 	--popover-row-hover: var(--vk-hover);
-	--dialog-surface: var(--vk-card);
-	--dialog-surface-alt: var(--vk-well);
-	--dialog-secondary: var(--vk-neutral);
-	--dialog-secondary-alt: var(--vk-neutral-hover);
-	--dialog-border: var(--vk-line);
-	--dialog-input-border: var(--vk-field-line);
-	--dialog-field: var(--vk-field);
-	--dialog-field-hover: var(--vk-field-hover);
-	--dialog-field-focus: var(--vk-field);
-	--dialog-row-hover: var(--vk-hover);
 
 	/* The sign-in shell and the account: the card's corner, the column a
 	   sign-in step takes, the account's reading width and its bars. */
@@ -241,13 +183,6 @@
 	--account-width: 64rem;
 	--content-width: 40rem;
 	--bar-height: 56px;
-	--tab-bar-height: 60px;
-}
-
-@media (min-width: 48rem) {
-	:root {
-		--page-gutter: 24px;
-	}
 }
 
 /* VKUI's compact density, its own media query (--density-compact): a
@@ -281,38 +216,4 @@
 		--font-button-sm: var(--font-weight-medium) var(--font-size-xs) / var(--line-height-xs)
 			var(--font-family-sans);
 	}
-}
-
-@media (min-width: 90rem) {
-	:root {
-		--page-gutter: 32px;
-	}
-}
-
-[data-scope='menu'][data-part='content'],
-[data-scope='select'][data-part='content'],
-[data-scope='popover'][data-part='content'] {
-	--color-surface: var(--popover-surface);
-	--color-surface-alt: var(--popover-surface-alt);
-	--color-secondary: var(--popover-secondary);
-	--color-secondary-alt: var(--popover-secondary-alt);
-	--color-border: var(--popover-border);
-	--color-input-border: var(--popover-input-border);
-	--color-field: var(--popover-field);
-	--color-field-hover: var(--popover-field-hover);
-	--color-field-focus: var(--popover-field-focus);
-	--row-hover: var(--popover-row-hover);
-}
-
-[data-scope='dialog'][data-part='content'] {
-	--color-surface: var(--dialog-surface);
-	--color-surface-alt: var(--dialog-surface-alt);
-	--color-secondary: var(--dialog-secondary);
-	--color-secondary-alt: var(--dialog-secondary-alt);
-	--color-border: var(--dialog-border);
-	--color-input-border: var(--dialog-input-border);
-	--color-field: var(--dialog-field);
-	--color-field-hover: var(--dialog-field-hover);
-	--color-field-focus: var(--dialog-field-focus);
-	--row-hover: var(--dialog-row-hover);
 }

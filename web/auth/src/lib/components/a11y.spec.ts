@@ -24,11 +24,8 @@ import ScopeList from './auth/ScopeList.svelte';
 import Alert from './ui/Alert.svelte';
 import Button from './ui/Button.svelte';
 import Checkbox from './ui/Checkbox.svelte';
-import Panel from './ui/Panel.svelte';
-import Badge from './ui/Badge.svelte';
 import LinkButton from './ui/LinkButton.svelte';
 import Note from './ui/Note.svelte';
-import Skeleton from './ui/Skeleton.svelte';
 import Spinner from './ui/Spinner.svelte';
 import NewPasswordFields from './ui/NewPasswordFields.svelte';
 import PasswordField from './ui/PasswordField.svelte';
@@ -206,19 +203,6 @@ describe('the sign-in pages are usable without seeing them', () => {
 	it('a disabled link shaped like a button', () =>
 		expectAccessible(LinkButton, { href: '/next', disabled: true, children: text('Continue') }));
 
-	it('a panel with a description, a status and actions', () =>
-		expectAccessible(Panel, {
-			title: 'Password',
-			description: 'Changing it signs you out elsewhere',
-			icon: 'ri-lock-line',
-			meta: text('On'),
-			footer: text('Save'),
-			children: text('Fields')
-		}));
-
-	it('a panel whose list meets its edges', () =>
-		expectAccessible(Panel, { title: 'Sessions', flush: true, children: text('Rows') }));
-
 	it('a checkbox with a remark under it', () =>
 		expectAccessible(Checkbox, { checked: true, children: text('Stay signed in') }));
 
@@ -238,15 +222,6 @@ describe('the sign-in pages are usable without seeing them', () => {
 
 	it('a spinner that says what it waits for', () =>
 		expectAccessible(Spinner, { label: 'Loading', size: 'lg' }));
-
-	it('the shape of what is loading', () => expectAccessible(Skeleton, { lines: 3 }));
-
-	it('a badge with an icon', () =>
-		expectAccessible(Badge, {
-			tone: 'success',
-			icon: 'ri-check-line',
-			children: text('Verified')
-		}));
 
 	it('an alert in every tone', async () => {
 		for (const tone of ['danger', 'warning', 'info', 'success'] as const)
