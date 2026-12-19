@@ -39,7 +39,7 @@
 		/>
 
 		<a class="brand" href={resolve('/(panel)')} aria-label="{BRAND.company}, admin panel">
-			<BrandLogo height={26} />
+			<BrandLogo height={30} />
 		</a>
 	</div>
 

@@ -148,6 +148,7 @@
 	{#if notice}<Alert tone="info">{notice}</Alert>{/if}
 
 	<TextField
+		look="none"
 		label={t('login.code_label')}
 		bind:value={code}
 		name="one-time-code"

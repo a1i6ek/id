@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { useTranslator } from '#lib/i18n/index.js';
-	import FieldBox from './FieldBox.svelte';
+	import FieldBox, { type FieldLook } from './FieldBox.svelte';
 
 	type Props = {
 		label: string;
+		/** The label over the box, none (its words the placeholder) or floating inside it. */
+		look?: FieldLook;
 		value: string;
 		autocomplete?: 'current-password' | 'new-password';
 		disabled?: boolean;
@@ -17,6 +19,7 @@
 
 	let {
 		label,
+		look = 'default',
 		value = $bindable(''),
 		autocomplete = 'current-password',
 		disabled = false,
@@ -41,6 +44,7 @@
 <FieldBox
 	for={inputId}
 	{label}
+	{look}
 	{hint}
 	{error}
 	{noteId}
@@ -57,6 +61,7 @@
 		{disabled}
 		autocapitalize="none"
 		spellcheck="false"
+		placeholder={look === 'none' ? label : look === 'floating' ? ' ' : undefined}
 		aria-invalid={error ? 'true' : undefined}
 		aria-describedby={described}
 	/>

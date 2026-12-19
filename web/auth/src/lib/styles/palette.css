@@ -16,6 +16,9 @@
 	--vk-accent-soft-pressed: #0000001f;
 	--vk-accent-text: #1d6bcc;
 	--vk-on-accent: #fff;
+
+	/* The logo mark's letter: white on its blue in either theme, so never redefined. */
+	--vk-logo-letter: #fff;
 	--vk-page: #ebedf0;
 	--vk-card: #fff;
 	--vk-card-overlay: #fff;
@@ -65,6 +68,7 @@
 	--vk-link-pressed: #185ab0;
 	--vk-focus: #2475d6;
 	--vk-overlay: #2c2d2e80;
+	--vk-modal-backdrop: #2c2d2e80;
 	--vk-shadow-raised: 0 0 2px #00000008, 0 2px 2px #0000000f;
 	--vk-shadow-card: 0 0 2px #00000008, 0 2px 2px #0000000f;
 	--vk-shadow-overlay: 0 0 2px #00000014, 0 4px 16px #00000014;
@@ -143,6 +147,7 @@
 	--vk-link-pressed: #7cb7f7;
 	--vk-focus: #529ef4;
 	--vk-overlay: #2c2d2e80;
+	--vk-modal-backdrop: #000000b8;
 	--vk-shadow-raised: 0 0 2px #0000001a, 0 2px 2px #00000033;
 	--vk-shadow-card: none;
 	--vk-segment-track: #232324;
@@ -218,6 +223,7 @@
 		--vk-link-pressed: #7cb7f7;
 		--vk-focus: #529ef4;
 		--vk-overlay: #2c2d2e80;
+		--vk-modal-backdrop: #000000b8;
 		--vk-shadow-raised: 0 0 2px #0000001a, 0 2px 2px #00000033;
 		--vk-shadow-card: none;
 		--vk-segment-track: #232324;

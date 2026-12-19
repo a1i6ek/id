@@ -16,6 +16,10 @@
 		contacts?: boolean;
 		/** Across the whole page, where no header sets a narrower width. */
 		wide?: boolean;
+		/** As wide as the page's column, where the header is too. */
+		narrow?: boolean;
+		/** Under the sign-in box, as wide: its lines stacked and centred. */
+		column?: boolean;
 	};
 
 	let {
@@ -24,7 +28,9 @@
 		languages = [],
 		language = '',
 		contacts = true,
-		wide = false
+		wide = false,
+		narrow = false,
+		column = false
 	}: Props = $props();
 
 	const t = useTranslator();
@@ -40,7 +46,12 @@
      stacked and centred. -->
 {#if choosesLanguage || organization?.name || legal.length > 0 || support.length > 0}
 	<footer>
-		<div class="inner" data-wide={wide || undefined}>
+		<div
+			class="inner"
+			data-wide={wide || undefined}
+			data-narrow={narrow || undefined}
+			data-column={column || undefined}
+		>
 			<div class="about">
 				{#if organization?.name}
 					<span>© {year} {organization.name}</span>
@@ -96,6 +107,18 @@
 		max-width: none;
 	}
 
+	/* Its gutters too are the column's, so its ends meet the page's. */
+	.inner[data-narrow] {
+		max-width: var(--content-width);
+		padding: 0 var(--space-3);
+	}
+
+	@media (min-width: 40rem) {
+		.inner[data-narrow] {
+			padding: 0 var(--space-5);
+		}
+	}
+
 	.about,
 	.support,
 	nav {
@@ -140,5 +163,24 @@
 		.inner > :global(.picker) {
 			flex: none;
 		}
+	}
+
+	/* Under the sign-in box, its width and gutters: two quiet centred lines,
+	   the organisation over its terms, at any width. */
+	.inner[data-column] {
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--space-1);
+		max-width: calc(var(--auth-width) + 2 * var(--space-4));
+		padding: 0 var(--space-4);
+		text-align: center;
+	}
+
+	.inner[data-column] .about {
+		justify-content: center;
+	}
+
+	.inner[data-column] nav {
+		gap: var(--space-1) var(--space-2);
 	}
 </style>

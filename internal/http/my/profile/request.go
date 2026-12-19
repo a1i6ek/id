@@ -24,3 +24,8 @@ type passwordRequest struct {
 type deleteRequest struct {
 	CurrentPassword string `json:"current_password" validate:"required,max=128"`
 }
+
+// avatarRequest is the body of PUT /avatar: the picture, base64, PNG or JPEG.
+type avatarRequest struct {
+	Data string `json:"data" validate:"required"`
+}

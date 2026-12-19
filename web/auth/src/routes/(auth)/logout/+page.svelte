@@ -41,7 +41,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('logout.head')]} />
+<PageTitle name={t('logout.head')} />
 
 <AuthCard
 	organization={data.organization}

@@ -9,7 +9,7 @@
 	const t = useTranslator();
 </script>
 
-<PageTitle parts={[t('profile.head'), t('account.nav')]} />
+<PageTitle name={t('profile.head')} />
 
 <Stack gap="lg">
 	<ProfileIntro user={data.user} twoStep={data.twoStep} />

@@ -5,15 +5,9 @@
 		requiredSSO,
 		signIn,
 		type PhoneChallenge,
-		type PhoneChannel,
 		type SignedIn
 	} from '#lib/api/index.js';
-	import {
-		AuthCard,
-		ChannelPicker,
-		PhoneCodeForm,
-		SocialButtons
-	} from '#lib/components/auth/index.js';
+	import { AuthCard, PhoneCodeForm, SocialButtons } from '#lib/components/auth/index.js';
 	import {
 		Alert,
 		Button,
@@ -53,8 +47,6 @@
 	const accepts = $derived(offerEmail && offerPhone ? 'either' : offerPhone ? 'phone' : 'email');
 	const loginHref = $derived(authHref('/login', data.request));
 	let phoneWaiting = $state<PhoneChallenge | null>(null);
-	// svelte-ignore state_referenced_locally
-	let channel = $state<PhoneChannel>(data.login.phone_channels[0] ?? 'telegram');
 
 	const agreements = $derived(legalLinks(app, data.organization));
 	const needsConsent = $derived(agreements.length > 0);
@@ -122,8 +114,7 @@
 		try {
 			const { phone } = await signIn.start({
 				request: data.request ?? '',
-				identifier,
-				channel
+				identifier
 			});
 			if (phone) phoneWaiting = phone;
 		} catch (err) {
@@ -161,7 +152,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('register.head'), nameOf(app, t)]} />
+<PageTitle name={t('register.head')} />
 
 {#if sent}
 	<AuthCard organization={data.organization} application={app} title={t('verify.title')}>
@@ -253,17 +244,9 @@
 					</Checkbox>
 				{/if}
 
-				{#if kind === 'phone' && data.login.phone_channels.length > 1}
-					<ChannelPicker
-						channels={data.login.phone_channels}
-						bind:value={channel}
-						disabled={submitting}
-					/>
-				{/if}
-
 				<Button type="submit" block loading={submitting} disabled={!canSubmit}>
 					{kind === 'phone'
-						? t('login.phone_send_by', { channel: t(`login.phone_channel.${channel}`) })
+						? t('login.phone_send')
 						: submitting
 							? t('register.submitting')
 							: t('register.submit')}

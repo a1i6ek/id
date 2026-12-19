@@ -4,8 +4,8 @@
    own. */
 
 :root {
-	/* VKUI's faces: the system's own, no font shipped. */
-	--font-family-sans: -apple-system, system-ui, 'Helvetica Neue', Roboto, sans-serif;
+	/* Inter (fonts.css), then the system's own faces while it loads. */
+	--font-family-sans: Inter, -apple-system, system-ui, 'Helvetica Neue', Roboto, sans-serif;
 	--font-family-mono:
 		ui-monospace, SFMono-Regular, 'SF Mono', Menlo, 'Roboto Mono', 'Liberation Mono', monospace;
 
@@ -36,10 +36,13 @@
 	/* 20px on 16px text, in proportion on any other. */
 	--line-height-body: 1.25;
 
-	/* Typography roles, VKUI's: title 1 (24/28 semibold) heads a page or a
-	   sign-in step, title 2 (20/24 medium) a section, title 3 (17/22
-	   semibold) and headline (16/20 medium) what is inside it; text is
-	   16/20, subhead 14/18. */
+	/* Typography roles, VKUI's vkBase tokens exactly (vkui-tokens, vk.ts):
+	   title 1 24/28 semibold heads a page or a sign-in step, title 2 20/24
+	   medium a section, title 3 17/22 semibold; headline 1 16/20 and
+	   headline 2 15/20, medium; text 16/20, paragraph 15/20, subhead 14/18
+	   and footnote 13/16, regular. Compact density (below) takes text and
+	   headline 1 to 15/20, headline 2 to 14/20 and subhead to 13/16, as
+	   VKUI does. */
 	--font-display: var(--font-weight-semibold) var(--font-size-2xl) / var(--line-height-2xl)
 		var(--font-family-sans);
 	--font-heading-xl: var(--font-weight-semibold) var(--font-size-2xl) / var(--line-height-2xl)
@@ -50,9 +53,9 @@
 		var(--font-family-sans);
 	--font-heading-sm: var(--font-weight-medium) var(--font-size-md) / var(--line-height-md)
 		var(--font-family-sans);
-	--font-heading-xs: var(--font-weight-medium) var(--font-size-sm) / var(--line-height-sm)
+	--font-heading-xs: var(--font-weight-medium) var(--font-size-md-compact) / var(--line-height-md)
 		var(--font-family-sans);
-	--font-body-lg: var(--font-weight-regular) var(--font-size-lg) / var(--line-height-lg)
+	--font-body-lg: var(--font-weight-regular) var(--font-size-md-compact) / var(--line-height-md)
 		var(--font-family-sans);
 	--font-body: var(--font-weight-regular) var(--font-size-md) / var(--line-height-md)
 		var(--font-family-sans);
@@ -111,8 +114,8 @@
 	--field-label-gap: 8px;
 	--field-bottom-gap: 8px;
 
-	/* What is typed (VKUI's Input, 16/20 at either density), a field's
-	   label (Subhead) and a button's words (Headline 1 and 2, Subhead). */
+	/* What is typed (VKUI's Input: Text), a field's label (Subhead) and a
+	   button's words (Headline 1 and 2, Subhead; medium at every size). */
 	--font-field: var(--font-weight-regular) var(--font-size-md) / var(--line-height-md)
 		var(--font-family-sans);
 	--font-field-label: var(--font-weight-regular) var(--font-size-sm) / var(--line-height-sm)
@@ -134,6 +137,10 @@
 	--speed-fast: 70ms;
 	--speed: 140ms;
 	--speed-slow: 200ms;
+	--speed-open: 240ms;
+
+	/* A list or sheet opening: quick out of the gate, settling softly. */
+	--ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 
 	/* Colours and elevation: VKUI's palette (palette.css), which switches
 	   with the theme itself. */
@@ -141,6 +148,11 @@
 	--color-brand-hover: var(--vk-accent-hover);
 	--color-brand-text: var(--vk-on-accent);
 	--color-brand-subtle: var(--vk-accent-soft);
+
+	/* The mark in the logo and the browser's icon: the brand's blue, a step
+	   lighter on a dark page. */
+	--logo-mark: var(--vk-brand);
+	--logo-mark-letter: var(--vk-logo-letter);
 	--color-mark: var(--vk-brand);
 	--color-surface: var(--vk-card);
 	--color-body: var(--vk-page);
@@ -227,7 +239,7 @@
 	--app-radius: var(--radius-xl);
 	--auth-width: 22.5rem;
 	--account-width: 64rem;
-	--content-width: 44rem;
+	--content-width: 40rem;
 	--bar-height: 56px;
 	--tab-bar-height: 60px;
 }
@@ -251,6 +263,16 @@
 		--field-label-gap: 6px;
 		--field-bottom-gap: 6px;
 		--font-field-label: var(--font-weight-regular) var(--font-size-xs) / var(--line-height-xs)
+			var(--font-family-sans);
+		--font-field: var(--font-weight-regular) var(--font-size-md-compact) / var(--line-height-md)
+			var(--font-family-sans);
+		--font-body: var(--font-weight-regular) var(--font-size-md-compact) / var(--line-height-md)
+			var(--font-family-sans);
+		--font-body-sm: var(--font-weight-regular) var(--font-size-xs) / var(--line-height-xs)
+			var(--font-family-sans);
+		--font-heading-sm: var(--font-weight-medium) var(--font-size-md-compact) / var(--line-height-md)
+			var(--font-family-sans);
+		--font-heading-xs: var(--font-weight-medium) var(--font-size-sm) / var(--line-height-md)
 			var(--font-family-sans);
 		--font-button-lg: var(--font-weight-medium) var(--font-size-md-compact) / var(--line-height-md)
 			var(--font-family-sans);

@@ -112,7 +112,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('second_factor.head'), nameOf(app, t)]} />
+<PageTitle name={t('second_factor.head')} />
 
 {#if !challenge}
 	<AuthCard organization={data.organization} title={t('second_factor.expired_title')}>

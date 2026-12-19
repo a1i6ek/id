@@ -64,6 +64,21 @@ const (
 
 var PhoneChannels = []PhoneChannel{PhoneTelegram, PhoneWhatsApp}
 
+// PhoneDeliveryOrder is the order a code is tried in when nobody picked a
+// channel: WhatsApp first, then Telegram.
+var PhoneDeliveryOrder = []PhoneChannel{PhoneWhatsApp, PhoneTelegram}
+
+// PreferredPhoneChannels are the channels set up, in PhoneDeliveryOrder.
+func PreferredPhoneChannels(setUp []PhoneChannel) []PhoneChannel {
+	ordered := make([]PhoneChannel, 0, len(setUp))
+	for _, channel := range PhoneDeliveryOrder {
+		if slices.Contains(setUp, channel) {
+			ordered = append(ordered, channel)
+		}
+	}
+	return ordered
+}
+
 func IsPhoneChannel(value PhoneChannel) bool {
 	return slices.Contains(PhoneChannels, value)
 }

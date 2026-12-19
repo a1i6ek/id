@@ -13,8 +13,9 @@ import (
 	"github.com/a1i6ek/id/internal/store"
 )
 
-// Signing in with a phone number: the number, the channel the person picks
-// (Telegram or WhatsApp, of those set up), then the code sent there. A
+// Signing in with a phone number: the number, then the code, sent by
+// WhatsApp where it can be and else by Telegram (model.PhoneDeliveryOrder,
+// of those set up), or by the channel the caller named. A
 // number with an account signs in to it; a new number makes one, where the
 // flow takes registrations. Nothing before the code says which: a code is
 // sent to any number, and the throttle counts every start the same.
@@ -43,7 +44,8 @@ type PhoneChallenge struct {
 	CodeLength int `json:"code_length"`
 }
 
-// PhoneStart is what the page sends to start a phone sign-in.
+// PhoneStart is what the page sends to start a phone sign-in. Channel is
+// "" to let the server choose.
 type PhoneStart struct {
 	Request string
 	Phone   string
@@ -64,7 +66,7 @@ func (s *Service) StartPhoneSignIn(ctx context.Context, start PhoneStart, client
 		return nil, authreq.ErrPhoneInvalid
 	}
 
-	channels, err := s.phoneChannels(ctx, start.Channel)
+	attempts, channels, err := s.phoneAttempts(ctx, start.Channel)
 	if err != nil {
 		return nil, err
 	}
@@ -94,40 +96,47 @@ func (s *Service) StartPhoneSignIn(ctx context.Context, start PhoneStart, client
 	if err != nil {
 		return nil, err
 	}
-	code, codeHash, err := s.newOTP(min(settings.CodeLength, model.MaxPhoneCodeLength))
-	if err != nil {
-		return nil, err
-	}
 
-	now := s.now()
-	waiting := model.PhoneCode{
-		HandleHash: handleHash,
-		CodeHash:   codeHash,
-		Phone:      number,
-		Channel:    start.Channel,
-		Request:    start.Request,
-		SentAt:     now,
-		ExpiresAt:  now.Add(settings.Lifetime()),
-	}
-	created, err := s.store.CreatePhoneCode(ctx, &waiting, settings.Resend())
-	if err != nil {
-		return nil, err
-	}
-	if !created {
-		return nil, authreq.ErrCodeTooSoon
-	}
+	// One code waits at a time: each channel's is made, tried, and forgotten
+	// again if it did not go, before the next is made.
+	var failed error
+	for _, channel := range attempts {
+		code, codeHash, err := s.newOTP(min(settings.CodeLength, model.MaxPhoneCodeLength))
+		if err != nil {
+			return nil, err
+		}
 
-	if err := s.sendPhoneCode(ctx, waiting, code, client); err != nil {
-		// Nothing went, so nothing waits, and the number may be tried again
-		// at once, by the other channel.
+		now := s.now()
+		waiting := model.PhoneCode{
+			HandleHash: handleHash,
+			CodeHash:   codeHash,
+			Phone:      number,
+			Channel:    channel,
+			Request:    start.Request,
+			SentAt:     now,
+			ExpiresAt:  now.Add(settings.Lifetime()),
+		}
+		created, err := s.store.CreatePhoneCode(ctx, &waiting, settings.Resend())
+		if err != nil {
+			return nil, err
+		}
+		if !created {
+			return nil, authreq.ErrCodeTooSoon
+		}
+
+		if failed = s.sendPhoneCode(ctx, waiting, code, client); failed == nil {
+			answer := phoneChallenge(handle, waiting, *settings, channels, now)
+			return &answer, nil
+		}
+
+		// Nothing went, so nothing waits: the next channel may try at once,
+		// and so may the person, if none could.
 		if forgetErr := s.store.DeletePhoneCode(ctx, waiting.ID); forgetErr != nil {
 			s.log.Error("forgetting a phone code that was never sent failed", "error", forgetErr)
+			return nil, failed
 		}
-		return nil, err
 	}
-
-	answer := phoneChallenge(handle, waiting, *settings, channels, now)
-	return &answer, nil
+	return nil, failed
 }
 
 func (s *Service) ResendPhoneCode(ctx context.Context, handle string, channel model.PhoneChannel, client authreq.Client) (*PhoneChallenge, error) {
@@ -136,7 +145,7 @@ func (s *Service) ResendPhoneCode(ctx context.Context, handle string, channel mo
 		return nil, err
 	}
 
-	channels, err := s.phoneChannels(ctx, channel)
+	attempts, channels, err := s.phoneAttempts(ctx, channel)
 	if err != nil {
 		return nil, err
 	}
@@ -145,32 +154,37 @@ func (s *Service) ResendPhoneCode(ctx context.Context, handle string, channel mo
 		return nil, err
 	}
 
-	code, codeHash, err := s.newOTP(min(settings.CodeLength, model.MaxPhoneCodeLength))
-	if err != nil {
-		return nil, err
-	}
-
-	now := s.now()
 	previous := *waiting
-	sent, err := s.store.ResendPhoneCode(ctx, waiting, codeHash, channel, now, settings.Resend())
-	if err != nil {
-		return nil, err
-	}
-	if !sent {
-		return nil, authreq.ErrCodeTooSoon
-	}
+	var failed error
+	for _, channel := range attempts {
+		code, codeHash, err := s.newOTP(min(settings.CodeLength, model.MaxPhoneCodeLength))
+		if err != nil {
+			return nil, err
+		}
 
-	if err := s.sendPhoneCode(ctx, *waiting, code, client); err != nil {
-		// The code that did go still works, and another may be asked for
-		// at once.
+		now := s.now()
+		sent, err := s.store.ResendPhoneCode(ctx, waiting, codeHash, channel, now, settings.Resend())
+		if err != nil {
+			return nil, err
+		}
+		if !sent {
+			return nil, authreq.ErrCodeTooSoon
+		}
+
+		if failed = s.sendPhoneCode(ctx, *waiting, code, client); failed == nil {
+			answer := phoneChallenge(handle, *waiting, *settings, channels, now)
+			return &answer, nil
+		}
+
+		// The code that did go still works, and the next channel, or the
+		// person, may ask again at once.
 		if undoErr := s.store.UnsendPhoneCode(ctx, &previous); undoErr != nil {
 			s.log.Error("putting back a phone code that was never resent failed", "error", undoErr)
+			return nil, failed
 		}
-		return nil, err
+		*waiting = previous
 	}
-
-	answer := phoneChallenge(handle, *waiting, *settings, channels, now)
-	return &answer, nil
+	return nil, failed
 }
 
 // PhoneCompletion is the code typed back, and what a new account needs.
@@ -354,20 +368,27 @@ func (s *Service) registerByPhone(ctx context.Context, number string, account *n
 	return user, nil
 }
 
-// phoneChannels are the channels set up to send now, refusing one that is
-// not among them.
-func (s *Service) phoneChannels(ctx context.Context, channel model.PhoneChannel) ([]model.PhoneChannel, error) {
+// phoneAttempts are the channels to try, in turn, and those set up now. With
+// no channel named they are every one set up, WhatsApp first; a channel
+// named is the only one tried, and refused unless it is set up.
+func (s *Service) phoneAttempts(ctx context.Context, channel model.PhoneChannel) (attempts, channels []model.PhoneChannel, err error) {
 	if s.phone == nil {
-		return nil, authreq.ErrPhoneChannelUnavailable
+		return nil, nil, authreq.ErrPhoneChannelUnavailable
 	}
-	channels, err := s.phone.Channels(ctx)
+	channels, err = s.phone.Channels(ctx)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	if !slices.Contains(channels, channel) {
-		return nil, authreq.ErrPhoneChannelUnavailable
+
+	if channel == "" {
+		attempts = model.PreferredPhoneChannels(channels)
+	} else if slices.Contains(channels, channel) {
+		attempts = []model.PhoneChannel{channel}
 	}
-	return channels, nil
+	if len(attempts) == 0 {
+		return nil, nil, authreq.ErrPhoneChannelUnavailable
+	}
+	return attempts, channels, nil
 }
 
 // countryAllowed refuses a number from a country the panel has not let sign
@@ -385,7 +406,7 @@ func (s *Service) countryAllowed(ctx context.Context, number string, client auth
 }
 
 // sendPhoneCode sends while the person waits, so a number the channel
-// cannot reach is said at once and the other channel can be picked.
+// cannot reach is known at once and the next channel can be tried.
 func (s *Service) sendPhoneCode(ctx context.Context, waiting model.PhoneCode, code string, client authreq.Client) error {
 	err := s.phone.Send(ctx, waiting.Channel, phone.Message{
 		To:   waiting.Phone,

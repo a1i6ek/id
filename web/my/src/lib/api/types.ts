@@ -82,6 +82,8 @@ export type AuthenticatorSecret = {
 };
 
 export type User = {
+	/** The picture's version, "" for none: the picture is at /api/v1/my/avatar?v=<version>. */
+	avatar: string;
 	created_at: string;
 	email: string;
 	email_verified: boolean;

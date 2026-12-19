@@ -104,7 +104,11 @@
 	/>
 {/snippet}
 
-<Panel title={t('security.two_step_title')} description={t('security.two_step_description')}>
+<Panel
+	id="two-step"
+	title={t('security.two_step_title')}
+	description={t('security.two_step_description')}
+>
 	{#snippet meta()}
 		<Badge
 			size="md"

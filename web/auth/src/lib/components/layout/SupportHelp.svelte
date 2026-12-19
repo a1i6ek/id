@@ -2,6 +2,7 @@
 	import type { Organization } from '#lib/api/index.js';
 	import { useTranslator } from '#lib/i18n/index.js';
 	import Button from '../ui/Button.svelte';
+	import ModalPage from '../ui/ModalPage.svelte';
 
 	type Props = {
 		/** Whose support it is: its address and number, where the panel set them. */
@@ -11,55 +12,27 @@
 	let { organization = null }: Props = $props();
 
 	const t = useTranslator();
-	const uid = $props.id();
 
-	let dialog = $state<HTMLDialogElement>();
+	let open = $state(false);
 
 	const email = $derived(organization?.support_email?.trim() ?? '');
 	const phone = $derived(organization?.support_phone?.trim() ?? '');
-
-	function open() {
-		dialog?.showModal();
-	}
-
-	function close() {
-		dialog?.close();
-	}
-
-	// A click on the dimmed page around the card closes it, as VKUI's ModalCard.
-	function backdrop(event: MouseEvent) {
-		if (event.target === dialog) close();
-	}
 </script>
 
-<!-- Under the sign-in box: the way to the organisation's support, in a
-     card of its own (VKUI's ModalCard), with a call and a message a tap
-     away. Shown only where the panel set an address or a number. -->
+<!-- Under the sign-in box: the way to the organisation's support, in
+     VKUI's ModalPage, with a call and a message a tap away. Shown only where
+     the panel set an address or a number. -->
 {#if email || phone}
 	<div class="help">
-		<Button variant="ghost" size="sm" icon="ri-question-line" onclick={open}>
+		<Button variant="ghost" size="sm" icon="ri-question-line" onclick={() => (open = true)}>
 			{t('support.open')}
 		</Button>
 	</div>
 
-	<dialog bind:this={dialog} aria-labelledby="support-title-{uid}" onclick={backdrop}>
+	<ModalPage bind:open title={t('support.title')} closeLabel={t('support.close')}>
 		<div class="card">
-			<button
-				type="button"
-				class="control close"
-				data-icon
-				data-variant="ghost"
-				data-size="sm"
-				aria-label={t('support.close')}
-				onclick={close}
-			>
-				<i class="ri-close-line" aria-hidden="true"></i>
-			</button>
-
 			<span class="badge" aria-hidden="true"><i class="ri-customer-service-2-line"></i></span>
-			<h2 id="support-title-{uid}">{t('support.title')}</h2>
 			<p class="body">{t('support.body')}</p>
-
 			<ul>
 				{#if phone}
 					<li>
@@ -89,10 +62,8 @@
 					</li>
 				{/if}
 			</ul>
-
-			<Button block variant="subtle" onclick={close}>{t('support.close')}</Button>
 		</div>
-	</dialog>
+	</ModalPage>
 {/if}
 
 <style>
@@ -106,52 +77,11 @@
 		color: var(--color-text-hint);
 	}
 
-	dialog {
-		width: min(100% - 2 * var(--space-4), 22.5rem);
-		max-width: none;
-		margin: auto;
-		padding: 0;
-		border: 0;
-		border-radius: var(--radius-surface);
-		background: var(--color-surface);
-		color: var(--color-text);
-		box-shadow: var(--shadow-md);
-	}
-
-	dialog::backdrop {
-		background: var(--color-overlay);
-	}
-
-	dialog[open] {
-		animation: appear var(--speed) ease-out;
-	}
-
-	@keyframes appear {
-		from {
-			opacity: 0;
-			transform: scale(0.96);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		dialog[open] {
-			animation: none;
-		}
-	}
-
 	.card {
-		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding: var(--space-5) var(--space-4) var(--space-4);
 		text-align: center;
-	}
-
-	.close {
-		position: absolute;
-		top: var(--space-2);
-		right: var(--space-2);
 	}
 
 	.badge {
@@ -166,13 +96,8 @@
 		font-size: var(--field-icon);
 	}
 
-	h2 {
-		margin: 0;
-		font: var(--font-heading-lg);
-	}
-
 	.body {
-		margin: var(--space-2) 0 var(--space-4);
+		margin: 0 0 var(--space-4);
 		color: var(--color-text-hint);
 		font: var(--font-body-sm);
 		text-wrap: pretty;
@@ -183,7 +108,7 @@
 		flex-direction: column;
 		gap: var(--space-2);
 		width: 100%;
-		margin: 0 0 var(--space-4);
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}

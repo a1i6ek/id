@@ -37,7 +37,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('agreements.head'), nameOf(app, t)]} />
+<PageTitle name={t('agreements.head')} />
 
 {#if !data.openRequest}
 	<AuthCard {organization} title={t('agreements.expired_title')}>

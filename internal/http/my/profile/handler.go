@@ -4,6 +4,7 @@
 package profile
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 
@@ -12,7 +13,15 @@ import (
 
 	"github.com/a1i6ek/id/internal/http/respond"
 	"github.com/a1i6ek/id/internal/http/signedin"
+	"github.com/a1i6ek/id/internal/model"
 	"github.com/a1i6ek/id/internal/signin"
+)
+
+var (
+	avatarTooLarge  = respond.Define(http.StatusRequestEntityTooLarge, "avatar_too_large", respond.Public)
+	avatarType      = respond.Define(http.StatusUnsupportedMediaType, "avatar_type", respond.Public)
+	avatarDimension = respond.Define(http.StatusBadRequest, "avatar_dimensions", respond.Public)
+	avatarNotFound  = respond.Define(http.StatusNotFound, "avatar_not_found", respond.Public)
 )
 
 type Handler struct {
@@ -32,7 +41,74 @@ func New(deps Deps) *Handler {
 
 // Me returns the signed-in user.
 func (h *Handler) Me(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"user": newUserResponse(signedin.Session(c).User)})
+	h.answerUser(c, signedin.Session(c).User)
+}
+
+// answerUser answers with the person, their picture's version beside.
+func (h *Handler) answerUser(c *gin.Context, user *model.User) {
+	avatar, err := h.signin.AvatarVersion(c.Request.Context(), signedin.Session(c))
+	if err != nil {
+		respond.Failure(c, h.log, err, "reading an avatar's version failed")
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"user": newUserResponse(user, avatar)})
+}
+
+// Avatar sends the signed-in person's picture.
+func (h *Handler) Avatar(c *gin.Context) {
+	avatar, err := h.signin.Avatar(c.Request.Context(), signedin.Session(c))
+	if err != nil {
+		respond.Failure(c, h.log, err, "loading an avatar failed")
+		return
+	}
+	if avatar == nil {
+		respond.Fail(c, avatarNotFound)
+		return
+	}
+
+	// Private: the picture is the person's, kept by their browser alone.
+	respond.Image(c, avatar.ContentType, avatar.Data, avatar.Version, true)
+}
+
+// SetAvatar puts an uploaded picture in place of the person's own.
+func (h *Handler) SetAvatar(c *gin.Context) {
+	var req avatarRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		// A file far over the limit is cut off by the API's body limit before
+		// it can be decoded; it is still a picture too large.
+		if _, tooLarge := errors.AsType[*http.MaxBytesError](err); tooLarge {
+			respond.Fail(c, avatarTooLarge)
+			return
+		}
+		respond.Fail(c, respond.InvalidBody)
+		return
+	}
+
+	avatar, err := req.avatar()
+	if err != nil {
+		respond.Failure(c, h.log, err, "reading an avatar failed")
+		return
+	}
+
+	session := signedin.Session(c)
+	if err := h.signin.SetAvatar(c.Request.Context(), session, avatar, signedin.Client(c)); err != nil {
+		signedin.Fail(c, h.log, err, "saving an avatar failed")
+		return
+	}
+
+	h.answerUser(c, session.User)
+}
+
+// RemoveAvatar takes the person's picture away.
+func (h *Handler) RemoveAvatar(c *gin.Context) {
+	session := signedin.Session(c)
+	if err := h.signin.RemoveAvatar(c.Request.Context(), session, signedin.Client(c)); err != nil {
+		signedin.Fail(c, h.log, err, "removing an avatar failed")
+		return
+	}
+
+	h.answerUser(c, session.User)
 }
 
 // UpdateMe changes the signed-in user's name.
@@ -56,7 +132,7 @@ func (h *Handler) UpdateMe(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"user": newUserResponse(user)})
+	h.answerUser(c, user)
 }
 
 // ChangePassword replaces the signed-in user's password.

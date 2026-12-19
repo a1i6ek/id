@@ -2,13 +2,16 @@
 import { createRawSnippet } from 'svelte';
 import { describe, it } from 'vitest';
 import { expectAccessible } from '#lib/testing/a11y.js';
+import ModalPage from './ui/ModalPage.svelte';
 import AuthenticatorSetup from './account/AuthenticatorSetup.svelte';
 import AuthShell from './layout/AuthShell.svelte';
 import BrandLogo from './layout/BrandLogo.svelte';
-import PageProgress from './layout/PageProgress.svelte';
 import SiteFooter from './layout/SiteFooter.svelte';
 import SupportHelp from './layout/SupportHelp.svelte';
 import Select from './ui/Select.svelte';
+import Menu from './ui/Menu.svelte';
+import HeaderSearch from './account/HeaderSearch.svelte';
+import ThemeToggle from './layout/ThemeToggle.svelte';
 import AccountMenu from './account/AccountMenu.svelte';
 import ProfileIntro from './account/ProfileIntro.svelte';
 import Cell from './ui/Cell.svelte';
@@ -17,6 +20,8 @@ import PasskeyAdd from './account/PasskeyAdd.svelte';
 import PresenceCheck from './account/PresenceCheck.svelte';
 import RecoveryCodeSheet from './account/RecoveryCodeSheet.svelte';
 import SessionList from './account/SessionList.svelte';
+import ConnectedApplication from './account/ConnectedApplication.svelte';
+import ConnectedAppsEmpty from './account/ConnectedAppsEmpty.svelte';
 import Alert from './ui/Alert.svelte';
 import Button from './ui/Button.svelte';
 import Checkbox from './ui/Checkbox.svelte';
@@ -34,6 +39,17 @@ const text = (words: string) => createRawSnippet(() => ({ render: () => `<span>$
 const nothing = () => {};
 
 describe('the account pages are usable without seeing them', () => {
+	for (const look of ['none', 'floating'] as const)
+		it(`a text field whose label is ${look === 'none' ? 'not shown' : 'floating'}`, () =>
+			expectAccessible(TextField, { label: 'Email', value: '', look }));
+
+	it('a modal page, closed', () =>
+		expectAccessible(ModalPage, {
+			title: 'Support',
+			closeLabel: 'Close',
+			children: text('How to reach us')
+		}));
+
 	it('the company logo: named, and as decoration', async () => {
 		await expectAccessible(BrandLogo, { label: 'Avtotet' });
 		await expectAccessible(BrandLogo, {});
@@ -79,6 +95,20 @@ describe('the account pages are usable without seeing them', () => {
 			} as never
 		}));
 
+	it('a header menu, closed', () =>
+		expectAccessible(Menu, {
+			label: 'Theme',
+			icon: 'ri-sun-line',
+			items: [
+				{ label: 'Light', checked: true },
+				{ label: 'Dark', checked: false }
+			]
+		}));
+
+	it('the theme switch', () => expectAccessible(ThemeToggle, {}));
+
+	it('the settings search', () => expectAccessible(HeaderSearch, {}));
+
 	it('the custom select', () =>
 		expectAccessible(Select, {
 			options: [
@@ -103,8 +133,6 @@ describe('the account pages are usable without seeing them', () => {
 			},
 			{ page: true }
 		));
-
-	it('the page progress bar, while nothing loads', () => expectAccessible(PageProgress, {}));
 
 	it('a button', () => expectAccessible(Button, { children: text('Continue') }));
 
@@ -134,7 +162,26 @@ describe('the account pages are usable without seeing them', () => {
 				first_name: '',
 				last_name: '',
 				created_at: '',
-				last_login_at: null
+				last_login_at: null,
+				avatar: ''
+			},
+			twoStep: null
+		}));
+
+	it('an account with a picture, which can be changed or removed', () =>
+		expectAccessible(ProfileIntro, {
+			user: {
+				id: '1',
+				email: 'ada@example.com',
+				email_verified: true,
+				phone: '',
+				phone_verified: false,
+				username: 'ada',
+				first_name: 'Ada',
+				last_name: 'Lovelace',
+				created_at: '',
+				last_login_at: null,
+				avatar: '0123456789abcdef'
 			},
 			twoStep: null
 		}));
@@ -277,6 +324,22 @@ describe('the account pages are usable without seeing them', () => {
 			onconfirm: nothing,
 			oncancel: nothing
 		}));
+
+	it('an application connected to the account', () =>
+		expectAccessible(ConnectedApplication, {
+			application: {
+				client_id: 'shop',
+				name: 'Demo Shop',
+				logo_url: '',
+				website_url: 'https://shop.example.com',
+				scopes: ['openid', 'profile', 'email', 'offline_access'],
+				authorized_at: '2026-11-10T10:00:00Z',
+				last_used_at: '2026-12-20T08:00:00Z'
+			},
+			timezone: 'UTC'
+		}));
+
+	it('no application connected yet', () => expectAccessible(ConnectedAppsEmpty, {}));
 
 	it('the list of devices signed in', () =>
 		expectAccessible(SessionList, {

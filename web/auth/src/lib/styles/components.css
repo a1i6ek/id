@@ -178,6 +178,16 @@
 	background: var(--vk-accent-soft-pressed);
 }
 
+/* VKUI's destructive secondary: a soft red fill, its words in red. */
+.control[data-variant='soft'][data-palette='danger'] {
+	background: var(--vk-danger-soft);
+	color: var(--palette-fg);
+}
+
+.control[data-variant='soft'][data-palette='danger']:hover {
+	background: var(--vk-danger-soft-hover);
+}
+
 .control[data-variant='subtle']:hover,
 .control[data-variant='outline']:hover,
 .control[data-variant='ghost']:hover {
@@ -383,6 +393,73 @@
 	color: var(--color-danger);
 }
 
+/* ------------------------------------------------------------- the looks
+   A field's label has three looks (FieldBox's look):
+   - default: VKUI's FormItem, the label over the box;
+   - none: no label to see, its words the placeholder, its name kept for
+     a screen reader;
+   - floating: VK ID's, the label inside the box where the value goes,
+     rising over it once the field is focused or filled; the box a space
+     taller for both. */
+
+.field-root[data-look='none'] .field-box > [data-part='label'] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	padding: 0;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.field-root[data-look='floating'] .field-box > [data-part='label'] {
+	position: absolute;
+	z-index: 1;
+	inset: 0 var(--space-3) auto;
+	display: flex;
+	align-items: center;
+	height: calc(var(--field-height) + var(--space-3));
+	padding: 0;
+	color: var(--color-placeholder);
+	font: var(--font-field);
+	pointer-events: none;
+	transform-origin: left center;
+	transition:
+		transform var(--speed) ease,
+		color var(--speed);
+}
+
+.field-root[data-look='floating']
+	.field-box:has(
+		[data-part='input']:focus,
+		[data-part='input']:not(:placeholder-shown),
+		[data-part='input']:autofill
+	)
+	> [data-part='label'] {
+	color: var(--vk-text-subhead);
+	transform: translateY(calc(var(--space-2) * -1.25)) scale(0.8125);
+}
+
+.field-root[data-look='floating'] .field-box [data-part='input'] {
+	height: calc(var(--field-height) + var(--space-3));
+	padding-top: var(--space-4);
+}
+
+.field-root[data-look='floating'] .field-box [data-part='visibility-trigger'] {
+	height: calc(var(--field-height) + var(--space-3));
+}
+
+/* Its own placeholder, where it has one, only once the label has risen. */
+.field-root[data-look='floating'] .field-box [data-part='input']:not(:focus)::placeholder {
+	color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.field-root[data-look='floating'] .field-box > [data-part='label'] {
+		transition: none;
+	}
+}
+
 /* ---------------------------------------------------------- the control */
 
 .field-box [data-part='input'] {
@@ -437,6 +514,11 @@
 .field-box [data-part='input'][autocomplete='one-time-code'] {
 	font-variant-numeric: tabular-nums;
 	letter-spacing: 0.2em;
+}
+
+/* Its placeholder is words, set as words. */
+.field-box [data-part='input'][autocomplete='one-time-code']::placeholder {
+	letter-spacing: normal;
 }
 
 /* A browser's autofill paints its own fill; this keeps the field's own. */

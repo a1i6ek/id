@@ -50,7 +50,7 @@
 		flex-shrink: 0;
 		width: var(--size);
 		height: var(--size);
-		border: 1px solid var(--color-border);
+		border: var(--vk-border-width) solid var(--color-border);
 		border-radius: calc(var(--size) * 0.25);
 		background: var(--color-surface);
 		object-fit: contain;
@@ -58,8 +58,10 @@
 
 	.initial {
 		border: 0;
-		background: var(--color-accent);
-		color: var(--color-accent-text);
+
+		/* The brand's blue with a white letter on either theme, as the logo's mark. */
+		background: var(--logo-mark);
+		color: var(--logo-mark-letter);
 		font-size: calc(var(--size) * 0.42);
 		font-weight: var(--font-weight-semibold);
 	}

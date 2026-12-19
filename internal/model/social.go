@@ -154,6 +154,11 @@ type SocialClaims struct {
 	FirstName     string `json:"first_name"`
 	LastName      string `json:"last_name"`
 	FullName      string `json:"full_name"`
+	// Picture is the address of the person's picture, taken onto a new
+	// account (UserAvatar). HasPicture, where a kind has it, says whether
+	// that is the person's own or the provider's stand-in for none.
+	Picture    string `json:"picture"`
+	HasPicture string `json:"has_picture"`
 }
 
 // SocialSpec is what is the same for a kind in every installation: endpoints,
@@ -242,6 +247,7 @@ var SocialSpecs = []SocialSpec{
 			FirstName:     "given_name",
 			LastName:      "family_name",
 			FullName:      "name",
+			Picture:       "picture",
 		},
 		UserInfoScheme: "Bearer",
 		PKCE:           true,
@@ -302,11 +308,13 @@ var SocialSpecs = []SocialSpec{
 		UserInfoURL:  "https://api.vk.com/method/users.get",
 		Scopes:       []string{"email"},
 		Claims: SocialClaims{
-			Subject:   "response.0.id",
-			FirstName: "response.0.first_name",
-			LastName:  "response.0.last_name",
+			Subject:    "response.0.id",
+			FirstName:  "response.0.first_name",
+			LastName:   "response.0.last_name",
+			Picture:    "response.0.photo_200",
+			HasPicture: "response.0.has_photo",
 		},
-		UserInfoParams:       map[string]string{"v": "5.131"},
+		UserInfoParams:       map[string]string{"v": "5.131", "fields": "photo_200,has_photo"},
 		UserInfoTokenParam:   "access_token",
 		EmailInTokenResponse: true,
 		AuthorizeParams:      map[string]string{"v": "5.131"},
@@ -331,6 +339,7 @@ var SocialSpecs = []SocialSpec{
 			FirstName:     "given_name",
 			LastName:      "family_name",
 			FullName:      "name",
+			Picture:       "picture",
 		},
 		IdentityInIDToken: true,
 		IDTokenIssuer:     "https://oauth.telegram.org",
@@ -355,6 +364,7 @@ var SocialSpecs = []SocialSpec{
 			FirstName:     "given_name",
 			LastName:      "family_name",
 			FullName:      "name",
+			Picture:       "picture",
 		},
 		Custom:         true,
 		UserInfoScheme: "Bearer",

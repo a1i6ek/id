@@ -52,36 +52,43 @@ func (OrganizationLogo) TableName() string {
 	return "organization_logos"
 }
 
-// NewOrganizationLogo checks an upload by what it is, never by what it is
-// called or claims to be: the bytes have to be a PNG or JPEG whose header
-// decodes, of a sensible size. Only the header is decoded, so a small file
-// claiming an enormous picture costs nothing.
+// NewOrganizationLogo checks an upload by what it is (checkPicture).
 func NewOrganizationLogo(data []byte) (OrganizationLogo, error) {
-	if len(data) > LogoMaxBytes {
-		return OrganizationLogo{}, ErrLogoTooLarge
+	contentType, version, err := checkPicture(data)
+	if err != nil {
+		return OrganizationLogo{}, err
 	}
 
-	contentType := http.DetectContentType(data)
+	return OrganizationLogo{ContentType: contentType, Data: data, Version: version}, nil
+}
+
+// checkPicture checks a picture by what it is, never by what it is called
+// or claims to be: the bytes have to be a PNG or JPEG whose header decodes,
+// of a sensible size. Only the header is decoded, so a small file claiming
+// an enormous picture costs nothing. It gives the type and a version, a
+// digest of the bytes.
+func checkPicture(data []byte) (contentType, version string, err error) {
+	if len(data) > LogoMaxBytes {
+		return "", "", ErrLogoTooLarge
+	}
+
+	contentType = http.DetectContentType(data)
 	if !slices.Contains(logoTypes, contentType) {
-		return OrganizationLogo{}, ErrLogoType
+		return "", "", ErrLogoType
 	}
 
 	config, _, err := image.DecodeConfig(bytes.NewReader(data))
 	if err != nil {
-		return OrganizationLogo{}, ErrLogoType
+		return "", "", ErrLogoType
 	}
 
 	for _, side := range []int{config.Width, config.Height} {
 		if side < logoMinSide || side > logoMaxSide {
-			return OrganizationLogo{}, ErrLogoDimension
+			return "", "", ErrLogoDimension
 		}
 	}
 
 	digest := sha256.Sum256(data)
 
-	return OrganizationLogo{
-		ContentType: contentType,
-		Data:        data,
-		Version:     hex.EncodeToString(digest[:8]),
-	}, nil
+	return contentType, hex.EncodeToString(digest[:8]), nil
 }

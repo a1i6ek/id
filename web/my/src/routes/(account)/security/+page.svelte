@@ -9,7 +9,7 @@
 	const t = useTranslator();
 </script>
 
-<PageTitle parts={[t('security.head'), t('account.nav')]} />
+<PageTitle name={t('security.head')} />
 
 <Stack gap="lg">
 	<PageHeading title={t('security.title')} description={t('security.subtitle')} />

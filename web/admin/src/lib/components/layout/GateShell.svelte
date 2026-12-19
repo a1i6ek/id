@@ -20,7 +20,7 @@
 	<div class="corner"><ThemeToggle /></div>
 
 	<div class={['column', width]}>
-		<div class="logo"><BrandLogo height={32} label={BRAND.company} /></div>
+		<div class="logo"><BrandLogo height={36} label={BRAND.company} /></div>
 
 		<Card padded>
 			<div class="content">

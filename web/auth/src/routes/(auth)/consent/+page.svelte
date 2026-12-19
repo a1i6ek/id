@@ -34,7 +34,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('consent.head'), nameOf(app, t)]} />
+<PageTitle name={t('consent.head')} />
 
 {#if !consent}
 	<AuthCard organization={data.organization} title={t('consent.expired_title')}>

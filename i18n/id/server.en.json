@@ -102,6 +102,10 @@
     "webhook_signature_invalid": "The webhook is not signed with the app's secret.",
     "signed_out": "Sign in again to continue.",
     "csrf_failed": "This request did not come from this site.",
-    "method_not_allowed": "This address only reads."
+    "method_not_allowed": "This address only reads.",
+    "avatar_too_large": "The picture is larger than 512 KB. Choose a smaller one.",
+    "avatar_type": "The picture must be a PNG or JPEG.",
+    "avatar_dimensions": "The picture must be between 16 and 4096 pixels on each side.",
+    "avatar_not_found": "There is no picture."
   }
 }

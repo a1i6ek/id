@@ -76,7 +76,7 @@ type resendRequest struct {
 
 type phoneResendRequest struct {
 	Handle  string `json:"handle" validate:"required,max=64"`
-	Channel string `json:"channel" validate:"required,max=16"`
+	Channel string `json:"channel" validate:"max=16"`
 }
 
 type passkeyStartRequest struct {

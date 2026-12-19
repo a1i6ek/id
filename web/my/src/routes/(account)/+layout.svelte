@@ -1,26 +1,22 @@
 <script lang="ts">
-	import { AccountHeader, AccountNav } from '#lib/components/account/index.js';
+	import { AccountHeader } from '#lib/components/account/index.js';
 	import { SiteFooter } from '#lib/components/layout/index.js';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
 </script>
 
-<!-- Mobile first: the header, the page, and the sections as a tab bar along
-     the bottom, within the thumb's reach. From 56rem the sections are a
-     column beside the page, and the page keeps a reading width. -->
+<!-- The header, then the page in one narrow column: the account's pages are
+     reached from the account menu and the search, so nothing beside the
+     content competes with it. -->
 <div class="frame">
 	<AccountHeader user={data.user} languages={data.languages} language={data.language} />
 
-	<div class="page">
-		<AccountNav />
+	<main>
+		{@render children()}
+	</main>
 
-		<main>
-			{@render children()}
-		</main>
-	</div>
-
-	<SiteFooter organization={data.organization} />
+	<SiteFooter organization={data.organization} narrow />
 </div>
 
 <style>
@@ -30,42 +26,20 @@
 		grid-template-rows: 1fr auto;
 		min-height: 100dvh;
 		padding-top: calc(var(--bar-height) + env(safe-area-inset-top));
-		padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
-	}
-
-	.page {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		align-content: start;
-		width: 100%;
-		max-width: var(--account-width);
-		margin: 0 auto;
-		padding: var(--space-4) max(var(--space-4), env(safe-area-inset-left)) var(--space-6)
-			max(var(--space-4), env(safe-area-inset-right));
 	}
 
 	main {
+		width: 100%;
 		min-width: 0;
+		max-width: var(--content-width);
+		margin: 0 auto;
+		padding: var(--space-4) max(var(--space-3), env(safe-area-inset-right)) var(--space-6)
+			max(var(--space-3), env(safe-area-inset-left));
 	}
 
 	@media (min-width: 40rem) {
-		.page {
-			padding: var(--space-5) var(--space-5) var(--space-7);
-		}
-	}
-
-	/* VKUI's split layout: the sections in a column beside the page. */
-	@media (min-width: 56rem) {
-		.frame {
-			padding-bottom: 0;
-		}
-
-		.page {
-			grid-template-columns: 15rem minmax(0, var(--content-width));
-			justify-content: center;
-			align-items: start;
-			gap: var(--space-5);
-			padding-top: var(--space-5);
+		main {
+			padding: var(--space-6) var(--space-5) var(--space-7);
 		}
 	}
 </style>

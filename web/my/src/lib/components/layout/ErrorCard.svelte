@@ -14,10 +14,10 @@
 	const title = $derived(t(`page_error.${kind}`));
 </script>
 
-<PageTitle parts={[title]} />
+<PageTitle name={title} />
 
 <section class="card" aria-labelledby="error-title">
-	<span class="logo"><BrandLogo height={28} label={BRAND.company} /></span>
+	<span class="logo"><BrandLogo height={32} label={BRAND.company} /></span>
 
 	<p class="number">{status}</p>
 

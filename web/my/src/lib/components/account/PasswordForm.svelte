@@ -34,7 +34,11 @@
 </script>
 
 <Form onsubmit={change}>
-	<Panel title={t('security.password_title')} description={t('security.password_description')}>
+	<Panel
+		id="password"
+		title={t('security.password_title')}
+		description={t('security.password_description')}
+	>
 		<PasswordField label={t('field.current_password')} bind:value={current} disabled={changing} />
 		<NewPasswordFields bind:password bind:confirm row disabled={changing} />
 

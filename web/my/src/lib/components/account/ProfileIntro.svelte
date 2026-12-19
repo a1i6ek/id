@@ -3,7 +3,8 @@
 	import type { TwoStep, User } from '#lib/api/index.js';
 	import { useTranslator } from '#lib/i18n/index.js';
 	import { identifierOf } from '#lib/utils/format.js';
-	import { Avatar, Badge, LinkButton } from '../ui/index.js';
+	import { Badge, LinkButton } from '../ui/index.js';
+	import AvatarEditor from './AvatarEditor.svelte';
 
 	type Props = {
 		user: User;
@@ -26,31 +27,31 @@
      are in place; under it, the second step to turn on when it is off. -->
 <section class="intro" aria-labelledby="profile-name">
 	<div class="who">
-		<Avatar {user} size="xl" />
+		<AvatarEditor {user} />
 		<div class="lines">
 			<h1 id="profile-name">{name || t('account.your_account')}</h1>
 			<p class="identity">
 				{#if identifierOf(user)}<span>{identifierOf(user)}</span>{/if}
 				{#if user.username}<span class="handle">@{user.username}</span>{/if}
 			</p>
-			<div class="badges">
-				<!-- An account that signs in only through a social provider has no
-				     address or number to verify. -->
-				{#if user.email || user.phone}
-					{#if proved}
-						<Badge size="sm" tone="success" icon="ri-check-line">{t('profile.verified')}</Badge>
-					{:else}
-						<Badge size="sm" tone="warning">{t('profile.not_verified')}</Badge>
-					{/if}
+		</div>
+		<div class="badges">
+			<!-- An account that signs in only through a social provider has no
+			     address or number to verify. -->
+			{#if user.email || user.phone}
+				{#if proved}
+					<Badge size="sm" tone="success" icon="ri-check-line">{t('profile.verified')}</Badge>
+				{:else}
+					<Badge size="sm" tone="warning">{t('profile.not_verified')}</Badge>
 				{/if}
-				{#if twoStep?.enabled}
-					<Badge size="sm" tone="success" icon="ri-shield-check-line">
-						{t('profile.two_step_on')}
-					</Badge>
-				{:else if twoStep?.offered}
-					<Badge size="sm">{t('profile.two_step_off')}</Badge>
-				{/if}
-			</div>
+			{/if}
+			{#if twoStep?.enabled}
+				<Badge size="sm" tone="success" icon="ri-shield-check-line">
+					{t('profile.two_step_on')}
+				</Badge>
+			{:else if twoStep?.offered}
+				<Badge size="sm">{t('profile.two_step_off')}</Badge>
+			{/if}
 		</div>
 	</div>
 
@@ -67,30 +68,39 @@
 </section>
 
 <style>
+	/* Nothing clipped: the avatar's menu opens over what is under the card. */
 	.intro {
-		overflow: hidden;
 		border-radius: var(--radius-surface);
 		background: var(--color-surface);
 		box-shadow: var(--shadow-card);
 	}
 
+	/* The avatar, then the name over what it signs in with, then the
+	   badges at the card's end, all on the avatar's middle line. */
 	.who {
-		display: flex;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas: 'avatar lines badges';
 		align-items: center;
-		gap: var(--space-4);
-		padding: var(--space-5) var(--space-4);
+		gap: var(--space-1) var(--space-3);
+		padding: var(--space-4);
+	}
+
+	.who > :global(.editor) {
+		grid-area: avatar;
 	}
 
 	.lines {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		grid-area: lines;
+		gap: var(--nudge-2);
 		min-width: 0;
 	}
 
 	h1 {
 		margin: 0;
-		font: var(--font-heading-xl);
+		font: var(--font-heading-lg);
 		overflow-wrap: anywhere;
 	}
 
@@ -100,7 +110,7 @@
 		gap: 0 var(--space-2);
 		margin: 0;
 		color: var(--color-text-hint);
-		font: var(--font-body);
+		font: var(--font-body-sm);
 		overflow-wrap: anywhere;
 	}
 
@@ -116,8 +126,9 @@
 	.badges {
 		display: flex;
 		flex-wrap: wrap;
+		grid-area: badges;
+		justify-content: flex-end;
 		gap: var(--space-1);
-		margin-top: var(--space-1);
 	}
 
 	.protect {
@@ -126,6 +137,7 @@
 		gap: var(--space-3);
 		padding: var(--space-3) var(--space-4);
 		border-top: 1px solid var(--color-border);
+		border-radius: 0 0 var(--radius-surface) var(--radius-surface);
 		background: var(--vk-warning-soft);
 	}
 
@@ -158,21 +170,18 @@
 		font: var(--font-body-sm);
 	}
 
-	/* On a phone the card stands its avatar over the name, centred, and
-	   the prompt's button under its words. */
+	/* On a phone the badges go under the name, beside the avatar still,
+	   and the prompt's button under its words. */
 	@media (max-width: 30rem) {
 		.who {
-			flex-direction: column;
-			text-align: center;
+			grid-template-columns: auto minmax(0, 1fr);
+			grid-template-areas:
+				'avatar lines'
+				'avatar badges';
 		}
 
-		.lines {
-			align-items: center;
-		}
-
-		.identity,
 		.badges {
-			justify-content: center;
+			justify-content: flex-start;
 		}
 
 		.protect {

@@ -52,7 +52,7 @@ type phoneCodeRequest struct {
 // phoneResendRequest asks for another code, by the same channel or the other.
 type phoneResendRequest struct {
 	Handle  string `json:"handle" validate:"required,max=64"`
-	Channel string `json:"channel" validate:"required,max=16"`
+	Channel string `json:"channel" validate:"max=16"`
 }
 
 // discoverRequest is the address "Sign in with SSO" looks a connection up by.

@@ -5,7 +5,6 @@
 	import { Alert, Button, Form, PageTitle, TextField } from '#lib/components/ui/index.js';
 	import { LIMITS } from '#lib/constants.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
-	import { nameOf } from '#lib/utils/app-name.js';
 	import { authHref, leaveTo, ssoHref } from '#lib/utils/links.js';
 	import type { PageProps } from './$types';
 
@@ -42,7 +41,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('login.sso_title'), nameOf(app, t)]} />
+<PageTitle name={t('login.sso_title')} />
 
 <AuthCard
 	organization={data.organization}

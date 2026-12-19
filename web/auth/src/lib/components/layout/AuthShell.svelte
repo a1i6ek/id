@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Organization, PublicLanguage } from '#lib/api/index.js';
-	import SiteFooter from './SiteFooter.svelte';
+	import AppHeader from './AppHeader.svelte';
 	import SupportHelp from './SupportHelp.svelte';
 
 	type Props = {
@@ -15,11 +15,11 @@
 	let { languages, language, organization = null, children }: Props = $props();
 </script>
 
-<!-- The frame around a page outside the account, after VK ID's sign-in:
-     no header, the step's box in the middle of the page with the logo at
-     its top (the plain white screen on a phone), and a quiet footer with
-     the language, the organisation and its links. The theme follows the
-     reader's system. -->
+<!-- The frame around a page outside the account: a fixed header with the
+     logo, the language and the theme, as the account's; the step's box in
+     the middle of the page (the plain white screen on a phone). No footer:
+     the box carries the terms its button accepts. -->
+<AppHeader {languages} {language} />
 <div class="shell">
 	<main>
 		<div class="column">
@@ -27,16 +27,15 @@
 			<SupportHelp {organization} />
 		</div>
 	</main>
-
-	<SiteFooter {organization} contacts={false} {languages} {language} wide />
 </div>
 
 <style>
 	.shell {
 		display: grid;
-		grid-template-rows: 1fr auto;
+		grid-template-rows: 1fr;
 		min-height: 100dvh;
-		padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+		padding: calc(var(--bar-height) + env(safe-area-inset-top)) env(safe-area-inset-right) 0
+			env(safe-area-inset-left);
 		background: var(--color-body);
 	}
 

@@ -19,3 +19,5 @@ export { default as Spinner } from './Spinner.svelte';
 export { default as TextField } from './TextField.svelte';
 export { default as Toaster } from './Toaster.svelte';
 export { default as IdentifierField } from './IdentifierField.svelte';
+export { default as Menu, type MenuItem } from './Menu.svelte';
+export { default as ModalPage } from './ModalPage.svelte';

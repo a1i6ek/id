@@ -21,9 +21,12 @@ type userResponse struct {
 	LastName      string     `json:"last_name"`
 	CreatedAt     time.Time  `json:"created_at"`
 	LastLoginAt   *time.Time `json:"last_login_at"`
+	// Avatar is the picture's version, "" for none: the picture itself is
+	// at /avatar?v=<version>.
+	Avatar string `json:"avatar"`
 }
 
-func newUserResponse(user *model.User) userResponse {
+func newUserResponse(user *model.User, avatar string) userResponse {
 	return userResponse{
 		ID:            user.ID,
 		Email:         user.Email,
@@ -35,5 +38,6 @@ func newUserResponse(user *model.User) userResponse {
 		LastName:      user.LastName,
 		CreatedAt:     user.CreatedAt,
 		LastLoginAt:   user.LastLoginAt,
+		Avatar:        avatar,
 	}
 }

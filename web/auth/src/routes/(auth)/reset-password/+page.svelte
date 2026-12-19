@@ -47,7 +47,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('reset.head'), nameOf(app, t)]} />
+<PageTitle name={t('reset.head')} />
 
 {#if done}
 	<AuthCard organization={data.organization} application={app} title={t('reset.done_title')}>

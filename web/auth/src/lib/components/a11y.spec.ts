@@ -2,11 +2,11 @@
 import { createRawSnippet } from 'svelte';
 import { describe, it } from 'vitest';
 import { expectAccessible } from '#lib/testing/a11y.js';
+import ModalPage from './ui/ModalPage.svelte';
 import AuthenticatorSetup from './factors/AuthenticatorSetup.svelte';
 import AuthShell from './layout/AuthShell.svelte';
 import BrandLogo from './layout/BrandLogo.svelte';
-import PageProgress from './layout/PageProgress.svelte';
-import SiteFooter from './layout/SiteFooter.svelte';
+import AppHeader from './layout/AppHeader.svelte';
 import SupportHelp from './layout/SupportHelp.svelte';
 import Select from './ui/Select.svelte';
 import SegmentedControl from './ui/SegmentedControl.svelte';
@@ -16,7 +16,6 @@ import AuthCard from './auth/AuthCard.svelte';
 import DeviceCodeField from './auth/DeviceCodeField.svelte';
 import DeviceOrigin from './auth/DeviceOrigin.svelte';
 import LegalLinkList from './auth/LegalLinkList.svelte';
-import ChannelPicker from './auth/ChannelPicker.svelte';
 import PhoneCodeForm from './auth/PhoneCodeForm.svelte';
 import IdentifierField from './ui/IdentifierField.svelte';
 import PasskeyAdd from './factors/PasskeyAdd.svelte';
@@ -64,6 +63,26 @@ describe('the sign-in pages are usable without seeing them', () => {
 		it(`an error page for a ${status}`, () => expectAccessible(ErrorCard, { status }));
 
 	it('a text field', () => expectAccessible(TextField, { label: 'Email', value: '' }));
+
+	for (const look of ['none', 'floating'] as const)
+		it(`a text field whose label is ${look === 'none' ? 'not shown' : 'floating'}`, () =>
+			expectAccessible(TextField, { label: 'Email', value: '', look }));
+
+	it('a modal page, closed', () =>
+		expectAccessible(ModalPage, {
+			title: 'Support',
+			closeLabel: 'Close',
+			children: text('How to reach us')
+		}));
+
+	it('the sign-in header', () =>
+		expectAccessible(AppHeader, {
+			languages: [
+				{ code: 'en', name: 'English', native_name: 'English' },
+				{ code: 'ru', name: 'Russian', native_name: 'Русский' }
+			],
+			language: 'en'
+		}));
 
 	it('a text field with a hint and an error', () =>
 		expectAccessible(TextField, {
@@ -122,27 +141,7 @@ describe('the sign-in pages are usable without seeing them', () => {
 			label: 'Language'
 		}));
 
-	it("the organisation's footer", () =>
-		expectAccessible(
-			SiteFooter,
-			{
-				organization: {
-					name: 'Avtotet',
-					support_email: 'support@example.com',
-					support_phone: '+996 555 555 555',
-					terms_url: 'https://example.com/terms',
-					privacy_url: 'https://example.com/privacy'
-				} as never
-			},
-			{ page: true }
-		));
-
-	it('the page progress bar, while nothing loads', () => expectAccessible(PageProgress, {}));
-
 	it('a button', () => expectAccessible(Button, { children: text('Continue') }));
-
-	it('a choice of where to send the code', () =>
-		expectAccessible(ChannelPicker, { channels: ['telegram', 'whatsapp'], value: 'telegram' }));
 
 	it('a code sent to a phone, with ways to send another', () =>
 		expectAccessible(PhoneCodeForm, {

@@ -27,7 +27,7 @@
 	}
 </script>
 
-<Panel title={t('profile.details_title')} flush>
+<Panel id="details" title={t('profile.details_title')} flush>
 	<Cell icon="ri-calendar-line" label={t('profile.member_since')}>
 		{formatDate(user.created_at, t, timezone)}
 	</Cell>

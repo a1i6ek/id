@@ -5,7 +5,6 @@
 		type Application,
 		type Organization,
 		type PhoneChallenge,
-		type PhoneChannel,
 		type SignedIn
 	} from '#lib/api/index.js';
 	import { LIMITS } from '#lib/constants.js';
@@ -25,7 +24,7 @@
 		onrestart: (message: string) => void;
 		/** Another number, asked for by the person. */
 		onchange: () => void;
-		/** A code sent again, perhaps by the other channel. */
+		/** A code sent again, by whichever channel reached the number. */
 		onresent?: (challenge: PhoneChallenge) => void;
 	};
 
@@ -49,14 +48,14 @@
 	let askDetails = $state(false);
 	let error = $state('');
 	let notice = $state('');
-	let sending = $state<PhoneChannel | null>(null);
+	let sending = $state(false);
 	let submitting = $state(false);
 	// svelte-ignore state_referenced_locally
 	let countdown = $state(challenge.resend_after);
 
 	const agreements = $derived(legalLinks(application, organization));
 	const needsConsent = $derived(askDetails && agreements.length > 0);
-	const busy = $derived(sending !== null || submitting);
+	const busy = $derived(sending || submitting);
 	const canSubmit = $derived(code.trim() !== '' && !busy && (!needsConsent || accepted));
 
 	// A whole code, typed or filled in from a message, is sent at once:
@@ -93,20 +92,21 @@
 		);
 	}
 
-	async function resend(channel: PhoneChannel) {
+	/** Sends another code; the server picks the channel again, WhatsApp before Telegram. */
+	async function resend() {
 		if (busy || countdown > 0) return;
 
 		error = '';
 		notice = '';
-		sending = channel;
+		sending = true;
 
 		try {
-			const { phone: next } = await signIn.resendPhoneCode({ handle: waiting.handle, channel });
+			const { phone: next } = await signIn.resendPhoneCode({ handle: waiting.handle });
 			waiting = next;
 			countdown = next.resend_after;
 			code = '';
 			onresent?.(next);
-			notice = t('login.phone_resent', { channel: t(`login.phone_channel.${channel}`) });
+			notice = t('login.phone_resent', { channel: t(`login.phone_channel.${next.channel}`) });
 		} catch (err) {
 			if (isOver(err)) {
 				onrestart(messageOf(err, t));
@@ -114,7 +114,7 @@
 			}
 			error = messageOf(err, t);
 		} finally {
-			sending = null;
+			sending = false;
 		}
 	}
 
@@ -170,6 +170,7 @@
 	</div>
 
 	<TextField
+		look="none"
 		label={t('login.code_label')}
 		bind:value={code}
 		name="one-time-code"
@@ -205,13 +206,9 @@
 				{t('login.code_resend_in', { seconds: countdown })}
 			</Note>
 		{:else}
-			{#each waiting.channels as channel (channel)}
-				<Button variant="link" onclick={() => resend(channel)} disabled={busy}>
-					{channel === waiting.channel
-						? t('login.phone_resend_same', { channel: t(`login.phone_channel.${channel}`) })
-						: t('login.phone_resend_other', { channel: t(`login.phone_channel.${channel}`) })}
-				</Button>
-			{/each}
+			<Button variant="link" onclick={resend} disabled={busy} loading={sending}>
+				{t('login.code_resend')}
+			</Button>
 		{/if}
 	</div>
 </Form>

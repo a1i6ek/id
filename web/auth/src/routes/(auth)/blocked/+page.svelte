@@ -16,7 +16,7 @@
 <!-- Where a blocked user is sent once they have proved who they are. It knows nothing of whose
      account it is, so opening it tells nobody anything. The layout's footer has the support
      details. -->
-<PageTitle parts={[t('blocked.head')]} />
+<PageTitle name={t('blocked.head')} />
 
 <AuthCard
 	organization={data.organization}

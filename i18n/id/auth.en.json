@@ -38,16 +38,13 @@
     "code_back": "Use a different account",
     "identifier_hint": "We send a sign-in code to it.",
     "phone_hint": "We send a code to it; no password needed.",
-    "phone_send_by": "Send a code by {channel}",
-    "phone_channel_pick": "Where to send the code",
+    "phone_send": "Get code",
     "phone_channel": {
       "telegram": "Telegram",
       "whatsapp": "WhatsApp"
     },
     "phone_code_title": "Check {channel}",
     "phone_code_subtitle": "We sent a sign-in code by {channel}. Type it here.",
-    "phone_resend_same": "Send another by {channel}",
-    "phone_resend_other": "Send by {channel} instead",
     "phone_resent": "Another code is on its way by {channel}.",
     "phone_new_account": "This number has no account yet. Agree to the terms to create one.",
     "closed_title": "Sign-ins are closed",

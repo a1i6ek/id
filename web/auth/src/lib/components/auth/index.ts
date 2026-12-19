@@ -10,5 +10,4 @@ export { default as ScopeList } from './ScopeList.svelte';
 export { default as LegalLinkList } from './LegalLinkList.svelte';
 export { default as DeviceCodeField } from './DeviceCodeField.svelte';
 export { default as DeviceOrigin } from './DeviceOrigin.svelte';
-export { default as ChannelPicker } from './ChannelPicker.svelte';
 export { default as PhoneCodeForm } from './PhoneCodeForm.svelte';

@@ -21,6 +21,9 @@
 
 	type Props = {
 		label: string;
+		/** The label over the box, or none: its words are then the placeholder (a number's
+		    example where only a number is taken). */
+		look?: 'default' | 'none';
 		/** What is sent: a number in E.164 form (+996555123456), or the address as typed and
 		    trimmed; "" while nothing is typed. */
 		value: string;
@@ -45,6 +48,7 @@
 
 	let {
 		label,
+		look = 'default',
 		value = $bindable(''),
 		kind = $bindable(null),
 		ready = $bindable(false),
@@ -80,7 +84,7 @@
 	const isNumber = $derived(reading === 'phone');
 	const chosen = $derived(list.find((option) => option.code === country) ?? list[0]);
 	const example = $derived(chosen ? exampleOf(chosen.code) : '');
-	const placeholder = $derived(accepts === 'phone' ? example : undefined);
+	const placeholder = $derived(accepts === 'phone' ? example : look === 'none' ? label : undefined);
 	const autocomplete: FullAutoFill = $derived(
 		accepts === 'phone'
 			? passkeys
@@ -201,6 +205,7 @@
 
 <div
 	class="field-root"
+	data-look={look === 'none' ? 'none' : undefined}
 	data-invalid={error ? true : undefined}
 	data-disabled={disabled || undefined}
 >
@@ -405,6 +410,22 @@
 		border-radius: var(--radius-popover);
 		background: var(--popover-surface);
 		box-shadow: var(--shadow-md);
+		transform-origin: top center;
+		animation: drop var(--speed-open) var(--ease-emphasized);
+	}
+
+	/* As the language menu: the list grows out of the field. */
+	@keyframes drop {
+		from {
+			opacity: 0;
+			transform: translateY(-6px) scale(0.97);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.popup {
+			animation: none;
+		}
 	}
 
 	.search {
@@ -427,21 +448,30 @@
 	}
 
 	ul {
-		max-height: 17rem;
+		display: flex;
+		flex-direction: column;
+		gap: var(--nudge-2);
+		max-height: 18rem;
 		margin: 0;
-		padding: var(--space-1) 0;
+		padding: var(--space-2);
 		overflow-y: auto;
 		list-style: none;
 		overscroll-behavior: contain;
 	}
 
+	/* A country: in the body size, inset in the list with corners of its
+	   own, as the selects' options. */
 	li {
 		display: flex;
+		flex: none;
 		align-items: center;
-		gap: var(--space-2);
-		min-height: var(--control-height);
-		padding: var(--space-1) var(--space-3);
+		gap: var(--space-3);
+		min-height: calc(var(--control-height) + var(--space-2));
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-md);
+		font: var(--font-body);
 		cursor: pointer;
+		transition: background-color var(--speed-fast);
 	}
 
 	li[data-highlighted] {

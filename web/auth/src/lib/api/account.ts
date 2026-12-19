@@ -8,7 +8,6 @@ import type {
 	AuthenticatorSecret,
 	CodeChallenge,
 	PhoneChallenge,
-	PhoneChannel,
 	ConsentPage,
 	DevicePage,
 	LoginOptions,
@@ -71,8 +70,9 @@ export const signIn = {
 	register: (body: RegisterInput) => request<SignedIn>('/auth/register', { method: 'POST', body }),
 
 	/** Starts a code sign-in from the one field: an address gets an emailed code, a number one by
-	    the channel picked (the first set up when none is). The server decides which it is. */
-	start: (body: { request: string; identifier: string; channel?: PhoneChannel }) =>
+	    WhatsApp, else Telegram, as the server finds one that reaches it. The server decides which
+	    the field holds. */
+	start: (body: { request: string; identifier: string }) =>
 		request<Started>('/auth/login/start', { method: 'POST', body }),
 
 	code: (body: { handle: string; code: string; accept_terms: boolean }) =>
@@ -84,7 +84,7 @@ export const signIn = {
 	phoneCode: (body: { handle: string; code: string; accept_terms: boolean }) =>
 		request<SignedIn>('/auth/login/phone/code', { method: 'POST', body }),
 
-	resendPhoneCode: (body: { handle: string; channel: PhoneChannel }) =>
+	resendPhoneCode: (body: { handle: string }) =>
 		request<{ phone: PhoneChallenge }>('/auth/login/phone/resend', { method: 'POST', body }),
 
 	forgotPassword: (body: { request: string; email: string; language: string }) =>

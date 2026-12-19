@@ -4,9 +4,9 @@
     "language": "Language",
     "theme": "Switch theme",
     "logo": "{name} logo",
-    "loading": "Loading the page",
     "help": "Need help?",
-    "account": "Account"
+    "account": "Account",
+    "home": "{name}: home"
   },
   "legal": {
     "terms": "Terms of service",
