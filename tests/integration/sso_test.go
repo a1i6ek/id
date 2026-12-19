@@ -255,7 +255,7 @@ type ssoResult struct {
 }
 
 func (r ssoResult) failed() (string, bool) {
-	if strings.HasPrefix(r.landed.String(), testAccountURL+"/error") {
+	if strings.HasPrefix(r.landed.String(), testSignInURL+"/error") {
 		return r.landed.Query().Get("reason"), true
 	}
 	return "", false

@@ -2,7 +2,7 @@
 title: 'Admin API: settings and administrators'
 description: Endpoints for the activity log, the organisation, sign-in providers, login flows, languages, and the super admin's settings and administrators.
 section: reference
-order: 6
+order: 7
 icon: ri-settings-3-line
 ---
 

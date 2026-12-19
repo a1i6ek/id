@@ -82,8 +82,8 @@ export function lifetimeLabel(seconds: number): string {
 }
 
 /** The icon an API is drawn with: the server's own two have theirs. */
-export function apiIcon(api: { system: '' | 'admin' | 'account' }): string {
+export function apiIcon(api: { system: '' | 'admin' | 'my' }): string {
 	if (api.system === 'admin') return 'ri-shield-keyhole-line';
-	if (api.system === 'account') return 'ri-user-settings-line';
+	if (api.system === 'my') return 'ri-user-settings-line';
 	return 'ri-code-box-line';
 }

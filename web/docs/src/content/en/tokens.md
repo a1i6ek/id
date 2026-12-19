@@ -72,7 +72,7 @@ Keep the verifier, `state` and `nonce` where the callback can find them (the ser
 ### 2. Send the browser to the authorization endpoint
 
 ```http
-GET https://id.example.com/oauth2/authorize
+GET https://auth.example.com/oauth2/authorize
   ?response_type=code
   &client_id=shop-web
   &redirect_uri=https%3A%2F%2Fshop.example.com%2Fcallback
@@ -102,7 +102,7 @@ The person signs in on the sign-in pages (with whatever the application's login 
 
 ```http
 HTTP/1.1 302 Found
-Location: https://shop.example.com/callback?code=Sp1…&state=…&iss=https%3A%2F%2Fid.example.com
+Location: https://shop.example.com/callback?code=Sp1…&state=…&iss=https%3A%2F%2Fauth.example.com
 ```
 
 Check that `state` is yours and `iss` is the issuer. A refusal comes back as `?error=access_denied&state=…`.
@@ -115,7 +115,7 @@ Check that `state` is yours and `iss` is the issuer. A refusal comes back as `?e
 A `web` application should push its request from its server (RFC 9126), authenticated, and send the browser with a handle only:
 
 ```bash
-curl -s https://id.example.com/oauth2/par \
+curl -s https://auth.example.com/oauth2/par \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d response_type=code -d redirect_uri="$REDIRECT_URI" \
   -d scope="openid profile email" -d state="$STATE" -d nonce="$NONCE" \
@@ -134,7 +134,7 @@ Within two minutes, at the token endpoint. A code is used once: a second use rev
 
 ```bash
 # A web application with a client secret
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d grant_type=authorization_code \
   -d code="$CODE" \
@@ -144,7 +144,7 @@ curl -s https://id.example.com/oauth2/token \
 
 ```bash
 # An SPA, a mobile or a desktop app: no secret, only its client_id
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -d grant_type=authorization_code -d client_id="$CLIENT_ID" \
   -d code="$CODE" -d redirect_uri="$REDIRECT_URI" -d code_verifier="$CODE_VERIFIER"
 ```
@@ -161,7 +161,7 @@ A service with no person behind it — a backend job, a payment service, an agen
 ### With a client secret
 
 ```bash
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d grant_type=client_credentials \
   -d resource=https://orders.example.com \
@@ -186,7 +186,7 @@ The default for a machine: the admin panel makes its key pair and you keep the p
 | Claim        | Value                                   |
 | ------------ | --------------------------------------- |
 | `iss`, `sub` | The client ID                           |
-| `aud`        | The issuer, `https://id.example.com`    |
+| `aud`        | The issuer, `https://auth.example.com`  |
 | `exp`        | At most five minutes ahead              |
 | `jti`        | Unique: each assertion is accepted once |
 | `iat`        | Optional                                |
@@ -194,7 +194,7 @@ The default for a machine: the admin panel makes its key pair and you keep the p
 Signed with ES256, PS256 or RS256 (RSA keys of 2048 to 4096 bits), with the key's `kid` in the header. Then:
 
 ```bash
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -d grant_type=client_credentials \
   -d resource=urn:id:admin-api \
   -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer \
@@ -220,7 +220,7 @@ A request authenticates one way only: a secret _or_ an assertion, never both.
 For a TV or a terminal with no browser (RFC 8628). The application is a `desktop` one.
 
 ```bash
-curl -s https://id.example.com/oauth2/device_authorization \
+curl -s https://auth.example.com/oauth2/device_authorization \
   -d client_id="$CLIENT_ID" -d scope="openid profile offline_access"
 ```
 
@@ -228,8 +228,8 @@ curl -s https://id.example.com/oauth2/device_authorization \
 {
 	"device_code": "GmRhm…",
 	"user_code": "WDJB-MJHT",
-	"verification_uri": "https://id.example.com/device",
-	"verification_uri_complete": "https://id.example.com/device?user_code=WDJB-MJHT",
+	"verification_uri": "https://auth.example.com/device",
+	"verification_uri_complete": "https://auth.example.com/device?user_code=WDJB-MJHT",
 	"expires_in": 300,
 	"interval": 5
 }
@@ -238,7 +238,7 @@ curl -s https://id.example.com/oauth2/device_authorization \
 Show the person `user_code` and `verification_uri` (or a QR code of `verification_uri_complete`), then poll every `interval` seconds:
 
 ```bash
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -d grant_type=urn:ietf:params:oauth:grant-type:device_code \
   -d device_code="$DEVICE_CODE" -d client_id="$CLIENT_ID"
 ```
@@ -250,7 +250,7 @@ Until the person allows it, the answer is `{"error":"authorization_pending"}`; `
 With `offline_access` granted, the token answer carries a refresh token. Each refresh **rotates** it: use the new one next time.
 
 ```bash
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d grant_type=refresh_token -d refresh_token="$REFRESH_TOKEN"
 ```
@@ -262,7 +262,7 @@ A refresh token used twice revokes its whole family — every token descended fr
 A service handed a person's token can trade it for a token to another API, acting for the same person (RFC 8693). It may only where an administrator has added a rule on that API (APIs → the API → Token exchange).
 
 ```bash
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
   -d subject_token="$USER_ACCESS_TOKEN" \
@@ -278,14 +278,14 @@ Send the access token as a bearer token. It is the only scheme accepted.
 
 ```bash
 curl -s https://orders.example.com/orders -H "Authorization: Bearer $ACCESS_TOKEN"
-curl -s https://id.example.com/oauth2/userinfo -H "Authorization: Bearer $ACCESS_TOKEN"
+curl -s https://auth.example.com/oauth2/userinfo -H "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
 An access token is a JWT (`typ: at+jwt`) whose claims say who and what:
 
 ```json
 {
-	"iss": "https://id.example.com",
+	"iss": "https://auth.example.com",
 	"sub": "4b2f8f0e-6d5c-4a8e-9a57-1d2f5f0b9c11",
 	"aud": "https://orders.example.com",
 	"azp": "shop-web",
@@ -303,7 +303,7 @@ An access token is a JWT (`typ: at+jwt`) whose claims say who and what:
 ## Revoking a token
 
 ```bash
-curl -s https://id.example.com/oauth2/revoke \
+curl -s https://auth.example.com/oauth2/revoke \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d token="$REFRESH_TOKEN" -d token_type_hint=refresh_token
 ```

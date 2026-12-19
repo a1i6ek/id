@@ -72,7 +72,7 @@ const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
 ### 2. Отправьте браузер на endpoint авторизации {#2-send-the-browser-to-the-authorization-endpoint}
 
 ```http
-GET https://id.example.com/oauth2/authorize
+GET https://auth.example.com/oauth2/authorize
   ?response_type=code
   &client_id=shop-web
   &redirect_uri=https%3A%2F%2Fshop.example.com%2Fcallback
@@ -102,7 +102,7 @@ GET https://id.example.com/oauth2/authorize
 
 ```http
 HTTP/1.1 302 Found
-Location: https://shop.example.com/callback?code=Sp1…&state=…&iss=https%3A%2F%2Fid.example.com
+Location: https://shop.example.com/callback?code=Sp1…&state=…&iss=https%3A%2F%2Fauth.example.com
 ```
 
 Проверьте, что `state` ваш, а `iss` — это issuer. Отказ возвращается как `?error=access_denied&state=…`.
@@ -115,7 +115,7 @@ Location: https://shop.example.com/callback?code=Sp1…&state=…&iss=https%3A%2
 Приложению `web` стоит отправлять запрос со своего сервера (RFC 9126), с аутентификацией, а браузер направлять только с handle:
 
 ```bash
-curl -s https://id.example.com/oauth2/par \
+curl -s https://auth.example.com/oauth2/par \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d response_type=code -d redirect_uri="$REDIRECT_URI" \
   -d scope="openid profile email" -d state="$STATE" -d nonce="$NONCE" \
@@ -134,7 +134,7 @@ curl -s https://id.example.com/oauth2/par \
 
 ```bash
 # Web-приложение с client secret
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d grant_type=authorization_code \
   -d code="$CODE" \
@@ -144,7 +144,7 @@ curl -s https://id.example.com/oauth2/token \
 
 ```bash
 # SPA, мобильное или desktop-приложение: без секрета, только client_id
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -d grant_type=authorization_code -d client_id="$CLIENT_ID" \
   -d code="$CODE" -d redirect_uri="$REDIRECT_URI" -d code_verifier="$CODE_VERIFIER"
 ```
@@ -161,7 +161,7 @@ curl -s https://id.example.com/oauth2/token \
 ### С client secret
 
 ```bash
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d grant_type=client_credentials \
   -d resource=https://orders.example.com \
@@ -186,7 +186,7 @@ curl -s https://id.example.com/oauth2/token \
 | Claim        | Значение                                          |
 | ------------ | ------------------------------------------------- |
 | `iss`, `sub` | Client ID                                         |
-| `aud`        | Issuer, `https://id.example.com`                  |
+| `aud`        | Issuer, `https://auth.example.com`                |
 | `exp`        | Не более чем на пять минут вперёд                 |
 | `jti`        | Уникальный: каждый assertion принимается один раз |
 | `iat`        | Необязательно                                     |
@@ -194,7 +194,7 @@ curl -s https://id.example.com/oauth2/token \
 Подпись ES256, PS256 или RS256 (ключи RSA от 2048 до 4096 бит), с `kid` ключа в заголовке. Затем:
 
 ```bash
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -d grant_type=client_credentials \
   -d resource=urn:id:admin-api \
   -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer \
@@ -220,7 +220,7 @@ assertion, err := token.SignedString(privateKey)
 Для телевизора или терминала без браузера (RFC 8628). Приложение — `desktop`.
 
 ```bash
-curl -s https://id.example.com/oauth2/device_authorization \
+curl -s https://auth.example.com/oauth2/device_authorization \
   -d client_id="$CLIENT_ID" -d scope="openid profile offline_access"
 ```
 
@@ -228,8 +228,8 @@ curl -s https://id.example.com/oauth2/device_authorization \
 {
 	"device_code": "GmRhm…",
 	"user_code": "WDJB-MJHT",
-	"verification_uri": "https://id.example.com/device",
-	"verification_uri_complete": "https://id.example.com/device?user_code=WDJB-MJHT",
+	"verification_uri": "https://auth.example.com/device",
+	"verification_uri_complete": "https://auth.example.com/device?user_code=WDJB-MJHT",
 	"expires_in": 300,
 	"interval": 5
 }
@@ -238,7 +238,7 @@ curl -s https://id.example.com/oauth2/device_authorization \
 Покажите человеку `user_code` и `verification_uri` (или QR-код `verification_uri_complete`) и опрашивайте каждые `interval` секунд:
 
 ```bash
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -d grant_type=urn:ietf:params:oauth:grant-type:device_code \
   -d device_code="$DEVICE_CODE" -d client_id="$CLIENT_ID"
 ```
@@ -250,7 +250,7 @@ curl -s https://id.example.com/oauth2/token \
 Если выдан `offline_access`, ответ содержит refresh token. Каждое обновление **меняет** его: в следующий раз используйте новый.
 
 ```bash
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d grant_type=refresh_token -d refresh_token="$REFRESH_TOKEN"
 ```
@@ -262,7 +262,7 @@ Refresh token, использованный дважды, отзывает вс�
 Сервис, получивший токен человека, может обменять его на токен к другому API, действуя от имени того же человека (RFC 8693). Это возможно, только если администратор добавил правило для этого API (APIs → API → Token exchange).
 
 ```bash
-curl -s https://id.example.com/oauth2/token \
+curl -s https://auth.example.com/oauth2/token \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
   -d subject_token="$USER_ACCESS_TOKEN" \
@@ -278,14 +278,14 @@ curl -s https://id.example.com/oauth2/token \
 
 ```bash
 curl -s https://orders.example.com/orders -H "Authorization: Bearer $ACCESS_TOKEN"
-curl -s https://id.example.com/oauth2/userinfo -H "Authorization: Bearer $ACCESS_TOKEN"
+curl -s https://auth.example.com/oauth2/userinfo -H "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
 Access token — это JWT (`typ: at+jwt`), claims которого говорят, кто и что:
 
 ```json
 {
-	"iss": "https://id.example.com",
+	"iss": "https://auth.example.com",
 	"sub": "4b2f8f0e-6d5c-4a8e-9a57-1d2f5f0b9c11",
 	"aud": "https://orders.example.com",
 	"azp": "shop-web",
@@ -303,7 +303,7 @@ Access token — это JWT (`typ: at+jwt`), claims которого говор�
 ## Отзыв токена {#revoking-a-token}
 
 ```bash
-curl -s https://id.example.com/oauth2/revoke \
+curl -s https://auth.example.com/oauth2/revoke \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d token="$REFRESH_TOKEN" -d token_type_hint=refresh_token
 ```

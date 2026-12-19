@@ -36,7 +36,7 @@ icon: ri-apps-2-line
 
 | Настройка      | Откуда                                                                                               |
 | -------------- | ---------------------------------------------------------------------------------------------------- |
-| Issuer         | `https://id.example.com`, ровно как в токенах; остальное находится через discovery                   |
+| Issuer         | `https://auth.example.com`, ровно как в токенах; остальное находится через discovery                 |
 | Client ID      | **Applications** → приложение                                                                        |
 | Redirect URI   | Один из его **Redirect URIs** с собственной схемой приложения, куда возвращается вход в браузере     |
 | Scopes         | Разрешённые ему scopes или меньше                                                                    |
@@ -101,7 +101,7 @@ import AuthenticationServices
 func signIn(presenting context: ASWebAuthenticationPresentationContextProviding) async throws -> Tokens {
     let pkce = PKCE()
     let state = UUID().uuidString
-    var url = URLComponents(string: "https://id.example.com/oauth2/authorize")!
+    var url = URLComponents(string: "https://auth.example.com/oauth2/authorize")!
     url.queryItems = [
         .init(name: "client_id", value: clientID),
         .init(name: "redirect_uri", value: "com.example.shop:/callback"),
@@ -122,7 +122,7 @@ func signIn(presenting context: ASWebAuthenticationPresentationContextProviding)
 
     let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
     guard items.first(where: { $0.name == "state" })?.value == state,
-          items.first(where: { $0.name == "iss" })?.value == "https://id.example.com",
+          items.first(where: { $0.name == "iss" })?.value == "https://auth.example.com",
           let code = items.first(where: { $0.name == "code" })?.value
     else { throw SignInError.refused(items.first(where: { $0.name == "error" })?.value) }
 
@@ -130,7 +130,7 @@ func signIn(presenting context: ASWebAuthenticationPresentationContextProviding)
 }
 ```
 
-На Android то же делает [AppAuth for Android](https://github.com/openid/AppAuth-Android) через Custom Tab: укажите в его конфигурации `https://id.example.com/.well-known/openid-configuration` и зарегистрируйте схему перенаправления плейсхолдером манифеста `appAuthRedirectScheme`. Перед обменом кода проверьте `state` и `iss`, как выше.
+На Android то же делает [AppAuth for Android](https://github.com/openid/AppAuth-Android) через Custom Tab: укажите в его конфигурации `https://auth.example.com/.well-known/openid-configuration` и зарегистрируйте схему перенаправления плейсхолдером манифеста `appAuthRedirectScheme`. Перед обменом кода проверьте `state` и `iss`, как выше.
 
 ## Вход на экранах приложения {#own-screens}
 
@@ -329,7 +329,7 @@ suspend fun freshAccessToken(): String = refreshing.withLock {
 Отзовите refresh-токен ([Отзыв токена](/ru/tokens#revoking-a-token)) и удалите то, что хранит приложение. Отзыв завершает весь вход, и сессия исчезает со страницы аккаунта человека.
 
 ```bash
-curl -s https://id.example.com/oauth2/revoke \
+curl -s https://auth.example.com/oauth2/revoke \
   -d token=REFRESH_TOKEN \
   -d token_type_hint=refresh_token \
   -d client_id=CLIENT_ID
@@ -342,4 +342,4 @@ curl -s https://id.example.com/oauth2/revoke \
 - На экранах приложения: **App attestation** проработала в `monitor` достаточно, чтобы `native_attestations_total` показала, что настоящие сборки проходят, затем `required`; отпечаток ключа подписи Play указан.
 - Токены — в Keychain или Keystore, обновления отправляются по одному.
 - Выход отзывает refresh-токен.
-- Все запросы идут на `https://id.example.com` по TLS; не отключайте проверку сертификатов ни в одной выпускаемой сборке.
+- Все запросы идут на `https://auth.example.com` по TLS; не отключайте проверку сертификатов ни в одной выпускаемой сборке.

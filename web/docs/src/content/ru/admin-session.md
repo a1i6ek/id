@@ -2,7 +2,7 @@
 title: 'Admin API: настройка и ваш аккаунт'
 description: Endpoints API администрирования для первого администратора, входа, собственного аккаунта вошедшего администратора, вторых факторов и сессий.
 section: reference
-order: 3
+order: 4
 icon: ri-admin-line
 ---
 

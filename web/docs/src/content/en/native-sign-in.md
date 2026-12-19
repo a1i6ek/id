@@ -30,7 +30,7 @@ To change what the app offers, change its flow — or the flow itself on **Login
 ## Starting
 
 ```bash
-curl -s https://id.example.com/api/v1/native/start \
+curl -s https://auth.example.com/api/v1/native/start \
   -H 'Content-Type: application/json' \
   -d '{
     "client_id": "…",
@@ -65,7 +65,7 @@ curl -s https://id.example.com/api/v1/native/start \
 			"name": "Google",
 			"kind": "google",
 			"app_tokens": true,
-			"browser_url": "https://id.example.com/oauth2/social/google/start?request=…"
+			"browser_url": "https://auth.example.com/oauth2/social/google/start?request=…"
 		}
 	],
 	"app_nonce": "5f1c…"
@@ -93,7 +93,7 @@ Set it under **Settings** → **Sign-in** → **Native sign-in** (a **native** a
 Each start takes a new challenge. Ask for one with the app's client ID:
 
 ```bash
-curl -s https://id.example.com/api/v1/native/challenge \
+curl -s https://auth.example.com/api/v1/native/challenge \
   -H 'Content-Type: application/json' \
   -d '{ "client_id": "…" }'
 ```
@@ -130,44 +130,43 @@ Attestation covers the start: every later call names the sign-in by the handle t
 
 Every call that may finish the sign-in answers `200` with a `status`:
 
-| `status`                   | What the app does                                                                                  |
-| -------------------------- | -------------------------------------------------------------------------------------------------- |
-| `authorized`               | Exchange `code` at `POST /oauth2/token`; check `state` and `iss` first                             |
-| `second_factor`            | Ask for a second factor, naming the sign-in by `second_factor` ([below](#two-step-verification))   |
-| `agreements`               | Show `agreements.terms_url` and `agreements.privacy_url`, then [answer](#agreements-and-consent)   |
-| `consent`                  | Show `consent.scopes`, then [answer](#agreements-and-consent)                                      |
-| `refused`                  | Stop: `error` and `error_description` are what a redirect would have carried (`access_denied`)     |
-| `password_change_required` | Set a new password with `reset_token` at `POST /api/v1/account/reset-password`, then sign in again |
+| `status`                   | What the app does                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `authorized`               | Exchange `code` at `POST /oauth2/token`; check `state` and `iss` first                           |
+| `second_factor`            | Ask for a second factor, naming the sign-in by `second_factor` ([below](#two-step-verification)) |
+| `agreements`               | Show `agreements.terms_url` and `agreements.privacy_url`, then [answer](#agreements-and-consent) |
+| `consent`                  | Show `consent.scopes`, then [answer](#agreements-and-consent)                                    |
+| `refused`                  | Stop: `error` and `error_description` are what a redirect would have carried (`access_denied`)   |
+| `password_change_required` | Set a new password with `reset_token` at `POST /api/v1/auth/reset-password`, then sign in again  |
 
 ```json
-{ "status": "authorized", "code": "…", "state": "…", "iss": "https://id.example.com" }
+{ "status": "authorized", "code": "…", "state": "…", "iss": "https://auth.example.com" }
 ```
 
 A refusal before that — a wrong password, a code that expired — is a problem, as on the sign-in page ([Conventions](/en/conventions)): `invalid_credentials`, `code_invalid`, `password_not_offered` for a way in the flow does not offer, and `native_sign_in_off` once the application may no longer sign in natively.
 
 ## Ways in
 
-| Way in             | Calls                                                                                                             |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Password           | `POST /api/v1/native/password` with `request`, `email`, `password`                                                |
-| Create an account  | `POST /api/v1/native/register` with `request`, `email`, `password`, `first_name`, `last_name`, `accept_terms`     |
-| Forgotten password | `POST /api/v1/native/forgot-password` with `request`, `email`, `language`                                         |
-| Emailed code       | `POST /api/v1/native/email` with `request`, `email`; then `POST /api/v1/native/email/code`                        |
-|                    | Another code: `POST /api/v1/native/email/resend` with `handle`                                                    |
-| Phone code         | `POST /api/v1/native/phone` with `request`, `phone`, `channel`; then `POST /api/v1/native/phone/code`             |
-|                    | Another code: `POST /api/v1/native/phone/resend` with `handle`, `channel`                                         |
-| Passkey            | `POST /api/v1/native/passkey` with `request`; then `POST /api/v1/native/passkey/finish` with `handle`, `response` |
-| A provider's SDK   | `POST /api/v1/native/social/:slug` with `request`, `id_token` ([below](#social-providers))                        |
+| Way in             | Calls                                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Password           | `POST /api/v1/native/password` with `request`, `email`, `password`                                                    |
+| Create an account  | `POST /api/v1/native/register` with `request`, `email`, `password`, `first_name`, `last_name`, `accept_terms`         |
+| Forgotten password | `POST /api/v1/native/forgot-password` with `request`, `email`, `language`                                             |
+| A code, one field  | `POST /api/v1/native/login/start` with `request`, `identifier` (a number or an address), `channel` for a number       |
+|                    | An address: `POST /api/v1/native/email/code`; another code: `POST /api/v1/native/email/resend` with `handle`          |
+|                    | A number: `POST /api/v1/native/phone/code`; another code: `POST /api/v1/native/phone/resend` with `handle`, `channel` |
+| Passkey            | `POST /api/v1/native/passkey` with `request`; then `POST /api/v1/native/passkey/finish` with `handle`, `response`     |
+| A provider's SDK   | `POST /api/v1/native/social/:slug` with `request`, `id_token` ([below](#social-providers))                            |
 
 The code calls take the `handle` their start answered, the `code` typed, and `accept_terms` for an account the code makes. They answer, and are throttled, exactly as the sign-in page's: a code goes to any address or number, whether or not it has an account, and the account is looked up only once the code is proved.
 
 ```bash
-curl -s https://id.example.com/api/v1/native/password \
+curl -s https://auth.example.com/api/v1/native/password \
   -H 'Content-Type: application/json' \
   -d '{"request": "…", "email": "ada@example.com", "password": "…"}'
 ```
 
-The forgotten-password call emails a link to the reset page. To finish the reset in the app instead, have the app open that link (a universal link or app link to `/reset-password`) and call `GET /api/v1/account/reset-password` with `token` in the query to check it and `POST /api/v1/account/reset-password` with `token` and `password` to set it; then sign in again.
+The forgotten-password call emails a link to the reset page. To finish the reset in the app instead, have the app open that link (a universal link or app link to `/reset-password`) and call `GET /api/v1/auth/reset-password` with `token` in the query to check it and `POST /api/v1/auth/reset-password` with `token` and `password` to set it; then sign in again.
 
 ## Social providers
 
@@ -178,7 +177,7 @@ Two ways, for each provider listed in `providers`:
 **With the provider's own SDK**, where `app_tokens` is true (Google, Apple, Telegram). Pass `app_nonce` to the SDK as its nonce, then hand the ID token it gives over:
 
 ```bash
-curl -s https://id.example.com/api/v1/native/social/google \
+curl -s https://auth.example.com/api/v1/native/social/google \
   -H 'Content-Type: application/json' \
   -d '{"request": "…", "id_token": "eyJ…"}'
 ```

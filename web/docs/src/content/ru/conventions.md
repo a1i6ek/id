@@ -8,10 +8,10 @@ icon: ri-list-check-2
 
 ## Запросы
 
-- **Тела — JSON.** API аккаунта и администрирования принимают изменение (`POST`, `PUT`, `PATCH`, `DELETE` с телом) только как `Content-Type: application/json`; иначе ответ `415 unsupported_body`. Исключение — файлы: логотип загружается собственными байтами.
+- **Тела — JSON.** Auth API, My API и API администрирования принимают изменение (`POST`, `PUT`, `PATCH`, `DELETE` с телом) только как `Content-Type: application/json`; иначе ответ `415 unsupported_body`. Исключение — файлы: логотип загружается собственными байтами.
 - **Провайдер принимает формы.** `/oauth2/token`, `/oauth2/par`, `/oauth2/revoke`, `/oauth2/introspect` и `/oauth2/device_authorization` принимают `application/x-www-form-urlencoded`, как требует OAuth 2.0. `/oauth2/register` принимает JSON.
-- **Cookie или токен.** API с cookie оценивает запрос по cookie сессии либо по `Authorization: Bearer <token>`, если он передан. Учитывается только схема `Bearer`.
-- **Изменения — только со своего origin.** Запрос с cookie, несущий заголовок `Origin`, должен нести origin самого приложения (приложения входа для API аккаунта, панели для API администрирования), иначе ответ `403 cross_origin`. Запрос без `Origin` (скрипт, `curl`) или с bearer-токеном этому правилу не подчиняется.
+- **Cookie или токен.** Auth API оценивает запрос только по cookie сессии; API администрирования — по cookie сессии либо по `Authorization: Bearer <token>`, если он передан; My API — только по bearer-токену. Учитывается только схема `Bearer`.
+- **Изменения — только со своего origin.** Запрос с cookie, несущий заголовок `Origin`, должен нести origin самого приложения (страниц входа для auth API, панели для API администрирования), иначе ответ `403 cross_origin`. Запрос без `Origin` (скрипт, `curl`) или с bearer-токеном этому правилу не подчиняется. Приложение аккаунта применяет то же правило к своим страницам, прежде чем добавить токен.
 
 ## Коды статуса
 
@@ -31,11 +31,11 @@ icon: ri-list-check-2
 
 ## Problem details {#problem-details}
 
-API аккаунта и администрирования отвечают на каждую ошибку объектом problem details (RFC 9457), `Content-Type: application/problem+json`:
+Auth API, My API и API администрирования отвечают на каждую ошибку объектом problem details (RFC 9457), `Content-Type: application/problem+json`:
 
 ```json
 {
-	"type": "https://id.example.com/problems/user_not_found",
+	"type": "https://auth.example.com/problems/user_not_found",
 	"title": "Not Found",
 	"status": 404,
 	"detail": "There is no such user.",

@@ -39,9 +39,12 @@ import (
 type liveServer struct {
 	t   *testing.T
 	url string
-	// root is the server's address: the issuer of its tokens.
-	root string
-	mail *mailbox
+	// root is the auth API's address: the issuer of its tokens. my and
+	// admin are the My API's and the admin API's.
+	root  string
+	my    string
+	admin string
+	mail  *mailbox
 	// store is the server's own, for a test that checks what it keeps.
 	store *store.Store
 	// cache is the Redis the server reads through, or nil when the tests
@@ -53,8 +56,8 @@ type liveServer struct {
 	provider *services.Provider
 }
 
-// testAccountURL is where the provider sends browsers to sign in.
-const testAccountURL = apptest.AccountURL
+// testSignInURL is where the provider sends browsers to sign in.
+const testSignInURL = apptest.SignInURL
 
 // mailbox keeps what the server would have emailed.
 type mailbox struct {
@@ -95,7 +98,7 @@ func (m *mailbox) wait(t *testing.T, to string) mail.Message {
 func linkIn(t *testing.T, body, page string) *url.URL {
 	t.Helper()
 
-	at := strings.Index(body, testAccountURL+page)
+	at := strings.Index(body, testSignInURL+page)
 	if at < 0 {
 		t.Fatalf("no %s link in the message:\n%s", page, body)
 	}
@@ -151,7 +154,7 @@ func (s *liveServer) replica() *liveServer {
 	}, false)
 }
 
-// startNode serves every API on one listener (apptest.Start). The issuer is
+// startNode serves each API on a listener of its own (apptest.Start). The issuer is
 // the server's address unless one is given. The first node seeds the database the way the server does on a fresh
 // installation.
 func startNode(t *testing.T, db *gorm.DB, dbCfg config.DB, shared *cache.Redis, mailer *mailbox, issuer string, change func(*config.Config), first bool) *liveServer {
@@ -163,7 +166,7 @@ func startNode(t *testing.T, db *gorm.DB, dbCfg config.DB, shared *cache.Redis, 
 	})
 
 	return &liveServer{
-		t: t, url: server.Root + "/api/v1/admin", root: server.Root,
+		t: t, url: server.Admin + "/api/v1/admin", root: server.Root, my: server.My, admin: server.Admin,
 		mail: mailer, store: server.Store, cache: server.Cache, db: server.DB, cfg: server.Config,
 		provider: server.Provider,
 	}

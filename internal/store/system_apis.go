@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -10,20 +11,33 @@ import (
 	"github.com/a1i6ek/id/internal/model"
 )
 
-func (s *Store) EnsureSystemAPIs(ctx context.Context) error {
-	var admin *model.API
+// MyApplication is what the built-in my application follows from the
+// configuration on every start: where the account app is, and its secret.
+type MyApplication struct {
+	// URL is the account app's origin (ID_MY_URL).
+	URL string
+	// Secret is the account app's client secret (ID_MY_CLIENT_SECRET); ""
+	// leaves the one it has.
+	Secret string
+}
+
+// EnsureSystemAPIs makes the server's own APIs and applications: the admin
+// API with admin-cli, and the My API with the account app's application.
+func (s *Store) EnsureSystemAPIs(ctx context.Context, my MyApplication) error {
+	apis := map[string]*model.API{}
 
 	for _, want := range model.SystemAPIs() {
 		api, err := s.ensureSystemAPI(ctx, want)
 		if err != nil {
 			return err
 		}
-		if api.System == model.SystemAdminAPI {
-			admin = api
-		}
+		apis[api.System] = api
 	}
 
-	return s.forgetting(ctx, s.ensureAdminCLI(ctx, admin), cache.Grants)
+	if err := s.ensureAdminCLI(ctx, apis[model.SystemAdminAPI]); err != nil {
+		return s.forgetting(ctx, err, cache.Grants)
+	}
+	return s.forgetting(ctx, s.ensureMyApplication(ctx, apis[model.SystemMyAPI], my), cache.Grants)
 }
 
 func (s *Store) ensureSystemAPI(ctx context.Context, want model.API) (*model.API, error) {
@@ -120,4 +134,45 @@ func (s *Store) ensureAdminCLI(ctx context.Context, admin *model.API) error {
 
 	s.forget(ctx, cache.Clients)
 	return nil
+}
+
+// ensureMyApplication makes the account app's application, or brings it in
+// line with the configuration: its redirects follow ID_MY_URL and its secret
+// ID_MY_CLIENT_SECRET, so a deployment changes them in one place.
+func (s *Store) ensureMyApplication(ctx context.Context, api *model.API, my MyApplication) error {
+	now := time.Now()
+
+	app, err := s.ApplicationByClientID(ctx, model.MyClientID)
+	switch {
+	case errors.Is(err, ErrNotFound):
+		made := model.NewMyApplication(my.URL)
+		if my.Secret != "" {
+			made.UseSecret(my.Secret, now)
+		}
+		if err := s.CreateApplication(ctx, &made); err != nil {
+			return err
+		}
+		app = &made
+	case err != nil:
+		return err
+	default:
+		changed := app.FollowMyURL(my.URL)
+		if my.Secret != "" && app.UseSecret(my.Secret, now) {
+			changed = true
+		}
+		if changed {
+			if err := s.SaveApplication(ctx, app); err != nil {
+				return err
+			}
+		}
+	}
+	s.forget(ctx, cache.Clients)
+
+	// The account app does everything the My API offers, on every start:
+	// taking a scope from it would only break the account pages.
+	scopes := make([]uuid.UUID, 0, len(api.Scopes))
+	for _, scope := range api.Scopes {
+		scopes = append(scopes, scope.ID)
+	}
+	return s.AuthorizeApplicationAPI(ctx, app.ID, api.ID, scopes)
 }

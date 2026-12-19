@@ -41,7 +41,7 @@ func accountOf(t *testing.T, s *liveServer, subject string) (socialAccount, int6
 func signedIn(t *testing.T, b *browser, start string) {
 	t.Helper()
 
-	if landed := through(t, b, start); strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if landed := through(t, b, start); strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Fatalf("the sign-in failed: %s (%s)", landed.Query().Get("error_description"), landed.Query().Get("reason"))
 	}
 	if status := b.account(http.MethodGet, "/me", nil, nil); status != http.StatusOK {
@@ -53,7 +53,7 @@ func refused(t *testing.T, b *browser, start, reason string) {
 	t.Helper()
 
 	landed := through(t, b, start)
-	if !strings.HasPrefix(landed.String(), testAccountURL+"/error") || landed.Query().Get("reason") != reason {
+	if !strings.HasPrefix(landed.String(), testSignInURL+"/error") || landed.Query().Get("reason") != reason {
 		t.Fatalf("the sign-in landed at %s, want the error page with %s", landed, reason)
 	}
 }

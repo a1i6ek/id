@@ -17,8 +17,10 @@ func TestThePagesKnowThePasswordLengths(t *testing.T) {
 		pattern string
 		want    int
 	}{
-		{"../../web/id/src/lib/constants.ts", `passwordMin: (\d+)`, model.MinUserPasswordLength},
-		{"../../web/id/src/lib/constants.ts", `passwordMax: (\d+)`, model.MaxPasswordLength},
+		{"../../web/auth/src/lib/constants.ts", `passwordMin: (\d+)`, model.MinUserPasswordLength},
+		{"../../web/auth/src/lib/constants.ts", `passwordMax: (\d+)`, model.MaxPasswordLength},
+		{"../../web/my/src/lib/constants.ts", `passwordMin: (\d+)`, model.MinUserPasswordLength},
+		{"../../web/my/src/lib/constants.ts", `passwordMax: (\d+)`, model.MaxPasswordLength},
 		{"../../web/admin/src/lib/constants.ts", `MIN_ADMIN_PASSWORD = (\d+)`, model.MinAdminPasswordLength},
 		{"../../web/admin/src/lib/constants.ts", `MIN_USER_PASSWORD = (\d+)`, model.MinUserPasswordLength},
 	}

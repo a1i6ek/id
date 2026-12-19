@@ -177,7 +177,7 @@ func TestLiveResetEmailIsInTheReadersLanguage(t *testing.T) {
 	if german.Subject != "Passwort zurücksetzen" || !strings.Contains(german.Body, "Wählen Sie hier") {
 		t.Errorf("the email to a German reader = %q / %q, want it in German", german.Subject, german.Body)
 	}
-	if !strings.Contains(german.Body, testAccountURL+"/reset-password?") {
+	if !strings.Contains(german.Body, testSignInURL+"/reset-password?") {
 		t.Errorf("the German email has no link: %q", german.Body)
 	}
 
@@ -191,7 +191,7 @@ func TestLiveResetEmailIsInTheReadersLanguage(t *testing.T) {
 func (s *liveServer) publicInto(path string, out any) int {
 	s.t.Helper()
 
-	res, err := http.Get(s.root + "/api/v1/account" + path)
+	res, err := http.Get(s.root + "/api/v1/auth" + path)
 	if err != nil {
 		s.t.Fatal(err)
 	}

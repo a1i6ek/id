@@ -38,12 +38,17 @@ func TestLiveABlockedUserIsFrozen(t *testing.T) {
 	// Again: nothing more happens, and it is not an error.
 	f.super.must(http.StatusNoContent, http.MethodPut, block, nil, nil)
 
+	// The account app's token ends with the block, and the sign-in pages,
+	// where the app sends the browser next, say why.
 	var told problemAnswer
-	if status := signedIn.account(http.MethodGet, "/me", nil, &told); status != http.StatusForbidden || told.Code != "account_blocked" {
+	if status := signedIn.account(http.MethodGet, "/me", nil, &told); status != http.StatusUnauthorized || told.Code != "my_token_refused" {
+		t.Errorf("the account app's /me = %d %q, want 401 my_token_refused", status, told.Code)
+	}
+	if status := signedIn.signInPage(http.MethodGet, "/me", nil, &told); status != http.StatusForbidden || told.Code != "account_blocked" {
 		t.Errorf("the signed-in browser's /me = %d %q, want 403 account_blocked", status, told.Code)
 	}
 	// Said once: the cookie is gone, so the browser can sign somebody else in.
-	if status := signedIn.account(http.MethodGet, "/me", nil, nil); status != http.StatusUnauthorized {
+	if status := signedIn.signInPage(http.MethodGet, "/me", nil, nil); status != http.StatusUnauthorized {
 		t.Errorf("/me after being told = %d, want 401", status)
 	}
 

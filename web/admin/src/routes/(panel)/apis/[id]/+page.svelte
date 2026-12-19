@@ -80,7 +80,7 @@
 		<Note>
 			{api.system === 'admin'
 				? 'This is the server’s own admin API. Its scopes are the admin permissions: allow an application some of them — such as admin-cli — and its client credentials token can call the matching admin routes.'
-				: 'This is the server’s own account API. An application allowed its scopes can call a signed-in user’s account routes with that user’s access token.'}
+				: 'This is the server’s own My API: each person’s own account. The account app is allowed it; another application allowed its scopes can call a signed-in person’s account routes with that person’s access token.'}
 			Its identifier and scopes are the server’s, and it cannot be deleted.
 		</Note>
 	{/if}

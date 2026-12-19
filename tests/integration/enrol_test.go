@@ -1,9 +1,7 @@
 package integration
 
 import (
-	"bytes"
 	"encoding/json"
-	"io"
 	"net/http"
 	"net/url"
 	"slices"
@@ -46,28 +44,11 @@ type enrolled struct {
 func (b *browser) accountWith(method, path string, body any, header http.Header, out any) (int, http.Header) {
 	b.t.Helper()
 
-	encoded, _ := json.Marshal(body)
-	req, err := http.NewRequest(method, b.s.root+"/api/v1/account"+path, bytes.NewReader(encoded))
-	if err != nil {
-		b.t.Fatal(err)
-	}
-	req.Header.Set("Content-Type", "application/json")
-	for key, values := range header {
-		req.Header[key] = values
-	}
-
-	res, err := b.http.Do(req)
-	if err != nil {
-		b.t.Fatal(err)
-	}
-	defer res.Body.Close()
-
-	raw, _ := io.ReadAll(res.Body)
+	status, headers, raw := b.send(method, path, body, header)
 	if out != nil {
 		_ = json.Unmarshal(raw, out)
 	}
-
-	return res.StatusCode, res.Header
+	return status, headers
 }
 
 // signInAs signs b in with a password, for the sign-in under way named by

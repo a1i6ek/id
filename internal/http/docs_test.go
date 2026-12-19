@@ -21,7 +21,7 @@ var docsLanguages = []string{"en", "ru"}
 // and so does an endpoint the docs name that no router serves.
 func TestEveryRouteIsDocumented(t *testing.T) {
 	var routes []string
-	for _, engine := range []*gin.Engine{testEngine(), testAdminEngine()} {
+	for _, engine := range []*gin.Engine{testEngine(), testMyEngine(testConfig("http://localhost:5173", "http://localhost:5176", "http://localhost:5174")), testAdminEngine(testConfig("http://localhost:5173", "http://localhost:5176", "http://localhost:5174"))} {
 		for _, route := range engine.Routes() {
 			routes = append(routes, route.Method+" "+route.Path)
 		}

@@ -212,7 +212,7 @@ func TestIDTokenClaimsHoldsATokenToItsProvider(t *testing.T) {
 // query parameter anyone can write: it may only ever name a page of the
 // account app, never another site, by any of the spellings browsers accept.
 func TestAccountLandingStaysOnTheAccountApp(t *testing.T) {
-	s := &Service{accountURL: "https://id.example"}
+	s := &Service{signInURL: "https://id.example"}
 
 	tests := []struct {
 		name string

@@ -255,6 +255,10 @@ export function lines(text: string): string[] {
 
 export const ADMIN_CLI = 'admin-cli';
 
+/** The applications the server makes and keeps: admin-cli and the account app's client. They can
+    be turned off, never deleted (the server's model.Application.IsBuiltIn). */
+export const BUILT_IN = new Set([ADMIN_CLI, 'my']);
+
 /** A redirect URI's scheme when it is the app's own (a reverse domain name, so
     with a dot, which https and Expo Go's exp never have), else ''. */
 export function privateUseScheme(uri: string): string {

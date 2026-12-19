@@ -36,7 +36,7 @@ The app keeps its own settings, in its own project, as most apps with sign-in sc
 
 | Setting          | Where it comes from                                                                                  |
 | ---------------- | ---------------------------------------------------------------------------------------------------- |
-| The issuer       | `https://id.example.com`, exactly as tokens name it; everything else is found from its discovery     |
+| The issuer       | `https://auth.example.com`, exactly as tokens name it; everything else is found from its discovery   |
 | The client ID    | **Applications** → the app                                                                           |
 | The redirect URI | One of its **Redirect URIs** with the app's own scheme, for a sign-in in the browser to come back to |
 | The scopes       | Its allowed scopes, or fewer                                                                         |
@@ -101,7 +101,7 @@ import AuthenticationServices
 func signIn(presenting context: ASWebAuthenticationPresentationContextProviding) async throws -> Tokens {
     let pkce = PKCE()
     let state = UUID().uuidString
-    var url = URLComponents(string: "https://id.example.com/oauth2/authorize")!
+    var url = URLComponents(string: "https://auth.example.com/oauth2/authorize")!
     url.queryItems = [
         .init(name: "client_id", value: clientID),
         .init(name: "redirect_uri", value: "com.example.shop:/callback"),
@@ -122,7 +122,7 @@ func signIn(presenting context: ASWebAuthenticationPresentationContextProviding)
 
     let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
     guard items.first(where: { $0.name == "state" })?.value == state,
-          items.first(where: { $0.name == "iss" })?.value == "https://id.example.com",
+          items.first(where: { $0.name == "iss" })?.value == "https://auth.example.com",
           let code = items.first(where: { $0.name == "code" })?.value
     else { throw SignInError.refused(items.first(where: { $0.name == "error" })?.value) }
 
@@ -130,7 +130,7 @@ func signIn(presenting context: ASWebAuthenticationPresentationContextProviding)
 }
 ```
 
-On Android, [AppAuth for Android](https://github.com/openid/AppAuth-Android) does the same with a Custom Tab: point its service configuration at `https://id.example.com/.well-known/openid-configuration`, and register the redirect scheme with its `appAuthRedirectScheme` manifest placeholder. Check `state` and `iss` as above before exchanging the code.
+On Android, [AppAuth for Android](https://github.com/openid/AppAuth-Android) does the same with a Custom Tab: point its service configuration at `https://auth.example.com/.well-known/openid-configuration`, and register the redirect scheme with its `appAuthRedirectScheme` manifest placeholder. Check `state` and `iss` as above before exchanging the code.
 
 ## Signing in on the app's own screens {#own-screens}
 
@@ -329,7 +329,7 @@ suspend fun freshAccessToken(): String = refreshing.withLock {
 Revoke the refresh token ([Revoking a token](/en/tokens#revoking-a-token)), then delete what the app keeps. Revoking it ends its whole sign-in, and the session disappears from the person's account page.
 
 ```bash
-curl -s https://id.example.com/oauth2/revoke \
+curl -s https://auth.example.com/oauth2/revoke \
   -d token=REFRESH_TOKEN \
   -d token_type_hint=refresh_token \
   -d client_id=CLIENT_ID
@@ -342,4 +342,4 @@ curl -s https://id.example.com/oauth2/revoke \
 - On the app's own screens: **App attestation** has run on `monitor` long enough for `native_attestations_total` to show real builds passing, then `required`; the Play app signing key's fingerprint is listed.
 - Tokens are in the Keychain or Keystore, and refreshes are sent one at a time.
 - Sign-out revokes the refresh token.
-- Every request goes to `https://id.example.com` over TLS; don't disable certificate checks in any build that ships.
+- Every request goes to `https://auth.example.com` over TLS; don't disable certificate checks in any build that ships.

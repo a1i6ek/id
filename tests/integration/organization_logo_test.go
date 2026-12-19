@@ -100,11 +100,11 @@ func TestLiveOrganizationLogo(t *testing.T) {
 			LogoURL string `json:"logo_url"`
 		} `json:"organization"`
 	}
-	res, body = fetch(t, http.DefaultClient, s.root+"/api/v1/account/organization")
+	res, body = fetch(t, http.DefaultClient, s.root+"/api/v1/auth/organization")
 	if err := json.Unmarshal(body, &public); err != nil || res.StatusCode != http.StatusOK {
 		t.Fatalf("public organization = %d %s", res.StatusCode, body)
 	}
-	if want := "/api/v1/account/organization/logo?v=" + version; public.Organization.LogoURL != want {
+	if want := "/api/v1/auth/organization/logo?v=" + version; public.Organization.LogoURL != want {
 		t.Errorf("public logo = %q, want %q", public.Organization.LogoURL, want)
 	}
 
@@ -118,7 +118,7 @@ func TestLiveOrganizationLogo(t *testing.T) {
 	}
 
 	// A browser that already has this version is told so without the bytes.
-	revalidate, err := http.NewRequest(http.MethodGet, s.root+"/api/v1/account/organization/logo", nil)
+	revalidate, err := http.NewRequest(http.MethodGet, s.root+"/api/v1/auth/organization/logo", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,7 +137,7 @@ func TestLiveOrganizationLogo(t *testing.T) {
 	}
 
 	// Asked for by an old version, it is checked again rather than kept.
-	if res, _ := fetch(t, http.DefaultClient, s.root+"/api/v1/account/organization/logo?v=old"); res.Header.Get("Cache-Control") != "no-cache" {
+	if res, _ := fetch(t, http.DefaultClient, s.root+"/api/v1/auth/organization/logo?v=old"); res.Header.Get("Cache-Control") != "no-cache" {
 		t.Errorf("an old version's Cache-Control = %q, want no-cache", res.Header.Get("Cache-Control"))
 	}
 
@@ -148,7 +148,7 @@ func TestLiveOrganizationLogo(t *testing.T) {
 	if replaced.Organization.LogoVersion == version || replaced.Organization.LogoVersion == "" {
 		t.Errorf("the replacement's version = %q, want a new one", replaced.Organization.LogoVersion)
 	}
-	if _, body := fetch(t, http.DefaultClient, s.root+"/api/v1/account/organization/logo"); !bytes.Equal(body, replacement) {
+	if _, body := fetch(t, http.DefaultClient, s.root+"/api/v1/auth/organization/logo"); !bytes.Equal(body, replacement) {
 		t.Errorf("after replacing, the logo is %d bytes, want the replacement", len(body))
 	}
 	version = replaced.Organization.LogoVersion
@@ -209,7 +209,7 @@ func TestLiveOrganizationLogo(t *testing.T) {
 	if removed.Organization.LogoVersion != "" {
 		t.Errorf("after removing the version = %q, want none", removed.Organization.LogoVersion)
 	}
-	if res, _ := fetch(t, http.DefaultClient, s.root+"/api/v1/account/organization/logo"); res.StatusCode != http.StatusNotFound {
+	if res, _ := fetch(t, http.DefaultClient, s.root+"/api/v1/auth/organization/logo"); res.StatusCode != http.StatusNotFound {
 		t.Errorf("the removed logo = %d, want 404", res.StatusCode)
 	}
 

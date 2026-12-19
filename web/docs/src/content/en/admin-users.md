@@ -2,7 +2,7 @@
 title: 'Admin API: users and roles'
 description: Endpoints for users, their fields, sessions and blocking, user roles and who holds them.
 section: reference
-order: 4
+order: 5
 icon: ri-team-line
 ---
 

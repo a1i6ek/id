@@ -121,7 +121,7 @@ Then the access token, the ID token and `/oauth2/userinfo` carry
 
 ```bash
 # Ask for them
-open "https://id.example.com/oauth2/authorize?response_type=code&client_id=shop-3f9a1c&scope=openid%20roles&…"
+open "https://auth.example.com/oauth2/authorize?response_type=code&client_id=shop-3f9a1c&scope=openid%20roles&…"
 ```
 
 ```ts

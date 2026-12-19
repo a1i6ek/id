@@ -19,8 +19,8 @@ An API (a resource server) is registered in the admin panel under **APIs**, with
 Refuse the token if any of these fails:
 
 1. **The header:** `typ` is `at+jwt` (an ID token is `JWT`, and is never an access token); `alg` is the one the API signs with (RS256 unless changed) — never `none`.
-2. **The signature,** by the key `kid` names in `https://id.example.com/.well-known/jwks.json`. Fetch the set again only for a `kid` you do not hold, at most once a minute.
-3. **`iss`** is exactly `https://id.example.com`.
+2. **The signature,** by the key `kid` names in `https://auth.example.com/.well-known/jwks.json`. Fetch the set again only for a `kid` you do not hold, at most once a minute.
+3. **`iss`** is exactly `https://auth.example.com`.
 4. **`aud`** holds the API's own identifier.
 5. **`exp`** is in the future (allow a minute of clock skew at most), and `iat` is not.
 6. **`scope`** holds what the route needs.
@@ -30,7 +30,7 @@ Refuse the token if any of these fails:
 // Node, with jose
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
-const issuer = 'https://id.example.com';
+const issuer = 'https://auth.example.com';
 const keys = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`));
 
 export async function verify(token: string, scope: string) {
@@ -71,7 +71,7 @@ Each API's **Overview** in the admin panel gives its audience, issuer and JWKS U
 Make a `web` or `machine` application for the API's backend and list it under the API's **Token introspection** (`PUT /api/v1/admin/apis/:id/introspectors`). Then:
 
 ```bash
-curl -s https://id.example.com/oauth2/introspect \
+curl -s https://auth.example.com/oauth2/introspect \
   -u "$API_CLIENT_ID:$API_CLIENT_SECRET" \
   -d token="$ACCESS_TOKEN"
 ```
@@ -79,7 +79,7 @@ curl -s https://id.example.com/oauth2/introspect \
 ```json
 {
 	"active": true,
-	"iss": "https://id.example.com",
+	"iss": "https://auth.example.com",
 	"sub": "4b2f8f0e-6d5c-4a8e-9a57-1d2f5f0b9c11",
 	"aud": ["https://orders.example.com"],
 	"client_id": "shop-3f9a1c",

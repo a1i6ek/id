@@ -218,15 +218,15 @@ func (s *Service) SecondFactorLanding(result *SocialResult) string {
 		values.Set("next", result.Next)
 	}
 
-	return authreq.WithQuery(s.accountURL+authreq.PageSecondFactor, values)
+	return authreq.WithQuery(s.signInURL+authreq.PageSecondFactor, values)
 }
 
 func (s *Service) accountLanding(next string) string {
 	if safePath(next) {
-		return s.accountURL + next
+		return s.signInURL + next
 	}
 
-	return s.accountURL + "/"
+	return s.signInURL + "/"
 }
 
 // safePath reports whether `next` is a path on the account app only, by the
@@ -249,7 +249,7 @@ func safePath(next string) bool {
 
 func (s *Service) SocialErrorPage(err error) string {
 	if errors.Is(err, authreq.ErrAccountBlocked) {
-		return s.accountURL + authreq.PageBlocked
+		return s.signInURL + authreq.PageBlocked
 	}
 
 	reason := authreq.ErrSocialUpstream
@@ -269,7 +269,7 @@ func (s *Service) SocialErrorPage(err error) string {
 		description = reason.Code
 	}
 
-	return authreq.WithQuery(s.accountURL+authreq.PageError, url.Values{
+	return authreq.WithQuery(s.signInURL+authreq.PageError, url.Values{
 		"error":             {socialErrorCode},
 		"reason":            {reason.Code},
 		"error_description": {description},

@@ -121,7 +121,7 @@ curl -s -X DELETE https://admin.example.com/api/v1/admin/users/$USER_ID/role-map
 
 ```bash
 # Запросить их
-open "https://id.example.com/oauth2/authorize?response_type=code&client_id=shop-3f9a1c&scope=openid%20roles&…"
+open "https://auth.example.com/oauth2/authorize?response_type=code&client_id=shop-3f9a1c&scope=openid%20roles&…"
 ```
 
 ```ts

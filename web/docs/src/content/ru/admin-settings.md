@@ -2,7 +2,7 @@
 title: 'Admin API: настройки и администраторы'
 description: Endpoints для журнала событий, организации, провайдеров входа, сценариев входа, языков, а также настроек и администраторов супер-админа.
 section: reference
-order: 6
+order: 7
 icon: ri-settings-3-line
 ---
 

@@ -9,7 +9,7 @@ icon: ri-terminal-box-line
 Программа, управляющая сервером, — синхронизация с HR-системой, скрипт подготовки учётных записей, инструмент поддержки — не должна входить как человек. Она получает собственное **приложение `machine`**, ей разрешается **Admin API** с нужными правами в виде scopes, и она запрашивает токен через `client_credentials`.
 
 ```text
-Программа → POST https://id.example.com/oauth2/token        (client_credentials, resource=urn:id:admin-api)
+Программа → POST https://auth.example.com/oauth2/token        (client_credentials, resource=urn:id:admin-api)
           ← access token, 15 минут, scopes = её права
 Программа → GET  https://admin.example.com/api/v1/admin/…   (Authorization: Bearer …)
 ```
@@ -48,7 +48,7 @@ curl -s -X PUT https://admin.example.com/api/v1/admin/applications/$APP_ID/apis/
 ## 3. Получите токен
 
 ```bash
-TOKEN=$(curl -s https://id.example.com/oauth2/token \
+TOKEN=$(curl -s https://auth.example.com/oauth2/token \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d grant_type=client_credentials \
   -d resource=urn:id:admin-api \
@@ -119,7 +119,7 @@ func main() {
 	config := clientcredentials.Config{
 		ClientID:       "hr-sync-3f9a1c",
 		ClientSecret:   "…",
-		TokenURL:       "https://id.example.com/oauth2/token",
+		TokenURL:       "https://auth.example.com/oauth2/token",
 		Scopes:         []string{"users.read"},
 		EndpointParams: map[string][]string{"resource": {"urn:id:admin-api"}},
 	}
@@ -139,7 +139,7 @@ func main() {
 ### На TypeScript
 
 ```ts
-const issuer = 'https://id.example.com';
+const issuer = 'https://auth.example.com';
 const admin = 'https://admin.example.com/api/v1/admin';
 
 async function token(): Promise<string> {

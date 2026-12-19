@@ -54,8 +54,8 @@ func TestLiveEmailedCodeFinishesASignIn(t *testing.T) {
 	}
 
 	var held signedIn
-	if status := b.account(http.MethodPost, "/login/email", map[string]string{
-		"email": "ada@example.com",
+	if status := b.account(http.MethodPost, "/login/start", map[string]string{
+		"identifier": "ada@example.com",
 	}, &held); status != http.StatusOK {
 		t.Fatalf("asking for a code = %d, want 200", status)
 	}
@@ -118,8 +118,8 @@ func TestLiveEmailedCodeFinishesASignIn(t *testing.T) {
 	// An address nobody has: the same answer, and its code makes the account.
 	stranger := s.browser()
 	var asked signedIn
-	if status := stranger.account(http.MethodPost, "/login/email", map[string]string{
-		"email": "new@example.com",
+	if status := stranger.account(http.MethodPost, "/login/start", map[string]string{
+		"identifier": "new@example.com",
 	}, &asked); status != http.StatusOK || asked.Code == nil {
 		t.Fatalf("asking for a code for a new address = %d %+v, want one", status, asked)
 	}
@@ -168,7 +168,7 @@ func TestLiveEmailedCodeRunsOutOfGuesses(t *testing.T) {
 		} `json:"code"`
 	}
 	b := s.browser()
-	b.account(http.MethodPost, "/login/email", map[string]string{"email": "grace@example.com"}, &held)
+	b.account(http.MethodPost, "/login/start", map[string]string{"identifier": "grace@example.com"}, &held)
 	if held.Code == nil {
 		t.Fatal("no code was asked for")
 	}

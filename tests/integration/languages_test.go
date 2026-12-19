@@ -38,7 +38,7 @@ func (l languageList) find(code string) *languageBody {
 func (s *liveServer) public(path string, out any) int {
 	s.t.Helper()
 
-	res, err := http.Get(s.root + "/api/v1/account" + path)
+	res, err := http.Get(s.root + "/api/v1/auth" + path)
 	if err != nil {
 		s.t.Fatal(err)
 	}

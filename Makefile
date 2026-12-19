@@ -6,7 +6,7 @@ SHELL         := bash
 .DELETE_ON_ERROR:
 MAKEFLAGS     += --no-print-directory
 
-APPS    := admin id docs
+APPS    := admin auth my docs
 # Not ./...: that walks into web/*/node_modules.
 PKGS    := . ./cmd/... ./internal/... ./i18n/... ./tests/...
 GO_DIRS := cmd internal i18n tests layers_test.go
@@ -44,18 +44,18 @@ tidy: ## Tidy go.mod and go.sum
 
 ## Run
 
-dev: ## Start the API and the apps with hot reload, as .env.local says — http://localhost:5173, :5174, docs :5175
+dev: ## Start the API and the apps with hot reload, as .env.local says — auth :5173, my :5176, admin :5174, docs :5175
 	@scripts/start.sh dev
 
 start: ## Start the API and the apps from production builds — `make start env=dev` for hot reload
 	@scripts/start.sh $(or $(env),prod)
 
-run: ## Start only the API — :8080
+run: ## Start only the API — auth :8080, my :8081, admin :8082
 	go run ./cmd/id
 
 ## Build
 
-build: build-api build-web ## Build the API and both apps
+build: build-api build-web ## Build the API and every app
 
 build-api: ## Build the API into bin/id
 	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$(VERSION)" -o bin/id ./cmd/id

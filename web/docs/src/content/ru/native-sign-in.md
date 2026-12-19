@@ -30,7 +30,7 @@ icon: ri-smartphone-line
 ## Начало {#starting}
 
 ```bash
-curl -s https://id.example.com/api/v1/native/start \
+curl -s https://auth.example.com/api/v1/native/start \
   -H 'Content-Type: application/json' \
   -d '{
     "client_id": "…",
@@ -65,7 +65,7 @@ curl -s https://id.example.com/api/v1/native/start \
 			"name": "Google",
 			"kind": "google",
 			"app_tokens": true,
-			"browser_url": "https://id.example.com/oauth2/social/google/start?request=…"
+			"browser_url": "https://auth.example.com/oauth2/social/google/start?request=…"
 		}
 	],
 	"app_nonce": "5f1c…"
@@ -93,7 +93,7 @@ curl -s https://id.example.com/api/v1/native/start \
 Каждое начало входа берёт новый вызов (challenge). Запросите его по идентификатору клиента приложения:
 
 ```bash
-curl -s https://id.example.com/api/v1/native/challenge \
+curl -s https://auth.example.com/api/v1/native/challenge \
   -H 'Content-Type: application/json' \
   -d '{ "client_id": "…" }'
 ```
@@ -137,37 +137,36 @@ curl -s https://id.example.com/api/v1/native/challenge \
 | `agreements`               | Показывает `agreements.terms_url` и `agreements.privacy_url`, затем [отвечает](#agreements-and-consent) |
 | `consent`                  | Показывает `consent.scopes`, затем [отвечает](#agreements-and-consent)                                  |
 | `refused`                  | Останавливается: `error` и `error_description` — то, что принесло бы перенаправление (`access_denied`)  |
-| `password_change_required` | Задаёт новый пароль с `reset_token` в `POST /api/v1/account/reset-password` и входит снова              |
+| `password_change_required` | Задаёт новый пароль с `reset_token` в `POST /api/v1/auth/reset-password` и входит снова                 |
 
 ```json
-{ "status": "authorized", "code": "…", "state": "…", "iss": "https://id.example.com" }
+{ "status": "authorized", "code": "…", "state": "…", "iss": "https://auth.example.com" }
 ```
 
 Отказ раньше этого — неверный пароль, истёкший код — это проблема, как на странице входа ([Соглашения](/ru/conventions)): `invalid_credentials`, `code_invalid`, `password_not_offered` для способа, которого нет в сценарии, и `native_sign_in_off`, когда приложению больше нельзя входить на своих экранах.
 
 ## Способы входа {#ways-in}
 
-| Способ          | Вызовы                                                                                                       |
-| --------------- | ------------------------------------------------------------------------------------------------------------ |
-| Пароль          | `POST /api/v1/native/password` с `request`, `email`, `password`                                              |
-| Создать аккаунт | `POST /api/v1/native/register` с `request`, `email`, `password`, `first_name`, `last_name`, `accept_terms`   |
-| Забытый пароль  | `POST /api/v1/native/forgot-password` с `request`, `email`, `language`                                       |
-| Код по почте    | `POST /api/v1/native/email` с `request`, `email`; затем `POST /api/v1/native/email/code`                     |
-|                 | Ещё один код: `POST /api/v1/native/email/resend` с `handle`                                                  |
-| Код по телефону | `POST /api/v1/native/phone` с `request`, `phone`, `channel`; затем `POST /api/v1/native/phone/code`          |
-|                 | Ещё один код: `POST /api/v1/native/phone/resend` с `handle`, `channel`                                       |
-| Ключ доступа    | `POST /api/v1/native/passkey` с `request`; затем `POST /api/v1/native/passkey/finish` с `handle`, `response` |
-| SDK провайдера  | `POST /api/v1/native/social/:slug` с `request`, `id_token` ([ниже](#social-providers))                       |
+| Способ          | Вызовы                                                                                                          |
+| --------------- | --------------------------------------------------------------------------------------------------------------- |
+| Пароль          | `POST /api/v1/native/password` с `request`, `email`, `password`                                                 |
+| Создать аккаунт | `POST /api/v1/native/register` с `request`, `email`, `password`, `first_name`, `last_name`, `accept_terms`      |
+| Забытый пароль  | `POST /api/v1/native/forgot-password` с `request`, `email`, `language`                                          |
+| Код, одно поле  | `POST /api/v1/native/login/start` с `request`, `identifier` (номер или адрес), `channel` для номера             |
+|                 | Адрес: `POST /api/v1/native/email/code`; ещё один код: `POST /api/v1/native/email/resend` с `handle`            |
+|                 | Номер: `POST /api/v1/native/phone/code`; ещё один код: `POST /api/v1/native/phone/resend` с `handle`, `channel` |
+| Ключ доступа    | `POST /api/v1/native/passkey` с `request`; затем `POST /api/v1/native/passkey/finish` с `handle`, `response`    |
+| SDK провайдера  | `POST /api/v1/native/social/:slug` с `request`, `id_token` ([ниже](#social-providers))                          |
 
 Вызовы с кодом принимают `handle`, который вернуло начало, введённый `code` и `accept_terms` для аккаунта, который создаёт код. Они отвечают и ограничиваются так же, как на странице входа: код уходит на любой адрес или номер, есть у него аккаунт или нет, а аккаунт ищется только после проверки кода.
 
 ```bash
-curl -s https://id.example.com/api/v1/native/password \
+curl -s https://auth.example.com/api/v1/native/password \
   -H 'Content-Type: application/json' \
   -d '{"request": "…", "email": "ada@example.com", "password": "…"}'
 ```
 
-Вызов забытого пароля отправляет по почте ссылку на страницу сброса. Чтобы завершить сброс в приложении, пусть приложение открывает эту ссылку (universal link или app link на `/reset-password`) и вызывает `GET /api/v1/account/reset-password` с `token` в запросе для проверки и `POST /api/v1/account/reset-password` с `token` и `password`, чтобы задать пароль; затем входит снова.
+Вызов забытого пароля отправляет по почте ссылку на страницу сброса. Чтобы завершить сброс в приложении, пусть приложение открывает эту ссылку (universal link или app link на `/reset-password`) и вызывает `GET /api/v1/auth/reset-password` с `token` в запросе для проверки и `POST /api/v1/auth/reset-password` с `token` и `password`, чтобы задать пароль; затем входит снова.
 
 ## Социальные сети {#social-providers}
 
@@ -178,7 +177,7 @@ curl -s https://id.example.com/api/v1/native/password \
 **Через SDK самого провайдера**, где `app_tokens` истинно (Google, Apple, Telegram). Передайте `app_nonce` в SDK как nonce, затем отдайте полученный ID-токен:
 
 ```bash
-curl -s https://id.example.com/api/v1/native/social/google \
+curl -s https://auth.example.com/api/v1/native/social/google \
   -H 'Content-Type: application/json' \
   -d '{"request": "…", "id_token": "eyJ…"}'
 ```

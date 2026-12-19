@@ -1,0 +1,348 @@
+// The admin site: managing users, applications, APIs and every setting
+// (/api/v1/admin), on ID_ADMIN_ADDR, called by the admin panel.
+
+package http
+
+import (
+	"log/slog"
+	"strings"
+
+	auth "github.com/a1i6ek/id/internal/admin"
+
+	"github.com/gin-gonic/gin"
+
+	"github.com/a1i6ek/id/internal/cache"
+	"github.com/a1i6ek/id/internal/config"
+	"github.com/a1i6ek/id/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/http/admin/activity"
+	"github.com/a1i6ek/id/internal/http/admin/adminauth"
+	"github.com/a1i6ek/id/internal/http/admin/adminroles"
+	"github.com/a1i6ek/id/internal/http/admin/admins"
+	"github.com/a1i6ek/id/internal/http/admin/apis"
+	"github.com/a1i6ek/id/internal/http/admin/applications"
+	"github.com/a1i6ek/id/internal/http/admin/fields"
+	"github.com/a1i6ek/id/internal/http/admin/flows"
+	"github.com/a1i6ek/id/internal/http/admin/keys"
+	"github.com/a1i6ek/id/internal/http/admin/languages"
+	"github.com/a1i6ek/id/internal/http/admin/mailsettings"
+	"github.com/a1i6ek/id/internal/http/admin/mfa"
+	"github.com/a1i6ek/id/internal/http/admin/organization"
+	"github.com/a1i6ek/id/internal/http/admin/otp"
+	"github.com/a1i6ek/id/internal/http/admin/phonesettings"
+	"github.com/a1i6ek/id/internal/http/admin/roles"
+	"github.com/a1i6ek/id/internal/http/admin/setup"
+	"github.com/a1i6ek/id/internal/http/admin/social"
+	"github.com/a1i6ek/id/internal/http/admin/sso"
+	"github.com/a1i6ek/id/internal/http/admin/users"
+	"github.com/a1i6ek/id/internal/http/admin/usersessions"
+	"github.com/a1i6ek/id/internal/http/audit"
+	"github.com/a1i6ek/id/internal/http/auth/phonehook"
+	"github.com/a1i6ek/id/internal/http/csrf"
+	"github.com/a1i6ek/id/internal/http/ratelimit"
+	"github.com/a1i6ek/id/internal/http/services"
+	"github.com/a1i6ek/id/internal/http/session"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/passkey"
+	"github.com/a1i6ek/id/internal/phone"
+	"github.com/a1i6ek/id/internal/store"
+)
+
+func newAdmin(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog.Logger, provider *services.Provider, shared *cache.Redis) (*gin.Engine, error) {
+	r, err := engine(cfg, log, "admin", cfg.AdminURL)
+	if err != nil {
+		return nil, err
+	}
+
+	passkeys, err := passkey.RelyingParty("", cfg.AdminURL)
+	if err != nil {
+		return nil, err
+	}
+
+	service := auth.New(st, sealer, log, adminIssuer(cfg.AdminURL), passkeys)
+	service.UseBreachCheck(provider.SignIn.PasswordBreached)
+	recorder := audit.New(st, log)
+
+	r.Use(session.CookieMode(cfg.SecureAdminCookies))
+
+	registerAdminRoutes(r, service, provider, log, adminHandlers{
+		auth:         adminauth.New(adminauth.Deps{Admin: service, Store: st, Audit: recorder, Log: log, SecureCookies: cfg.SecureAdminCookies, Issuer: cfg.Issuer}),
+		mfa:          mfa.New(mfa.Deps{Admin: service, Log: log, SecureCookies: cfg.SecureAdminCookies}),
+		setup:        setup.New(setup.Deps{Store: st, Admin: service, Log: log}),
+		users:        users.New(users.Deps{Store: st, Audit: recorder, Log: log, Breached: provider.SignIn.PasswordBreached}),
+		userSessions: usersessions.New(usersessions.Deps{Store: st, Audit: recorder, Log: log}),
+		fields:       fields.New(fields.Deps{Store: st, Audit: recorder, Log: log}),
+		roles:        roles.New(roles.Deps{Store: st, Audit: recorder, Log: log}),
+		admins:       admins.New(admins.Deps{Store: st, Admin: service, Audit: recorder, Log: log}),
+		adminRoles:   adminroles.New(adminroles.Deps{Store: st, Audit: recorder, Log: log}),
+		applications: applications.New(applications.Deps{Store: st, Sealer: sealer, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
+		organization: organization.New(organization.Deps{Store: st, Audit: recorder, Log: log}),
+		social:       social.New(social.Deps{Store: st, Sealer: sealer, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
+		sso:          sso.New(sso.Deps{Store: st, Sealer: sealer, Federation: provider.Federation, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
+		flows:        flows.New(flows.Deps{Store: st, Audit: recorder, Log: log}),
+		languages:    languages.New(languages.Deps{Store: st, Audit: recorder, Log: log}),
+		mail:         mailsettings.New(mailsettings.Deps{Store: st, Sealer: sealer, Audit: recorder, Log: log}),
+		phone:        phonesettings.New(phonesettings.Deps{Store: st, Sealer: sealer, Gateway: phone.NewGateway(st, sealer, cfg.Phone.TelegramURL, cfg.Phone.WhatsAppURL), CallbackURL: cfg.SignInURL + phonehook.Path, Audit: recorder, Log: log}),
+		otp:          otp.New(otp.Deps{Store: st, Audit: recorder, Log: log}),
+		apis:         apis.New(apis.Deps{Store: st, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
+		activity:     activity.New(activity.Deps{Store: st, Log: log}),
+		keys:         keys.New(keys.Deps{Signing: provider.Signing, Audit: recorder, Log: log}),
+		limit:        ratelimit.New(cfg.RateLimit).Shared(shared.SessionDB(), "admin").Middleware(),
+		csrf:         csrf.New([]string{config.Origin(cfg.AdminURL)}),
+		ready:        ready(provider.OIDC),
+	})
+
+	return r, nil
+}
+
+// adminIssuer is what an administrator's authenticator app lists the panel
+// as: by its address, which tells one installation from another.
+func adminIssuer(adminURL string) string {
+	if host := strings.TrimPrefix(strings.TrimPrefix(config.Origin(adminURL), "https://"), "http://"); host != "" {
+		return "Admin panel (" + host + ")"
+	}
+	return "Admin panel"
+}
+
+type adminHandlers struct {
+	auth         *adminauth.Handler
+	mfa          *mfa.Handler
+	setup        *setup.Handler
+	users        *users.Handler
+	userSessions *usersessions.Handler
+	fields       *fields.Handler
+	roles        *roles.Handler
+	admins       *admins.Handler
+	adminRoles   *adminroles.Handler
+	applications *applications.Handler
+	apis         *apis.Handler
+	organization *organization.Handler
+	social       *social.Handler
+	sso          *sso.Handler
+	flows        *flows.Handler
+	languages    *languages.Handler
+	mail         *mailsettings.Handler
+	phone        *phonesettings.Handler
+	otp          *otp.Handler
+	activity     *activity.Handler
+	keys         *keys.Handler
+	limit        gin.HandlerFunc
+	csrf         gin.HandlerFunc
+	ready        gin.HandlerFunc
+}
+
+func registerAdminRoutes(r *gin.Engine, service *auth.Service, provider *services.Provider, log *slog.Logger, h adminHandlers) {
+	r.GET("/healthz", health)
+	r.GET("/readyz", h.ready)
+
+	// Everything here is called by the admin panel with the administrator's session
+	// cookie, so it only takes changes from the admin panel's origin.
+	v1 := r.Group("/api/v1", h.csrf)
+	{
+		// Setup and sign-in cannot require a session. Setup is refused once any
+		// administrator exists.
+		v1.GET("/admin/setup", h.setup.Status)
+		v1.POST("/admin/setup", h.limit, h.setup.Create)
+		v1.POST("/admin/auth/login", h.limit, h.auth.Login)
+
+		v1.GET("/admin/auth/session", h.auth.State)
+		v1.POST("/admin/auth/mfa", h.limit, h.auth.VerifyMFA)
+		v1.POST("/admin/auth/mfa/passkey", h.limit, h.auth.PasskeyChallenge)
+		v1.POST("/admin/auth/logout", h.auth.Logout)
+
+		setup := v1.Group("/admin/mfa", session.RequireSetup(service))
+		setup.GET("", h.mfa.Status)
+		setup.POST("/totp", h.limit, h.mfa.Begin)
+		setup.POST("/totp/confirm", h.limit, h.mfa.Confirm)
+
+		signedIn := v1.Group("/admin", session.Require(service))
+		signedIn.GET("/me", h.auth.Me)
+		// Any administrator: the header shows the organisation's logo.
+		signedIn.GET("/organization/logo", h.organization.Logo)
+		signedIn.PATCH("/me", h.limit, h.auth.UpdateMe)
+		signedIn.POST("/me/password", h.limit, h.auth.ChangePassword)
+
+		signedIn.DELETE("/mfa/totp", h.limit, h.mfa.Disable)
+		signedIn.POST("/mfa/recovery-codes", h.limit, h.mfa.RecoveryCodes)
+		signedIn.POST("/mfa/passkeys", h.limit, h.mfa.BeginPasskey)
+		signedIn.POST("/mfa/passkeys/finish", h.limit, h.mfa.FinishPasskey)
+		signedIn.DELETE("/mfa/passkeys/:id", h.limit, h.mfa.RemovePasskey)
+		signedIn.GET("/sessions", h.auth.Sessions)
+		signedIn.DELETE("/sessions/:id", h.auth.EndSession)
+		signedIn.DELETE("/sessions", h.auth.EndOtherSessions)
+
+		// Everything below is guarded by the administrator's permissions;
+		// the panel hiding a control is not the check. These routes also
+		// accept an admin API access token whose scopes stand in for roles;
+		// routes about the signed-in person, and super-admin routes, stay
+		// session-only.
+		managed := v1.Group("/admin", session.RequireAny(service, provider.OAuth, log))
+
+		activity := managed.Group("", session.Can(model.PermActivityRead))
+		activity.GET("/overview", h.activity.Overview)
+		activity.GET("/logs", h.activity.Logs)
+		activity.GET("/logs/export", h.activity.Export)
+
+		readUsers := managed.Group("", session.Can(model.PermUsersRead))
+		readUsers.GET("/users", h.users.List)
+		readUsers.GET("/users/:id", h.users.Get)
+		readUsers.GET("/users/:id/roles", h.users.Roles)
+		readUsers.GET("/users/:id/role-mappings", h.users.RoleMappings)
+		readUsers.GET("/user-fields", h.fields.List)
+		readUsers.GET("/user-sessions", h.userSessions.List)
+
+		writeUsers := managed.Group("", session.Can(model.PermUsersWrite))
+		writeUsers.POST("/users", h.users.Create)
+		writeUsers.PATCH("/users/:id", h.users.Update)
+		writeUsers.DELETE("/users/:id", h.users.Delete)
+		writeUsers.DELETE("/users/:id/social-accounts/:identity", h.users.Disconnect)
+		writeUsers.DELETE("/users/:id/two-step", h.users.ResetTwoStep)
+		writeUsers.PUT("/users/:id/block", h.users.Block)
+		writeUsers.DELETE("/users/:id/block", h.users.Unblock)
+		writeUsers.DELETE("/users/:id/sessions", h.userSessions.SignOutUser)
+		writeUsers.DELETE("/user-sessions/:id", h.userSessions.End)
+
+		writeFields := managed.Group("", session.Can(model.PermUserFieldsWrite))
+		writeFields.POST("/user-fields", h.fields.Create)
+		writeFields.PATCH("/user-fields/:id", h.fields.Update)
+		writeFields.DELETE("/user-fields/:id", h.fields.Delete)
+
+		managed.GET("/organization", session.Can(model.PermOrganizationRead), h.organization.Get)
+		managed.PATCH("/organization", session.Can(model.PermOrganizationWrite), h.organization.Update)
+		managed.PUT("/organization/logo", session.Can(model.PermOrganizationWrite), h.organization.SetLogo)
+		managed.DELETE("/organization/logo", session.Can(model.PermOrganizationWrite), h.organization.RemoveLogo)
+
+		readSocial := managed.Group("", session.Can(model.PermSocialRead))
+		readSocial.GET("/social-providers", h.social.List)
+		readSocial.GET("/social-providers/:id", h.social.Get)
+
+		// Reading a secret back takes the permission that could replace
+		// it, and is recorded like a change.
+		writeSocial := managed.Group("", session.Can(model.PermSocialWrite))
+		writeSocial.GET("/social-providers/:id/secret", h.social.Secret)
+		writeSocial.POST("/social-providers", h.social.Create)
+		writeSocial.PATCH("/social-providers/:id", h.social.Update)
+		writeSocial.DELETE("/social-providers/:id", h.social.Delete)
+
+		readSSO := managed.Group("", session.Can(model.PermSSORead))
+		readSSO.GET("/sso-connections", h.sso.List)
+		readSSO.GET("/sso-connections/:id", h.sso.Get)
+		readSSO.GET("/sso-connections/:id/domains", h.sso.Domains)
+
+		writeSSO := managed.Group("", session.Can(model.PermSSOWrite))
+		writeSSO.POST("/sso-connections", h.sso.Create)
+		writeSSO.POST("/sso-connections/test", h.sso.Test)
+		writeSSO.PATCH("/sso-connections/:id", h.sso.Update)
+		writeSSO.DELETE("/sso-connections/:id", h.sso.Delete)
+		writeSSO.POST("/sso-connections/:id/refresh-metadata", h.sso.RefreshMetadata)
+		writeSSO.POST("/sso-connections/:id/domains/:domain/check", h.limit, h.sso.CheckDomain)
+
+		readFlows := managed.Group("", session.Can(model.PermLoginFlowsRead))
+		readFlows.GET("/login-flows", h.flows.List)
+		readFlows.GET("/login-flows/:id", h.flows.Get)
+
+		writeFlows := managed.Group("", session.Can(model.PermLoginFlowsWrite))
+		writeFlows.POST("/login-flows", h.flows.Create)
+		writeFlows.PATCH("/login-flows/:id", h.flows.Update)
+		writeFlows.DELETE("/login-flows/:id", h.flows.Delete)
+
+		readLanguages := managed.Group("", session.Can(model.PermLanguagesRead))
+		readLanguages.GET("/languages", h.languages.List)
+		readLanguages.GET("/languages/:code/translations/:app", h.languages.Translation)
+
+		writeLanguages := managed.Group("", session.Can(model.PermLanguagesWrite))
+		writeLanguages.POST("/languages", h.languages.Create)
+		writeLanguages.PATCH("/languages/:code", h.languages.Update)
+		writeLanguages.DELETE("/languages/:code", h.languages.Delete)
+		writeLanguages.PUT("/languages/:code/translations/:app", h.languages.SaveTranslation)
+
+		// Applications and their roles. Routes only check the administrator
+		// reaches some application; each handler checks the one requested.
+		apps := managed.Group("", session.CanAnywhere(model.PermApplicationsRead))
+		apps.GET("/applications", h.applications.List)
+		apps.GET("/applications/:id", h.applications.Get)
+		apps.PATCH("/applications/:id", h.applications.Update)
+		apps.POST("/applications/:id/secret", h.applications.RotateSecret)
+		apps.DELETE("/applications/:id/secret/previous", h.applications.EndPreviousSecret)
+		apps.GET("/applications/:id/logs", h.applications.Logs)
+		apps.GET("/applications/:id/apis", h.applications.APIAccess)
+		apps.GET("/applications/:id/logout-deliveries", h.applications.LogoutDeliveries)
+		apps.PUT("/applications/:id/apis/:api", h.applications.AuthorizeAPI)
+		apps.DELETE("/applications/:id/apis/:api", h.applications.RevokeAPI)
+		apps.POST("/applications/:id/token-preview", h.applications.TokenPreview)
+
+		registerApps := managed.Group("", session.Can(model.PermApplicationsWrite))
+		registerApps.POST("/applications", h.applications.Create)
+		registerApps.DELETE("/applications/:id", h.applications.Delete)
+
+		// User roles, global and per application. Handlers narrow to the
+		// scopes the administrator reaches and check writes against the
+		// role's scope.
+		roles := managed.Group("", session.CanAnywhere(model.PermUsersRead, model.PermApplicationsRead))
+		roles.GET("/user-roles", h.roles.List)
+		roles.GET("/user-roles/:id", h.roles.Get)
+
+		writeRoles := managed.Group("", session.CanAnywhere(model.PermUserRolesWrite))
+		writeRoles.POST("/user-roles", h.roles.Create)
+		writeRoles.PATCH("/user-roles/:id", h.roles.Update)
+		writeRoles.DELETE("/user-roles/:id", h.roles.Delete)
+
+		assign := managed.Group("", session.CanAnywhere(model.PermRoleAssignmentsWrite))
+		assign.POST("/users/:id/role-mappings", h.users.AssignRoles)
+		assign.DELETE("/users/:id/role-mappings/:role", h.users.UnassignRole)
+
+		readAPIs := managed.Group("", session.CanAnywhere(model.PermAPIsRead, model.PermApplicationsWrite))
+		readAPIs.GET("/apis", h.apis.List)
+		readAPIs.GET("/apis/:id", h.apis.Get)
+		readAPIs.GET("/apis/:id/applications", h.apis.Applications)
+		readAPIs.GET("/apis/:id/introspectors", h.apis.Introspectors)
+		readAPIs.GET("/apis/:id/exchange-rules", h.apis.ExchangeRules)
+
+		// An API's log names every application, visible or not, so it needs
+		// apis.read itself.
+		managed.GET("/apis/:id/logs", session.Can(model.PermAPIsRead), h.apis.Logs)
+
+		writeAPIs := managed.Group("", session.Can(model.PermAPIsWrite))
+		writeAPIs.POST("/apis", h.apis.Create)
+		writeAPIs.PATCH("/apis/:id", h.apis.Update)
+		writeAPIs.DELETE("/apis/:id", h.apis.Delete)
+		writeAPIs.PUT("/apis/:id/introspectors", h.apis.SetIntrospectors)
+		writeAPIs.PUT("/apis/:id/exchange-rules", h.apis.SetExchangeRules)
+
+		// The administrators themselves, and their roles: a super
+		// admin's alone, whatever other roles grant.
+		super := signedIn.Group("", session.RequireSuperAdmin())
+		super.GET("/security", h.admins.Security)
+		super.PATCH("/security", h.admins.UpdateSecurity)
+
+		super.GET("/admins", h.admins.List)
+		super.POST("/admins", h.admins.Create)
+		super.GET("/admins/:id", h.admins.Get)
+		super.PATCH("/admins/:id", h.admins.Update)
+		super.DELETE("/admins/:id", h.admins.Delete)
+		super.DELETE("/admins/:id/mfa", h.admins.ResetMFA)
+
+		super.GET("/mail", h.mail.Get)
+		super.PATCH("/mail", h.mail.Update)
+		super.POST("/mail/test", h.limit, h.mail.Test)
+		super.GET("/mail/content", h.mail.Content)
+		super.PUT("/mail/content/:code", h.mail.SaveContent)
+
+		super.GET("/phone", h.phone.Get)
+		super.PATCH("/phone", h.phone.Update)
+		super.POST("/phone/test", h.limit, h.phone.Test)
+
+		super.GET("/otp", h.otp.Get)
+		super.PATCH("/otp", h.otp.Update)
+
+		super.GET("/signing-keys", h.keys.List)
+		super.POST("/signing-keys/rotate", h.limit, h.keys.Rotate)
+
+		super.GET("/admin-permissions", h.adminRoles.Permissions)
+		super.GET("/admin-roles", h.adminRoles.List)
+		super.POST("/admin-roles", h.adminRoles.Create)
+		super.PATCH("/admin-roles/:id", h.adminRoles.Update)
+		super.DELETE("/admin-roles/:id", h.adminRoles.Delete)
+	}
+
+	r.NoRoute(notFound)
+}

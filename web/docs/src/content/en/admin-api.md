@@ -9,7 +9,7 @@ icon: ri-terminal-box-line
 A program managing the server — an HR sync, a provisioning script, a support tool — should not sign in as a person. It gets its own **`machine` application**, is allowed the **Admin API** with the permissions it needs as scopes, and asks for a token with `client_credentials`.
 
 ```text
-Program → POST https://id.example.com/oauth2/token        (client_credentials, resource=urn:id:admin-api)
+Program → POST https://auth.example.com/oauth2/token        (client_credentials, resource=urn:id:admin-api)
         ← access token, 15 minutes, scopes = its permissions
 Program → GET  https://admin.example.com/api/v1/admin/…   (Authorization: Bearer …)
 ```
@@ -48,7 +48,7 @@ curl -s -X PUT https://admin.example.com/api/v1/admin/applications/$APP_ID/apis/
 ## 3. Get a token
 
 ```bash
-TOKEN=$(curl -s https://id.example.com/oauth2/token \
+TOKEN=$(curl -s https://auth.example.com/oauth2/token \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d grant_type=client_credentials \
   -d resource=urn:id:admin-api \
@@ -119,7 +119,7 @@ func main() {
 	config := clientcredentials.Config{
 		ClientID:       "hr-sync-3f9a1c",
 		ClientSecret:   "…",
-		TokenURL:       "https://id.example.com/oauth2/token",
+		TokenURL:       "https://auth.example.com/oauth2/token",
 		Scopes:         []string{"users.read"},
 		EndpointParams: map[string][]string{"resource": {"urn:id:admin-api"}},
 	}
@@ -139,7 +139,7 @@ func main() {
 ### In TypeScript
 
 ```ts
-const issuer = 'https://id.example.com';
+const issuer = 'https://auth.example.com';
 const admin = 'https://admin.example.com/api/v1/admin';
 
 async function token(): Promise<string> {

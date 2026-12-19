@@ -6,7 +6,7 @@ order: 1
 icon: ri-global-line
 ---
 
-All on the issuer, `https://id.example.com`. These follow their specifications: forms in, JSON out, OAuth errors (`{"error", "error_description"}`) rather than problem details. CORS is open on them, without credentials.
+All on the issuer, `https://auth.example.com`. These follow their specifications: forms in, JSON out, OAuth errors (`{"error", "error_description"}`) rather than problem details. CORS is open on them, without credentials.
 
 ## Discovery and keys
 

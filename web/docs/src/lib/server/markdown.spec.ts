@@ -48,7 +48,7 @@ describe('rendering an article', () => {
 	});
 
 	it('colours a code block it knows, with a copy button in the page language', async () => {
-		const { html } = await render('```bash\ncurl -s https://id.example.com\n```', TEXT.ru);
+		const { html } = await render('```bash\ncurl -s https://auth.example.com\n```', TEXT.ru);
 		expect(html).toContain('<span>Shell</span>');
 		expect(html).toContain('data-copied="Скопировано"');
 		expect(html).toContain('--syntax-token-');

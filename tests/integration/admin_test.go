@@ -410,9 +410,9 @@ func TestLiveOverview(t *testing.T) {
 	var got overviewBody
 	super.must(http.StatusOK, http.MethodGet, "/overview", nil, &got)
 
-	// Two applications: the test's, and admin-cli, which every installation
-	// starts with.
-	if got.Counts["applications"] != 2 || got.Counts["enabled_applications"] != 2 || got.Counts["user_roles"] != 1 || got.Counts["admins"] != 1 {
+	// Three applications: the test's, and admin-cli and the account app,
+	// which every installation starts with.
+	if got.Counts["applications"] != 3 || got.Counts["enabled_applications"] != 3 || got.Counts["user_roles"] != 1 || got.Counts["admins"] != 1 {
 		t.Errorf("counts = %v", got.Counts)
 	}
 	if got.Counts["active_sessions"] != 1 {
@@ -803,7 +803,7 @@ func TestLiveOrganizationSettings(t *testing.T) {
 			TermsURL     string `json:"terms_url"`
 		} `json:"organization"`
 	}
-	getJSON(t, s.root+"/api/v1/account/organization", &public)
+	getJSON(t, s.root+"/api/v1/auth/organization", &public)
 
 	if got := public.Organization; got.Name != "Acme Inc" || got.SupportEmail != "support@acme.example.com" {
 		t.Errorf("the sign-in pages are told %+v, want the saved name and address", got)

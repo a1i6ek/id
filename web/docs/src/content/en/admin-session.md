@@ -2,7 +2,7 @@
 title: 'Admin API: setup and your account'
 description: The admin API's endpoints for the first administrator, signing in, the signed-in administrator's own account, second factors and sessions.
 section: reference
-order: 3
+order: 4
 icon: ri-admin-line
 ---
 

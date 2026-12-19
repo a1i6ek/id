@@ -51,8 +51,8 @@ const (
 )
 
 const (
-	AdminAPIIdentifier   = "urn:" + Slug + ":admin-api"
-	AccountAPIIdentifier = "urn:" + Slug + ":account-api"
+	AdminAPIIdentifier = "urn:" + Slug + ":admin-api"
+	MyAPIIdentifier    = "urn:" + Slug + ":my-api"
 )
 
 const RedisPrefix = Slug + ":"

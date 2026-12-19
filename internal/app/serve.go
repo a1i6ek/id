@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/a1i6ek/id/internal/metrics"
@@ -44,17 +45,19 @@ func newMetricsServer(addr string) *http.Server {
 	return newServer(addr, mux)
 }
 
-// serve runs the server until ctx ends or it fails, then gives the requests
-// under way shutdownGrace to finish.
-func serve(ctx context.Context, log *slog.Logger, server *http.Server) error {
-	log.Info("server listening", "addr", server.Addr)
-
-	failed := make(chan error, 1)
-	go func() {
-		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			failed <- fmt.Errorf("the server: %w", err)
-		}
-	}()
+// serve runs the servers until ctx ends or one of them fails, then gives the
+// requests under way on each shutdownGrace to finish. One API's listener
+// failing stops them all: a server half up is harder to notice than one down.
+func serve(ctx context.Context, log *slog.Logger, servers ...*http.Server) error {
+	failed := make(chan error, len(servers))
+	for _, server := range servers {
+		log.Info("server listening", "addr", server.Addr)
+		go func() {
+			if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				failed <- fmt.Errorf("the server on %s: %w", server.Addr, err)
+			}
+		}()
+	}
 
 	var err error
 	select {
@@ -66,7 +69,11 @@ func serve(ctx context.Context, log *slog.Logger, server *http.Server) error {
 	shutdown, cancel := context.WithTimeout(context.Background(), shutdownGrace)
 	defer cancel()
 
-	_ = server.Shutdown(shutdown)
+	var stopping sync.WaitGroup
+	for _, server := range servers {
+		stopping.Go(func() { _ = server.Shutdown(shutdown) })
+	}
+	stopping.Wait()
 
 	return err
 }

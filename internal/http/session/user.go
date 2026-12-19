@@ -130,7 +130,7 @@ const KnownBrowserCookie = brand.KnownBrowserCookie
 
 // knownBrowserPath is where the person signs in, proves a password or passes
 // a second factor; the cookie is sent nowhere else over plain http.
-const knownBrowserPath = "/api/v1/account"
+const knownBrowserPath = "/api/v1/auth"
 
 func SetKnownBrowser(c *gin.Context, value string, secure bool) {
 	writeKnownBrowser(c, cookie{name: KnownBrowserCookie, path: knownBrowserPath, sameSite: http.SameSiteLaxMode}, value, secure)

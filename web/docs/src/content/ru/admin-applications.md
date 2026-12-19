@@ -2,7 +2,7 @@
 title: 'Admin API: приложения и API'
 description: Endpoints для приложений, их секретов и разрешённых им API, а также для API, их scopes, introspectors и правил обмена токенов.
 section: reference
-order: 5
+order: 6
 icon: ri-apps-line
 ---
 

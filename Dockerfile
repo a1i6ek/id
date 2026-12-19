@@ -22,7 +22,7 @@ RUN apk add --no-cache ca-certificates tzdata && adduser -D -H -u 10001 id
 WORKDIR /app
 COPY --from=build /out/id ./id
 USER 10001:10001
-ENV GIN_MODE=release ID_ADDR=:8080
-# 8080 carries the admin API: never published, only the apps reach it.
-EXPOSE 8080 9464
+ENV GIN_MODE=release ID_AUTH_ADDR=:8080 ID_MY_ADDR=:8081 ID_ADMIN_ADDR=:8082
+# The auth, my and admin APIs: never published, each reached by its app alone.
+EXPOSE 8080 8081 8082 9464
 ENTRYPOINT ["/app/id"]

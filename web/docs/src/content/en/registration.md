@@ -26,14 +26,14 @@ Otherwise the same steps sign in only those who already have an account.
 
 ### By an emailed code
 
-Offered by the default flow, beside a phone number. Sending a code to a new address and proving it makes the account — there is no separate sign-up step:
+Offered by the default flow, beside a phone number, in the same field ([One field](/en/auth-api#one-field)). Sending a code to a new address and proving it makes the account — there is no separate sign-up step:
 
 ```bash
-curl -s https://id.example.com/api/v1/account/login/email \
+curl -s https://auth.example.com/api/v1/auth/login/start \
   -H 'Content-Type: application/json' -c cookies.txt \
-  -d '{"email": "grace@example.com", "request": "'"$HANDLE"'"}'
+  -d '{"identifier": "grace@example.com", "request": "'"$HANDLE"'"}'
 
-curl -s https://id.example.com/api/v1/account/login/code \
+curl -s https://auth.example.com/api/v1/auth/login/code \
   -H 'Content-Type: application/json' -b cookies.txt -c cookies.txt \
   -d '{"handle": "…", "code": "482913", "accept_terms": true}'
 ```
@@ -42,14 +42,14 @@ The code proves the address, so the account starts verified. `accept_terms` is t
 
 ### By a phone number
 
-Also offered by the default flow, once Telegram or WhatsApp is set up on the panel's Phone page. The same with `POST /api/v1/account/login/phone` and `POST /api/v1/account/login/phone/code`. A new number makes an account with a number and no address; the number is kept in E.164 form (`+996555123456`) and starts verified.
+Also offered by the default flow, once Telegram or WhatsApp is set up on the panel's Phone page. The same with the number as `identifier` (and a `channel`) at `POST /api/v1/auth/login/start`, then `POST /api/v1/auth/login/phone/code`. A new number makes an account with a number and no address; the number is kept in E.164 form (`+996555123456`) and starts verified.
 
 ### With a password
 
 Where the flow offers the password step:
 
 ```bash
-curl -s https://id.example.com/api/v1/account/register \
+curl -s https://auth.example.com/api/v1/auth/register \
   -H 'Content-Type: application/json' -c cookies.txt \
   -d '{
     "request": "'"$HANDLE"'",
@@ -69,7 +69,7 @@ curl -s https://id.example.com/api/v1/account/register \
 | `accept_terms`            | `true` when the organisation has terms                                                           |
 | `request`                 | The sign-in's handle; empty on the account page                                                  |
 
-The answer is a sign-in's ([Sessions](/en/sessions#what-a-sign-in-answers)). An address already taken answers exactly as a new one does, so the form does not reveal who has an account. Where the flow says so, the person is sent a link to prove the address, which the page sends back with `POST /api/v1/account/verify-email` (`{"token"}`).
+The answer is a sign-in's ([Sessions](/en/sessions#what-a-sign-in-answers)). An address already taken answers exactly as a new one does, so the form does not reveal who has an account. Where the flow says so, the person is sent a link to prove the address, which the page sends back with `POST /api/v1/auth/verify-email` (`{"token"}`).
 
 ### What every account has
 
@@ -93,7 +93,7 @@ An existing account with the same address or number is linked only when the prov
 
 ### Forgotten passwords
 
-`POST /api/v1/account/forgot-password` with `{"email"}` sends a link — and answers the same whether or not the address has an account. The page then checks the link with `GET /api/v1/account/reset-password` (`?token=…`) and sets the password with `POST /api/v1/account/reset-password` (`{"token", "password"}`). A new password ends every session and token of the account.
+`POST /api/v1/auth/forgot-password` with `{"email"}` sends a link — and answers the same whether or not the address has an account. The page then checks the link with `GET /api/v1/auth/reset-password` (`?token=…`) and sets the password with `POST /api/v1/auth/reset-password` (`{"token", "password"}`). A new password ends every session and token of the account.
 
 ## Creating a user
 
@@ -198,7 +198,7 @@ One that signs people in starts with the scopes `openid profile phone email`: an
 The same, in the standard's shape, at the provider — with an admin API token carrying `applications.write`:
 
 ```bash
-curl -s https://id.example.com/oauth2/register \
+curl -s https://auth.example.com/oauth2/register \
   -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' \
   -d '{
     "client_name": "Shop",

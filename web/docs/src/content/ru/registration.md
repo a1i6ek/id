@@ -26,14 +26,14 @@ icon: ri-user-add-line
 
 ### Кодом по почте
 
-Предлагается сценарием по умолчанию, рядом с номером телефона. Отправка кода на новый адрес и его подтверждение создают аккаунт — отдельного шага регистрации нет:
+Предлагается сценарием по умолчанию, рядом с номером телефона, в том же поле ([Одно поле](/ru/auth-api#one-field)). Отправка кода на новый адрес и его подтверждение создают аккаунт — отдельного шага регистрации нет:
 
 ```bash
-curl -s https://id.example.com/api/v1/account/login/email \
+curl -s https://auth.example.com/api/v1/auth/login/start \
   -H 'Content-Type: application/json' -c cookies.txt \
-  -d '{"email": "grace@example.com", "request": "'"$HANDLE"'"}'
+  -d '{"identifier": "grace@example.com", "request": "'"$HANDLE"'"}'
 
-curl -s https://id.example.com/api/v1/account/login/code \
+curl -s https://auth.example.com/api/v1/auth/login/code \
   -H 'Content-Type: application/json' -b cookies.txt -c cookies.txt \
   -d '{"handle": "…", "code": "482913", "accept_terms": true}'
 ```
@@ -42,14 +42,14 @@ curl -s https://id.example.com/api/v1/account/login/code \
 
 ### Номером телефона
 
-Тоже предлагается сценарием по умолчанию, когда на странице Phone в панели настроен Telegram или WhatsApp. То же самое с `POST /api/v1/account/login/phone` и `POST /api/v1/account/login/phone/code`. Новый номер создаёт аккаунт с номером и без адреса; номер хранится в формате E.164 (`+996555123456`) и сразу подтверждён.
+Тоже предлагается сценарием по умолчанию, когда на странице Phone в панели настроен Telegram или WhatsApp. То же самое с номером в `identifier` (и `channel`) в `POST /api/v1/auth/login/start`, затем `POST /api/v1/auth/login/phone/code`. Новый номер создаёт аккаунт с номером и без адреса; номер хранится в формате E.164 (`+996555123456`) и сразу подтверждён.
 
 ### Паролем {#with-a-password}
 
 Если сценарий предлагает шаг с паролем:
 
 ```bash
-curl -s https://id.example.com/api/v1/account/register \
+curl -s https://auth.example.com/api/v1/auth/register \
   -H 'Content-Type: application/json' -c cookies.txt \
   -d '{
     "request": "'"$HANDLE"'",
@@ -69,7 +69,7 @@ curl -s https://id.example.com/api/v1/account/register \
 | `accept_terms`            | `true`, если у организации есть условия использования                                                 |
 | `request`                 | Handle входа; пустой на странице аккаунта                                                             |
 
-Ответ — как у входа ([Сессии](/ru/sessions#what-a-sign-in-answers)). Занятый адрес отвечает точно так же, как новый, поэтому форма не раскрывает, у кого есть аккаунт. Если сценарий требует, человеку отправляется ссылка для подтверждения адреса, которую страница возвращает через `POST /api/v1/account/verify-email` (`{"token"}`).
+Ответ — как у входа ([Сессии](/ru/sessions#what-a-sign-in-answers)). Занятый адрес отвечает точно так же, как новый, поэтому форма не раскрывает, у кого есть аккаунт. Если сценарий требует, человеку отправляется ссылка для подтверждения адреса, которую страница возвращает через `POST /api/v1/auth/verify-email` (`{"token"}`).
 
 ### Что есть у каждого аккаунта
 
@@ -93,7 +93,7 @@ curl -s https://id.example.com/api/v1/account/register \
 
 ### Забытый пароль
 
-`POST /api/v1/account/forgot-password` с `{"email"}` отправляет ссылку и отвечает одинаково, есть у адреса аккаунт или нет. Затем страница проверяет ссылку через `GET /api/v1/account/reset-password` (`?token=…`) и задаёт пароль через `POST /api/v1/account/reset-password` (`{"token", "password"}`). Новый пароль завершает все сессии и токены аккаунта.
+`POST /api/v1/auth/forgot-password` с `{"email"}` отправляет ссылку и отвечает одинаково, есть у адреса аккаунт или нет. Затем страница проверяет ссылку через `GET /api/v1/auth/reset-password` (`?token=…`) и задаёт пароль через `POST /api/v1/auth/reset-password` (`{"token", "password"}`). Новый пароль завершает все сессии и токены аккаунта.
 
 ## Создание пользователя {#creating-a-user}
 
@@ -198,7 +198,7 @@ curl -s https://admin.example.com/api/v1/admin/applications \
 То же самое в форме стандарта, у провайдера — с токеном Admin API, несущим `applications.write`:
 
 ```bash
-curl -s https://id.example.com/oauth2/register \
+curl -s https://auth.example.com/oauth2/register \
   -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' \
   -d '{
     "client_name": "Shop",

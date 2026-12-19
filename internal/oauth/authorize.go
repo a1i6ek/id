@@ -255,7 +255,7 @@ func (s *Service) loginPage(req *model.AuthorizationRequest, handle string, push
 	}
 	add("request", handle)
 
-	return s.accountURL + authreq.PageLogin + "?" + query.String()
+	return s.signInURL + authreq.PageLogin + "?" + query.String()
 }
 
 // redirectProblem is what is wrong before any error may be sent to the

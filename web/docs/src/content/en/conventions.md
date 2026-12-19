@@ -8,10 +8,10 @@ icon: ri-list-check-2
 
 ## Requests
 
-- **Bodies are JSON.** The account and admin APIs take a state change (`POST`, `PUT`, `PATCH`, `DELETE` with a body) only as `Content-Type: application/json`; anything else answers `415 unsupported_body`. The exceptions are files: a logo is uploaded as its own bytes.
+- **Bodies are JSON.** The auth, My and admin APIs take a state change (`POST`, `PUT`, `PATCH`, `DELETE` with a body) only as `Content-Type: application/json`; anything else answers `415 unsupported_body`. The exceptions are files: a logo is uploaded as its own bytes.
 - **The provider takes forms.** `/oauth2/token`, `/oauth2/par`, `/oauth2/revoke`, `/oauth2/introspect` and `/oauth2/device_authorization` take `application/x-www-form-urlencoded`, as OAuth 2.0 says. `/oauth2/register` takes JSON.
-- **Cookies or a token.** A cookie API judges a request by its session cookie, or by `Authorization: Bearer <token>` when one is sent. Only the `Bearer` scheme counts.
-- **Changes come from the app's own origin.** A cookie request that carries an `Origin` header must carry the app's own (the sign-in app's for the account API, the admin panel's for the admin API), or it answers `403 cross_origin`. A request without `Origin` (a script, `curl`) or with a bearer token is not held to this.
+- **Cookies or a token.** The auth API judges a request by its session cookie alone; the admin API by its session cookie, or by `Authorization: Bearer <token>` when one is sent; the My API by the bearer token alone. Only the `Bearer` scheme counts.
+- **Changes come from the app's own origin.** A cookie request that carries an `Origin` header must carry the app's own (the sign-in pages' for the auth API, the admin panel's for the admin API), or it answers `403 cross_origin`. A request without `Origin` (a script, `curl`) or with a bearer token is not held to this. The account app holds its own pages to the same rule before it adds the token.
 
 ## Status codes
 
@@ -35,7 +35,7 @@ The account and admin APIs answer every failure with a problem details object (R
 
 ```json
 {
-	"type": "https://id.example.com/problems/user_not_found",
+	"type": "https://auth.example.com/problems/user_not_found",
 	"title": "Not Found",
 	"status": 404,
 	"detail": "There is no such user.",

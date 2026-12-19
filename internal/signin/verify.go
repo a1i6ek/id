@@ -60,7 +60,7 @@ func (s *Service) mailVerification(
 	params := map[string]any{
 		"app":   name,
 		"email": to,
-		"link":  authreq.WithQuery(s.accountURL+authreq.PageVerify, url.Values{"token": {token}, "request": {request}}),
+		"link":  authreq.WithQuery(s.signInURL+authreq.PageVerify, url.Values{"token": {token}, "request": {request}}),
 		"hours": int(model.EmailVerificationLifetime.Hours()),
 	}
 

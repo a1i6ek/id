@@ -231,25 +231,26 @@ use.
 ### The person's own account, from the app
 
 An app can show and change the signed-in person's account through ID's
-Account API (`urn:id:account-api`, a system API under APIs): allow the
-application its `account.read` (and `account.write`) scopes, ask for
-`resource=urn:id:account-api` with them, and call `ISSUER/api/v1/account`
-with the access token as `Authorization: Bearer`.
+My API (`urn:id:my-api`, a system API under APIs; ADR 0031): allow the
+application its `my.read` (and `my.write`) scopes, ask for
+`resource=urn:id:my-api` with them, and call `/api/v1/my` on the My API's
+listener (`ID_MY_ADDR`) from the app's own server, with the access token as
+`Authorization: Bearer`. The API takes no cookie.
 
-| Call                                    | Scope           | What                                                                                                       |
-| --------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------- |
-| `GET /me`                               | `account.read`  | the profile                                                                                                |
-| `PATCH /me`                             | `account.write` | the name                                                                                                   |
-| `POST /password`                        | `account.write` | a new password, given the current one; ends every session and token of the account, the app's own included |
-| `DELETE /me`                            | `account.write` | deletes the account, given `current_password`                                                              |
-| `GET /sessions`, `DELETE /sessions/:id` | read / write    | the person's browser sessions                                                                              |
-| `GET`/`DELETE /connected-applications…` | read / write    | applications holding a refresh token for them                                                              |
+| Call                                    | Scope        | What                                                                                                       |
+| --------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------- |
+| `GET /me`                               | `my.read`    | the profile                                                                                                |
+| `PATCH /me`                             | `my.write`   | the name                                                                                                   |
+| `POST /password`                        | `my.write`   | a new password, given the current one; ends every session and token of the account, the app's own included |
+| `DELETE /me`                            | `my.write`   | deletes the account, given `current_password`                                                              |
+| `GET /sessions`, `DELETE /sessions/:id` | read / write | the person's browser sessions                                                                              |
+| `GET`/`DELETE /connected-applications…` | read / write | applications holding a refresh token for them                                                              |
 
-Moving the account to another address, two-step settings, consent and terms
-are the person's own browser's only: a token is refused. A password reset
-is begun without a token, `POST /api/v1/account/forgot-password` with
-`{"email"}`, which answers the same whether or not the address has an
-account.
+Moving the account to another address and two-step settings are the
+account app's only (`browser_session_required` for any other token); consent
+and terms are the sign-in pages'. A password reset is begun without a token,
+`POST /api/v1/auth/forgot-password` with `{"email"}`, which answers the same
+whether or not the address has an account.
 
 When a refresh is refused with `invalid_grant`, its `error_description`
 is `the account is blocked` if an administrator blocked the person: the

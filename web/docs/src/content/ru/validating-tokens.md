@@ -19,8 +19,8 @@ API (resource server) регистрируется в панели админи�
 Отклоните токен, если не выполнено хоть одно:
 
 1. **Заголовок:** `typ` равен `at+jwt` (у ID-токена `JWT`, и он никогда не является access token); `alg` — тот, которым подписывает API (RS256, если не изменён), — никогда не `none`.
-2. **Подпись** ключом, указанным в `kid`, из `https://id.example.com/.well-known/jwks.json`. Загружайте набор заново только для незнакомого `kid`, не чаще раза в минуту.
-3. **`iss`** точно равен `https://id.example.com`.
+2. **Подпись** ключом, указанным в `kid`, из `https://auth.example.com/.well-known/jwks.json`. Загружайте набор заново только для незнакомого `kid`, не чаще раза в минуту.
+3. **`iss`** точно равен `https://auth.example.com`.
 4. **`aud`** содержит собственный идентификатор API.
 5. **`exp`** в будущем (допустимое расхождение часов — не больше минуты), а `iat` — нет.
 6. **`scope`** содержит то, что нужно маршруту.
@@ -30,7 +30,7 @@ API (resource server) регистрируется в панели админи�
 // Node, с jose
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
-const issuer = 'https://id.example.com';
+const issuer = 'https://auth.example.com';
 const keys = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`));
 
 export async function verify(token: string, scope: string) {
@@ -71,7 +71,7 @@ token, err := jwt.Parse([]byte(raw),
 Создайте приложение `web` или `machine` для backend вашего API и укажите его в разделе API **Token introspection** (`PUT /api/v1/admin/apis/:id/introspectors`). Затем:
 
 ```bash
-curl -s https://id.example.com/oauth2/introspect \
+curl -s https://auth.example.com/oauth2/introspect \
   -u "$API_CLIENT_ID:$API_CLIENT_SECRET" \
   -d token="$ACCESS_TOKEN"
 ```
@@ -79,7 +79,7 @@ curl -s https://id.example.com/oauth2/introspect \
 ```json
 {
 	"active": true,
-	"iss": "https://id.example.com",
+	"iss": "https://auth.example.com",
 	"sub": "4b2f8f0e-6d5c-4a8e-9a57-1d2f5f0b9c11",
 	"aud": ["https://orders.example.com"],
 	"client_id": "shop-3f9a1c",

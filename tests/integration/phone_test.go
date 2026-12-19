@@ -236,8 +236,8 @@ func TestLivePhoneSignUpAndSignInOverHTTP(t *testing.T) {
 	var refused struct {
 		Code string `json:"code"`
 	}
-	if status := b.account(http.MethodPost, "/login/phone", map[string]any{
-		"phone": notOnTelegram, "channel": "telegram",
+	if status := b.account(http.MethodPost, "/login/start", map[string]any{
+		"identifier": notOnTelegram, "channel": "telegram",
 	}, &refused); status != http.StatusUnprocessableEntity || refused.Code != "phone_undeliverable" {
 		t.Fatalf("a number not on Telegram = %d %s, want 422 phone_undeliverable", status, refused.Code)
 	}
@@ -249,8 +249,8 @@ func TestLivePhoneSignUpAndSignInOverHTTP(t *testing.T) {
 		t.Errorf("saving a country that is none = %d, want 400", status)
 	}
 	super.must(http.StatusOK, http.MethodPatch, "/phone", map[string]any{"countries": []string{"KG"}, "default_country": "KG"}, nil)
-	if status := b.account(http.MethodPost, "/login/phone", map[string]any{
-		"phone": "+79161234567", "channel": "whatsapp",
+	if status := b.account(http.MethodPost, "/login/start", map[string]any{
+		"identifier": "+79161234567", "channel": "whatsapp",
 	}, &refused); status != http.StatusForbidden || refused.Code != "phone_country_not_allowed" {
 		t.Errorf("a Russian number = %d %s, want 403 phone_country_not_allowed", status, refused.Code)
 	}
@@ -259,8 +259,8 @@ func TestLivePhoneSignUpAndSignInOverHTTP(t *testing.T) {
 	var started struct {
 		Phone phoneChallenge `json:"phone"`
 	}
-	if status := b.account(http.MethodPost, "/login/phone", map[string]any{
-		"phone": "+996 555 12-34-56", "channel": "telegram",
+	if status := b.account(http.MethodPost, "/login/start", map[string]any{
+		"identifier": "+996 555 12-34-56", "channel": "telegram",
 	}, &started); status != http.StatusOK || started.Phone.Handle == "" {
 		t.Fatalf("POST /login/phone = %d %+v, want a code on its way", status, started)
 	}
@@ -314,15 +314,15 @@ func TestLivePhoneSignUpAndSignInOverHTTP(t *testing.T) {
 	// number's resend wait is over: within it, no second code goes, from any
 	// browser.
 	other := s.browser()
-	if status := other.account(http.MethodPost, "/login/phone", map[string]any{
-		"phone": number, "channel": "whatsapp",
+	if status := other.account(http.MethodPost, "/login/start", map[string]any{
+		"identifier": number, "channel": "whatsapp",
 	}, &refused); status != http.StatusTooManyRequests || refused.Code != "code_too_soon" {
 		t.Fatalf("a second code within the wait = %d %s, want 429 code_too_soon", status, refused.Code)
 	}
 	super.must(http.StatusOK, http.MethodPatch, "/otp", map[string]any{"resend_seconds": 0}, nil)
 
-	if status := other.account(http.MethodPost, "/login/phone", map[string]any{
-		"phone": number, "channel": "whatsapp",
+	if status := other.account(http.MethodPost, "/login/start", map[string]any{
+		"identifier": number, "channel": "whatsapp",
 	}, &started); status != http.StatusOK {
 		t.Fatalf("by WhatsApp = %d, want 200", status)
 	}
@@ -474,7 +474,7 @@ func TestLivePhoneCodesGoInThePagesLanguage(t *testing.T) {
 			b.setCookie(brand.LanguageCookie, "/", tt.page)
 		}
 		number := fmt.Sprintf("+99655510000%d", i)
-		if status := b.account(http.MethodPost, "/login/phone", map[string]any{"phone": number, "channel": "whatsapp"}, nil); status != http.StatusOK {
+		if status := b.account(http.MethodPost, "/login/start", map[string]any{"identifier": number, "channel": "whatsapp"}, nil); status != http.StatusOK {
 			t.Fatalf("a %q page asking for a code = %d", tt.page, status)
 		}
 		if _, language := fake.whatsAppTemplate(t, number); language != tt.want {
@@ -484,7 +484,7 @@ func TestLivePhoneCodesGoInThePagesLanguage(t *testing.T) {
 
 	// With no choice made, the page is in the panel's default, and so is the code.
 	super.must(http.StatusOK, http.MethodPatch, "/languages/ru", map[string]any{"is_default": true}, nil)
-	if status := s.browser().account(http.MethodPost, "/login/phone", map[string]any{"phone": "+996555100008", "channel": "whatsapp"}, nil); status != http.StatusOK {
+	if status := s.browser().account(http.MethodPost, "/login/start", map[string]any{"identifier": "+996555100008", "channel": "whatsapp"}, nil); status != http.StatusOK {
 		t.Fatalf("asking for a code with no language chosen = %d", status)
 	}
 	if _, language := fake.whatsAppTemplate(t, "+996555100008"); language != "ru" {

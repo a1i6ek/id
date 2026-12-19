@@ -16,7 +16,7 @@
 	} from '#lib/components/ui/index.js';
 	import { keys } from '#lib/query/index.js';
 	import { typedConfirmation } from '#lib/utils/format.js';
-	import { ADMIN_CLI } from './applications';
+	import { BUILT_IN } from './applications';
 	import { ApplicationForm } from './form.svelte';
 	import GeneralSection from './settings/GeneralSection.svelte';
 	import GrantsSection from './settings/GrantsSection.svelte';
@@ -130,7 +130,7 @@
 			<Button type="submit" loading={saving} disabled={saving || !form.ready}>Save changes</Button>
 		</div>
 
-		{#if application.client_id !== ADMIN_CLI}
+		{#if !BUILT_IN.has(application.client_id)}
 			<DangerZone
 				title="Delete this application"
 				description="Its roles, and everyone's hold on them, go too. Tokens it already has keep working until they expire. This cannot be undone."

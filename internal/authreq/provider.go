@@ -73,7 +73,7 @@ func WithQuery(base string, values url.Values) string {
 // client, unregistered redirect URI), since redirecting would hand the user to
 // whoever wrote the link.
 func (s *Service) ErrorPage(code, description string) string {
-	return WithQuery(s.accountURL+PageError, url.Values{"error": {code}, "error_description": {description}})
+	return WithQuery(s.signInURL+PageError, url.Values{"error": {code}, "error_description": {description}})
 }
 
 func (s *Service) Record(ctx context.Context, user *model.User, email, action string, client Client, metadata map[string]any) {

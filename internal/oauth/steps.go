@@ -40,7 +40,8 @@ func (s *Service) stepBefore(ctx context.Context, req *model.AuthorizationReques
 		return authreq.PageAgreements, nil
 	}
 
-	if flow.Offers(model.StepConsent) {
+	// The account app asks nobody's leave to show them their own account.
+	if flow.Offers(model.StepConsent) && !isMyApplication(req) {
 		if req.ForceConsent {
 			return authreq.PageConsent, nil
 		}
@@ -57,6 +58,10 @@ func (s *Service) stepBefore(ctx context.Context, req *model.AuthorizationReques
 	}
 
 	return "", nil
+}
+
+func isMyApplication(req *model.AuthorizationRequest) bool {
+	return req.Application != nil && req.Application.ClientID == model.MyClientID
 }
 
 // agreementsNeeded says whether the flow asks for the organization's terms
@@ -249,5 +254,5 @@ func (s *Service) refuse(ctx context.Context, req *model.AuthorizationRequest, d
 }
 
 func (s *Service) stepPage(page, handle string) string {
-	return authreq.WithQuery(s.accountURL+page, url.Values{"request": {handle}})
+	return authreq.WithQuery(s.signInURL+page, url.Values{"request": {handle}})
 }

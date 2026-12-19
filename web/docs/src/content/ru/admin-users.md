@@ -2,7 +2,7 @@
 title: 'Admin API: пользователи и роли'
 description: Endpoints для пользователей, их полей, сессий и блокировки, ролей пользователей и тех, у кого они есть.
 section: reference
-order: 4
+order: 5
 icon: ri-team-line
 ---
 

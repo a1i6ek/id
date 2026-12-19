@@ -1,6 +1,8 @@
 package model
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -40,16 +42,77 @@ func (API) TableName() string {
 }
 
 const (
-	SystemAdminAPI   = "admin"
-	SystemAccountAPI = "account"
+	SystemAdminAPI = "admin"
+	SystemMyAPI    = "my"
 )
 
 const (
-	ScopeAccountRead  = "account.read"
-	ScopeAccountWrite = "account.write"
+	ScopeMyRead  = "my.read"
+	ScopeMyWrite = "my.write"
 )
 
-const AdminCLIClientID = "admin-cli"
+// The applications the server makes itself: admin-cli calls the admin API
+// as a service, and my is the account app (my.<domain>), the only one whose
+// tokens act as the person in their browser (ADR 0030).
+const (
+	AdminCLIClientID = "admin-cli"
+	MyClientID       = "my"
+)
+
+// MyCallbackPath and MyLogoutPath are where the account app takes back a
+// sign-in and lands after signing out.
+const (
+	MyCallbackPath = "/auth/callback"
+	MyLogoutPath   = "/"
+)
+
+// NewMyApplication is the account app's application: a web app signing in
+// with a secret, whose people see no consent page (the account is theirs)
+// and whose tokens last only as long as the session that signed in.
+func NewMyApplication(myURL string) Application {
+	app := NewApplication(ProfileWeb)
+	app.Name = "Account"
+	app.Description = "The account app (my.<domain>), where people manage their own account. Made by the server; its address and secret follow ID_MY_URL and ID_MY_CLIENT_SECRET."
+	app.ClientID = MyClientID
+	app.AllowRegistration = false
+	app.AssertRoles = false
+	app.Scopes = []string{ScopeOpenID, ScopeProfile, ScopePhone, ScopeEmail, ScopeOfflineAccess}
+	app.AccessTokenLifetime = 5 * 60
+	app.FollowMyURL(myURL)
+	return app
+}
+
+// FollowMyURL points the account app's redirects at myURL, saying whether
+// they changed.
+func (a *Application) FollowMyURL(myURL string) bool {
+	redirects := []string{myURL + MyCallbackPath}
+	logouts := []string{myURL + MyLogoutPath}
+	if slices.Equal(a.RedirectURIs, redirects) && slices.Equal(a.PostLogoutRedirectURIs, logouts) {
+		return false
+	}
+	a.RedirectURIs, a.PostLogoutRedirectURIs = redirects, logouts
+	return true
+}
+
+// UseSecret makes secret the application's only one, saying whether it
+// changed. For the account app, whose secret is configured, not issued.
+func (a *Application) UseSecret(secret string, now time.Time) bool {
+	if a.CheckSecret(secret, now) && a.PreviousSecretHash == "" {
+		return false
+	}
+	sum := sha256.Sum256([]byte(secret))
+	a.ClientSecretHash = hex.EncodeToString(sum[:])
+	a.SecretHint = secret[len(secret)-4:]
+	a.SecretCreatedAt = &now
+	a.PreviousSecretHash, a.PreviousSecretExpiresAt = "", nil
+	return true
+}
+
+// IsBuiltIn says the server made the application and keeps it: it can be
+// turned off, never deleted.
+func (a Application) IsBuiltIn() bool {
+	return a.ClientID == AdminCLIClientID || a.ClientID == MyClientID
+}
 
 func SystemAPIs() []API {
 	admin := API{
@@ -67,19 +130,19 @@ func SystemAPIs() []API {
 		})
 	}
 
-	account := API{
-		Name:             "Account API",
-		Identifier:       brand.AccountAPIIdentifier,
-		Description:      "A signed-in user's own account: what the sign-in app's account pages do.",
-		System:           SystemAccountAPI,
+	my := API{
+		Name:             "My API",
+		Identifier:       brand.MyAPIIdentifier,
+		Description:      "A signed-in person's own account: what the account app (my.<domain>) does.",
+		System:           SystemMyAPI,
 		SigningAlgorithm: AlgRS256,
 		Scopes: []APIScope{
-			{Name: ScopeAccountRead, Description: "Read the user's profile, sessions and connected applications", IsDefault: true},
-			{Name: ScopeAccountWrite, Description: "Change the user's profile, password and email, and end their sessions"},
+			{Name: ScopeMyRead, Description: "Read the user's profile, sessions and connected applications", IsDefault: true},
+			{Name: ScopeMyWrite, Description: "Change the user's profile, password and email, and end their sessions"},
 		},
 	}
 
-	return []API{admin, account}
+	return []API{admin, my}
 }
 
 // APIScope is one thing a token for an API may allow — "orders:read" — which

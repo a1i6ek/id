@@ -1,4 +1,4 @@
-// Package apptest starts the whole server — both APIs, their routes and
+// Package apptest starts the whole server — its three APIs, their routes and
 // permission checks, the services, the store and the migrations — on
 // throwaway Postgres (and Redis, with ID_TEST_REDIS), for the integration
 // tests in tests/integration. Without ID_TEST_DB_DSN a test that starts
@@ -9,6 +9,7 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	nethttp "net/http"
 	"net/http/httptest"
 	"testing"
 
@@ -25,10 +26,18 @@ import (
 	"github.com/a1i6ek/id/internal/store"
 )
 
-// AccountURL is where the provider sends browsers to sign in. Nothing is
-// served there: a test reads the redirect and calls the account endpoints
-// the page would.
-const AccountURL = "http://account.test"
+// SignInURL is where the provider sends browsers to sign in. Nothing is
+// served there: a test reads the redirect and calls the endpoints the page
+// would.
+const SignInURL = "http://auth.test"
+
+// MyURL is the account app's address, which the built-in my application
+// redirects to; MyClientSecret is its secret, for a test that signs in as
+// the account app.
+const (
+	MyURL          = "http://my.test"
+	MyClientSecret = "integration-test-my-client-secret-0123456789"
+)
 
 // Options says what a server starts on. With no DB it makes a throwaway
 // database, and a cache when the tests have Redis.
@@ -48,8 +57,11 @@ type Options struct {
 
 // Server is a running server.
 type Server struct {
-	// Root is the server's address, for every API.
-	Root  string
+	// Root is the auth API's address: the issuer, unless one was given.
+	Root string
+	// My and Admin are the My API's and the admin API's addresses.
+	My    string
+	Admin string
 	DB    *gorm.DB
 	Cache *cache.Redis
 	// Store is the server's own, for a test that checks what it keeps.
@@ -60,7 +72,7 @@ type Server struct {
 	Provider *services.Provider
 }
 
-// Start serves every API on a listener of its own, closed when the test ends.
+// Start serves each API on a listener of its own, closed when the test ends.
 func Start(t *testing.T, o Options) *Server {
 	t.Helper()
 
@@ -79,17 +91,21 @@ func Start(t *testing.T, o Options) *Server {
 	// handler is built to fit it.
 	server := httptest.NewUnstartedServer(nil)
 	root := "http://" + server.Listener.Addr().String()
+	my := httptest.NewUnstartedServer(nil)
+	adminServer := httptest.NewUnstartedServer(nil)
 	issuer := o.Issuer
 	if issuer == "" {
 		issuer = root
 	}
 
 	serverCfg := config.Config{
-		DB:         o.DBConfig,
-		Issuer:     issuer,
-		AccountURL: AccountURL,
-		AdminURL:   "http://admin.test",
-		SecretKey:  "integration-test-secret-key-0123456789",
+		DB:             o.DBConfig,
+		Issuer:         issuer,
+		SignInURL:      SignInURL,
+		MyURL:          MyURL,
+		MyClientSecret: MyClientSecret,
+		AdminURL:       "http://admin.test",
+		SecretKey:      "integration-test-secret-key-0123456789",
 	}
 	o.Configure(&serverCfg)
 
@@ -109,13 +125,16 @@ func Start(t *testing.T, o Options) *Server {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server.Config.Handler, err = http.New(serverCfg, st, sealer, log, provider, o.Cache)
+	sites, err := http.New(serverCfg, st, sealer, log, provider, o.Cache)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	server.Start()
-	t.Cleanup(server.Close)
+	for listener, handler := range map[*httptest.Server]nethttp.Handler{server: sites.Auth, my: sites.My, adminServer: sites.Admin} {
+		listener.Config.Handler = handler
+		listener.Start()
+		t.Cleanup(listener.Close)
+	}
 
 	// The back-channel sender, as Run starts it: notices are queued by the
 	// requests and sent by this worker.
@@ -130,7 +149,7 @@ func Start(t *testing.T, o Options) *Server {
 		<-told
 	})
 
-	return &Server{Root: root, DB: o.DB, Cache: o.Cache, Store: st, Config: serverCfg, Provider: provider}
+	return &Server{Root: root, My: my.URL, Admin: adminServer.URL, DB: o.DB, Cache: o.Cache, Store: st, Config: serverCfg, Provider: provider}
 }
 
 // seed writes what the server writes before serving that the tests rely on:
@@ -142,7 +161,7 @@ func seed(t *testing.T, st *store.Store, cfg config.Config) {
 	if err := st.EnsureAdminSettings(ctx, cfg.AdminMFARequired); err != nil {
 		t.Fatal(err)
 	}
-	if err := st.EnsureSystemAPIs(ctx); err != nil {
+	if err := st.EnsureSystemAPIs(ctx, store.MyApplication{URL: cfg.MyURL, Secret: cfg.MyClientSecret}); err != nil {
 		t.Fatal(err)
 	}
 }

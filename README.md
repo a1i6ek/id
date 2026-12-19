@@ -3,12 +3,13 @@
 An OAuth 2.0 authorization server and OpenID Connect provider in Go, with
 hosted sign-in pages and an admin panel.
 
-| Part        | What it is                                      |
-| ----------- | ----------------------------------------------- |
-| API (Go)    | The provider, the account API and the admin API |
-| `web/id`    | Sign-in pages and each person's own account     |
-| `web/admin` | The admin panel                                 |
-| `web/docs`  | The API documentation, in English and Russian   |
+| Part        | What it is                                                                   |
+| ----------- | ---------------------------------------------------------------------------- |
+| API (Go)    | The provider and auth API (:8080), the My API (:8081), the admin API (:8082) |
+| `web/auth`  | The sign-in pages, at the issuer (`auth.example.com`)                        |
+| `web/my`    | Each person's own account (`my.example.com`), a client of the issuer         |
+| `web/admin` | The admin panel                                                              |
+| `web/docs`  | The API documentation, in English and Russian                                |
 
 ## Features
 
@@ -57,20 +58,23 @@ flowchart LR
     app([Your application])
 
     subgraph ID
-        id["web/id<br/>sign-in & account"]
+        auth["web/auth<br/>sign-in pages"]
+        my["web/my<br/>account"]
         admin["web/admin<br/>admin panel"]
-        api["API (Go)<br/>:8080"]
+        api["API (Go)<br/>:8080 auth · :8081 my · :8082 admin"]
     end
 
     db[(PostgreSQL)]
     redis[(Redis, optional)]
     idp([Social & SSO providers])
 
-    browser --> id
+    browser --> auth
+    browser --> my
     browser --> admin
-    app -- "/oauth2/token, /oauth2/userinfo" --> id
-    id -- "/oauth2, /.well-known, /api/v1/account, /webhooks" --> api
-    admin -- "/api/v1/admin" --> api
+    app -- "/oauth2/token, /oauth2/userinfo" --> auth
+    auth -- "/oauth2, /.well-known, /api/v1/auth, /api/v1/native, /webhooks (:8080)" --> api
+    my -- "/api/v1/my with the session's token (:8081)" --> api
+    admin -- "/api/v1/admin (:8082)" --> api
     api --> db
     api --> redis
     api -- "guarded client" --> idp
@@ -123,10 +127,11 @@ make dev     # the API and the apps, with hot reload; sign-in codes are 000000
 | Open                  | What                                    |
 | --------------------- | --------------------------------------- |
 | http://localhost:5174 | The admin panel: create the first admin |
-| http://localhost:5173 | Sign-in pages and the account           |
+| http://localhost:5173 | The sign-in pages (the issuer)          |
+| http://localhost:5176 | Each person's own account               |
 | http://localhost:5175 | The API documentation                   |
 
-On a server, `docker-compose.yml` runs the API and both apps on a network
+On a server, `docker-compose.yml` runs the API and the three apps on a network
 of their own, with `.env.prod`, beside your own Postgres, Redis and nginx (`DEPLOY.md`). `make` lists every target.
 
 ## Docs and endpoints
@@ -212,10 +217,12 @@ internal/
   federation/      social and enterprise sign-in
   admin/           the panel's use cases
   crypto/          jose, totp, recovery; brand and config sit beside them
-  http/            the routes and one package per subject
+  http/            the three sites' route tables (auth.go, my.go, admin.go) and
+                   their handlers: auth/ sign-in, my/ profile and settings,
+                   admin/ management
   app/             builds and runs it all
 i18n/              the text that ships: sign-in pages in en, ru, ky; the admin API in en
-web/id, web/admin  the two apps
+web/auth, web/my, web/admin  the apps
 web/docs           the API documentation, prerendered (en, ru)
 tests/integration/   the whole server over HTTP
 ```
@@ -234,7 +241,7 @@ tests/integration/   the whole server over HTTP
   (`ads.css` and `ADS-LICENSE` in `web/admin/src/lib/styles`; `web/docs`
   uses the same tokens). Tokens and specs only: no Atlassian logos,
   fonts or code.
-- **Design system (sign-in pages):** AVTOTET's own, in `web/id/src/lib/styles`
+- **Design system (sign-in pages):** AVTOTET's own, in `web/auth/src/lib/styles` (and `web/my`'s copy)
   (`palette.css`, `themes.css`, `components.css`).
 - **Icons:** [Remix Icon](https://remixicon.com) 4.8.0, Apache License 2.0;
   provider marks remain their owners' trademarks.

@@ -104,7 +104,7 @@ func (s *Service) Logout(ctx context.Context, p LogoutParams, sessionToken strin
 			if p.UILocales != "" {
 				values.Set("ui_locales", p.UILocales)
 			}
-			return authreq.WithQuery(s.accountURL+authreq.PageLogout, values), false, nil
+			return authreq.WithQuery(s.signInURL+authreq.PageLogout, values), false, nil
 		}
 	}
 
@@ -130,7 +130,7 @@ func (s *Service) afterLogout(p LogoutParams, app *model.Application) string {
 	if p.UILocales != "" {
 		values.Set("ui_locales", p.UILocales)
 	}
-	return authreq.WithQuery(s.accountURL+authreq.PageLoggedOut, values)
+	return authreq.WithQuery(s.signInURL+authreq.PageLoggedOut, values)
 }
 
 // hintNames says whether a logout_hint names the user: their subject, their

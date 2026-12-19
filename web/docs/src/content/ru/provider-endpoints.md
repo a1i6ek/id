@@ -6,7 +6,7 @@ order: 1
 icon: ri-global-line
 ---
 
-Все — по адресу issuer, `https://id.example.com`. Они следуют своим спецификациям: на вход формы, на выход JSON, ошибки OAuth (`{"error", "error_description"}`), а не problem details. CORS на них открыт, без учётных данных.
+Все — по адресу issuer, `https://auth.example.com`. Они следуют своим спецификациям: на вход формы, на выход JSON, ошибки OAuth (`{"error", "error_description"}`), а не problem details. CORS на них открыт, без учётных данных.
 
 ## Discovery и ключи
 

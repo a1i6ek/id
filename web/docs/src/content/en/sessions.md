@@ -8,10 +8,10 @@ icon: ri-user-follow-line
 
 A **session** is a browser signed in. There are two kinds, kept apart on purpose — signing in to an application never signs anyone in to the admin panel:
 
-| Session            | Made by                   | Cookie (over https)      | Cookie (plain http, development) | Used by                         |
-| ------------------ | ------------------------- | ------------------------ | -------------------------------- | ------------------------------- |
-| A person's         | The sign-in pages         | `__Host-id_user_session` | `id_user_session`                | The account API, single sign-on |
-| An administrator's | The admin panel's sign-in | `__Host-id_session`      | `id_session`                     | The admin API                   |
+| Session            | Made by                   | Cookie (over https)      | Cookie (plain http, development) | Used by                      |
+| ------------------ | ------------------------- | ------------------------ | -------------------------------- | ---------------------------- |
+| A person's         | The sign-in pages         | `__Host-id_user_session` | `id_user_session`                | The auth API, single sign-on |
+| An administrator's | The admin panel's sign-in | `__Host-id_session`      | `id_session`                     | The admin API                |
 
 Both cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` with the `__Host-` prefix over https, so no script and no sibling subdomain can read or plant them. Sessions are stored as hashes and read from the database on every request: ending one takes effect at once.
 
@@ -26,28 +26,31 @@ Both cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` with the `__Host-` pre
 2. With no session, the provider checks the request, holds it under a **handle** and sends the browser to the sign-in page. A request sent in the URL is shown there as it was checked, its standard parameters first and the handle last; `state`, `nonce` and the PKCE challenge are left out:
 
    ```text
-   https://id.example.com/login?response_type=code&client_id=<id>&redirect_uri=<uri>&scope=<scopes>&resource=<api>&request=<handle>
+   https://auth.example.com/login?response_type=code&client_id=<id>&redirect_uri=<uri>&scope=<scopes>&resource=<api>&request=<handle>
    ```
 
-   A pushed request ([PAR](/en/provider-endpoints#postoauth2par)) shows the handle alone: `https://id.example.com/login?request=<handle>`. The pages read only `request`: what else is shown is for the reader, and editing it changes nothing.
+   A pushed request ([PAR](/en/provider-endpoints#postoauth2par)) shows the handle alone: `https://auth.example.com/login?request=<handle>`. The pages read only `request`: what else is shown is for the reader, and editing it changes nothing.
 
-3. The page reads what it should ask for (`GET /api/v1/account/login-options`) and the application's name (`GET /api/v1/account/requests/:handle`).
-4. The person signs in through the account API (below). Each step answers with where to go next.
+3. The page reads what it should ask for (`GET /api/v1/auth/login-options`) and the application's name (`GET /api/v1/auth/requests/:handle`).
+4. The person signs in through the auth API (below). Each step answers with where to go next.
 5. Once signed in, the answer's `redirect_to` goes back to `/oauth2/authorize`, which now finds the session and redirects to the application with a code.
 
 Every sign-in endpoint takes the handle as `request`. Without one, the person signs in to their account page only.
 
-### With an emailed code (a default)
+### With a code to a number or an address (a default)
+
+The sign-in page has one field for both; the server reads which it is ([One field](/en/auth-api#one-field)).
 
 ```bash
 # 1. Send a code. The answer is the same whether or not the address has an account.
-curl -s https://id.example.com/api/v1/account/login/email \
+curl -s https://auth.example.com/api/v1/auth/login/start \
   -H 'Content-Type: application/json' -c cookies.txt \
-  -d '{"email": "ada@example.com", "request": "'"$HANDLE"'"}'
+  -d '{"identifier": "ada@example.com", "request": "'"$HANDLE"'"}'
 ```
 
 ```json
 {
+	"kind": "email",
 	"code": {
 		"handle": "c0de…",
 		"email": "ada@example.com",
@@ -59,12 +62,12 @@ curl -s https://id.example.com/api/v1/account/login/email \
 
 ```bash
 # 2. Prove it. A new address makes an account here (accept_terms when the flow asks).
-curl -s https://id.example.com/api/v1/account/login/code \
+curl -s https://auth.example.com/api/v1/auth/login/code \
   -H 'Content-Type: application/json' -b cookies.txt -c cookies.txt \
   -d '{"handle": "c0de…", "code": "482913", "accept_terms": true}'
 ```
 
-`POST /api/v1/account/login/code/resend` with `{"handle"}` sends another, no sooner than `resend_after` seconds.
+`POST /api/v1/auth/login/code/resend` with `{"handle"}` sends another, no sooner than `resend_after` seconds.
 
 > [!TIP]
 > On a developer's machine (`make dev`, with `MODE=dev` in `.env`), every emailed and phone code is `000000`, nothing is sent (phone codes still only by a channel switched on) and `resend_after` is `0`. A wrong code is still refused, and each code still works once. The server refuses this mode at any address that is not the machine's own, so production always sends real codes.
@@ -72,26 +75,26 @@ curl -s https://id.example.com/api/v1/account/login/code \
 ### With a password
 
 ```bash
-curl -s https://id.example.com/api/v1/account/login \
+curl -s https://auth.example.com/api/v1/auth/login \
   -H 'Content-Type: application/json' -c cookies.txt \
   -d '{"email": "ada@example.com", "password": "correct horse battery staple", "request": "'"$HANDLE"'"}'
 ```
 
 A wrong address and a wrong password answer alike (`invalid_credentials`), and an unknown address costs as long as a known one.
 
-### With a phone number (a default)
+A number goes the same way, with the channel to send it by:
 
 ```bash
-curl -s https://id.example.com/api/v1/account/login/phone \
+curl -s https://auth.example.com/api/v1/auth/login/start \
   -H 'Content-Type: application/json' -c cookies.txt \
-  -d '{"phone": "+996 555 123 456", "channel": "telegram", "request": "'"$HANDLE"'"}'
+  -d '{"identifier": "+996 555 123 456", "channel": "telegram", "request": "'"$HANDLE"'"}'
 ```
 
-`channel` is `telegram` or `whatsapp`, of those set up. Then `POST /api/v1/account/login/phone/code` with `{"handle", "code"}`, as for an emailed code; `POST /api/v1/account/login/phone/resend` takes `{"handle", "channel"}`. Only numbers from the countries the panel allows are sent a code.
+`channel` is `telegram` or `whatsapp`, of those set up. Then `POST /api/v1/auth/login/phone/code` with `{"handle", "code"}`, as for an emailed code; `POST /api/v1/auth/login/phone/resend` takes `{"handle", "channel"}`. Only numbers from the countries the panel allows are sent a code.
 
 ### With a passkey
 
-`POST /api/v1/account/login/passkey` returns WebAuthn options and a handle; pass the options to `navigator.credentials.get()` and send its answer to `POST /api/v1/account/login/passkey/finish` as `{"handle", "response"}`.
+`POST /api/v1/auth/login/passkey` returns WebAuthn options and a handle; pass the options to `navigator.credentials.get()` and send its answer to `POST /api/v1/auth/login/passkey/finish` as `{"handle", "response"}`.
 
 ### What a sign-in answers
 
@@ -102,7 +105,7 @@ Every way in answers the same shape, and sets the session cookie when it is done
 | `{"redirect_to": "…"}`                                   | Signed in. Send the browser there (back to `/oauth2/authorize`, or the account page) |
 | `{}`                                                     | Signed in, with nowhere to go (no `request`)                                         |
 | `{"second_factor": true}`                                | The flow asks for a second factor; a short-lived cookie names this sign-in           |
-| `{"password_change_required": true, "reset_token": "…"}` | A temporary password: choose a new one with `POST /api/v1/account/reset-password`    |
+| `{"password_change_required": true, "reset_token": "…"}` | A temporary password: choose a new one with `POST /api/v1/auth/reset-password`       |
 | `{"recovery_codes": […]}`                                | Sent once, with a second factor set up while signing in. Show them to the person     |
 
 ### The second factor
@@ -110,50 +113,48 @@ Every way in answers the same shape, and sets the session cookie when it is done
 When the answer is `{"second_factor": true}`:
 
 ```bash
-curl -s https://id.example.com/api/v1/account/login/second-factor -b cookies.txt
+curl -s https://auth.example.com/api/v1/auth/login/second-factor -b cookies.txt
 # {"second_factor": {"methods": ["totp", "passkey"], "expires_at": "…", "enrol": false, …}}
 
-curl -s https://id.example.com/api/v1/account/login/second-factor \
+curl -s https://auth.example.com/api/v1/auth/login/second-factor \
   -H 'Content-Type: application/json' -b cookies.txt -c cookies.txt \
   -d '{"code": "123456"}'
 ```
 
-`code` is the authenticator app's code or a recovery code; a passkey is sent as `{"passkey": <the browser's answer>}`. A flow that requires a second factor of someone who has none sets one up here: `POST /api/v1/account/login/second-factor/authenticator` then `…/authenticator/confirm` with `{"code"}`, or `…/passkeys` then `…/passkeys/finish`. Where the flow makes it optional, `POST /api/v1/account/login/second-factor/leave` goes on without one.
+`code` is the authenticator app's code or a recovery code; a passkey is sent as `{"passkey": <the browser's answer>}`. A flow that requires a second factor of someone who has none sets one up here: `POST /api/v1/auth/login/second-factor/authenticator` then `…/authenticator/confirm` with `{"code"}`, or `…/passkeys` then `…/passkeys/finish`. Where the flow makes it optional, `POST /api/v1/auth/login/second-factor/leave` goes on without one.
 
 ### Using the session
 
-The cookie is the session. Every endpoint under `/api/v1/account` that is about the person reads it:
+The cookie is the session at the issuer: it signs the person in to every application without asking again, and the sign-in pages read who it is:
 
 ```bash
-curl -s https://id.example.com/api/v1/account/me -b cookies.txt
+curl -s https://auth.example.com/api/v1/auth/me -b cookies.txt
 ```
 
 ```json
 {
-	"id": "4b2f8f0e-6d5c-4a8e-9a57-1d2f5f0b9c11",
-	"email": "ada@example.com",
-	"username": "ada",
-	"email_verified": true,
-	"phone": "",
-	"phone_verified": false,
-	"first_name": "Ada",
-	"last_name": "Lovelace",
-	"created_at": "2026-01-14T09:30:00Z",
-	"last_login_at": "2026-12-10T10:12:44Z"
+	"user": {
+		"id": "4b2f8f0e-6d5c-4a8e-9a57-1d2f5f0b9c11",
+		"username": "ada",
+		"first_name": "Ada",
+		"last_name": "Lovelace",
+		"email": "ada@example.com",
+		"phone": ""
+	}
 }
 ```
 
-`GET /api/v1/account/sessions` lists where the person is signed in; `DELETE /api/v1/account/sessions/:id` ends one. Without a session these answer `401 not_signed_in`; a blocked person's answers `account_blocked` once and clears the cookie.
+Without a session this answers `401 not_signed_in`; a blocked person's answers `account_blocked` once and clears the cookie.
 
 > [!TIP]
-> An app that shows the person their own account calls the same endpoints with a **token for the Account API** instead of a cookie: see [Account API](/en/account-api#with-a-token).
+> The person's own account — the profile, where they are signed in, two-step verification — is the [My API](/en/my-api), which takes a token, never this cookie. The account app at `https://my.example.com` signs in here like any application and calls it.
 
 ### Signing out
 
 From an application, send the browser to the logout endpoint:
 
 ```http
-GET https://id.example.com/oauth2/logout
+GET https://auth.example.com/oauth2/logout
   ?id_token_hint=eyJ…
   &post_logout_redirect_uri=https%3A%2F%2Fshop.example.com%2F
   &state=…
@@ -163,7 +164,7 @@ GET https://id.example.com/oauth2/logout
 - Without it, the sign-in pages ask first. A `logout_hint` naming someone else signs nobody out.
 - Every application the session signed in to with a `backchannel_logout_uri` is told, server to server ([Checking tokens](/en/validating-tokens#being-told-of-a-logout)).
 
-The sign-in pages themselves sign out with `POST /api/v1/account/logout`.
+The sign-in pages themselves sign out with `POST /api/v1/auth/logout`. The account app signs out by revoking its refresh token and sending the browser to `/oauth2/logout` with its ID token.
 
 ## An administrator's session
 

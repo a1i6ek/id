@@ -29,7 +29,7 @@ Each record has four parts:
 | [0013 Applications from a name and a callback](0013-applications-from-a-name-and-a-callback.md)                | Accepted; its DPoP rules superseded by 0014, its `machine` default by 0015 |
 | [0014 Bearer tokens only](0014-bearer-tokens-only.md)                                                          | Accepted                                                                   |
 | [0015 A secret for a new machine](0015-a-secret-for-a-new-machine.md)                                          | Accepted                                                                   |
-| [0016 One port for every API](0016-one-port.md)                                                                | Accepted                                                                   |
+| [0016 One port for every API](0016-one-port.md)                                                                | Superseded by 0030                                                         |
 | [0017 The API description in JSON pieces](0017-json-description.md)                                            | Superseded by 0018                                                         |
 | [0018 No API description](0018-no-api-description.md)                                                          | Accepted; its "no `web/docs`" superseded by 0024                           |
 | [0019 Russian and Kyrgyz ship with the sign-in pages](0019-shipped-languages.md)                               | Accepted                                                                   |
@@ -42,3 +42,7 @@ Each record has four parts:
 | [0027 Native sign-in from an app's own screens](0027-native-sign-in.md)                                        | Accepted                                                                   |
 | [0028 A mobile app keeps its own configuration](0028-a-mobile-app-keeps-its-own-configuration.md)              | Accepted                                                                   |
 | [0029 Native sign-in folded into the setup](0029-native-sign-in-folded-into-the-setup.md)                      | Accepted                                                                   |
+| [0030 A listener for each API](0030-a-listener-per-api.md)                                                     | Accepted                                                                   |
+| [0031 The account app is a client of the issuer](0031-the-account-app-is-a-client-of-the-issuer.md)            | Accepted                                                                   |
+| [0032 One field for a number or an address](0032-one-field-for-a-number-or-an-address.md)                      | Accepted                                                                   |
+| [0033 Handlers grouped by the site that serves them](0033-handlers-grouped-by-site.md)                         | Accepted                                                                   |

@@ -1,10 +1,12 @@
 # The services docker-compose.yml runs, with .env.prod. Postgres, Redis and
 # nginx are the host's (DEPLOY.md).
 #
-#   nginx ─▶ 127.0.0.1:3000  id-app    ─┐
-#        └▶ 127.0.0.1:3001  admin-app ─┴▶ id-server:8080 ─▶ Postgres, Redis
+#   nginx ─▶ 127.0.0.1:3000  auth-app  ─▶ id-server:8080 (auth API) ─┐
+#        ├▶ 127.0.0.1:3002  my-app    ─▶ id-server:8081 (my API)   ├▶ Postgres, Redis
+#        └▶ 127.0.0.1:3001  admin-app ─▶ id-server:8082 (admin API)─┘
 #
-# Only loopback ports are published; 8080 carries the admin API and is not.
+# Only the apps' loopback ports are published; the APIs are reached on this
+# network alone, each by its own app (my-app reads the token endpoint at 8080).
 
 networks:
   id:
@@ -35,7 +37,6 @@ x-app: &app
     id-server: { condition: service_healthy }
 
 x-app-environment: &app-environment
-  API_URL: http://id-server:8080
   HOST: 0.0.0.0
   # nginx's X-Real-IP; empty only with nothing in front, as on a laptop.
   ADDRESS_HEADER: ${ID_ADDRESS_HEADER-x-real-ip}
@@ -53,30 +54,34 @@ services:
     env_file: .env.prod
     # Whatever .env.prod says.
     environment:
-      ID_ADDR: 0.0.0.0:8080
+      ID_AUTH_ADDR: 0.0.0.0:8080
+      ID_MY_ADDR: 0.0.0.0:8081
+      ID_ADMIN_ADDR: 0.0.0.0:8082
       ID_METRICS_ADDR: 0.0.0.0:9464
-      ID_TRUSTED_PROXIES: 172.30.0.10/32,172.30.0.11/32
+      ID_TRUSTED_PROXIES: 172.30.0.10/32,172.30.0.11/32,172.30.0.12/32
     networks: { id: { ipv4_address: 172.30.0.2 } }
     # Needed on Linux; Docker Desktop has it built in.
     extra_hosts: ["host.docker.internal:host-gateway"]
     ports: ["127.0.0.1:9464:9464"]
     healthcheck:
       <<: *healthcheck
-      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/readyz"]
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/readyz && wget -qO /dev/null http://127.0.0.1:8081/readyz && wget -qO /dev/null http://127.0.0.1:8082/readyz"]
       start_period: 30s
     # Requests under way get 15s to finish.
     stop_grace_period: 20s
 
-  id-app:
+  auth-app:
     <<: *app
-    container_name: id-app
-    image: id-app
+    container_name: auth-app
+    image: auth-app
     build:
       context: .
-      dockerfile: web/id/Dockerfile
+      dockerfile: web/auth/Dockerfile
       args: { VERSION: "${VERSION:-dev}", ORIGIN: "${ID_ISSUER}" }
     environment:
       <<: *app-environment
+      API_URL: http://id-server:8080
+      MY_URL: ${ID_MY_URL}
       PORT: 3000
     networks: { id: { ipv4_address: 172.30.0.10 } }
     ports: ["127.0.0.1:3000:3000"]
@@ -94,9 +99,32 @@ services:
       args: { VERSION: "${VERSION:-dev}", ORIGIN: "${ID_ADMIN_URL}" }
     environment:
       <<: *app-environment
+      API_URL: http://id-server:8082
       PORT: 3001
     networks: { id: { ipv4_address: 172.30.0.11 } }
     ports: ["127.0.0.1:3001:3001"]
     healthcheck:
       <<: *healthcheck
       test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3001/robots.txt"]
+
+  my-app:
+    <<: *app
+    container_name: my-app
+    image: my-app
+    build:
+      context: .
+      dockerfile: web/my/Dockerfile
+      args: { VERSION: "${VERSION:-dev}", ORIGIN: "${ID_MY_URL}" }
+    environment:
+      <<: *app-environment
+      API_URL: http://id-server:8081
+      AUTH_API_URL: http://id-server:8080
+      ISSUER: ${ID_ISSUER}
+      MY_CLIENT_SECRET: ${ID_MY_CLIENT_SECRET?set ID_MY_CLIENT_SECRET in .env.prod}
+      MY_SESSION_KEY: ${MY_SESSION_KEY?set MY_SESSION_KEY in .env.prod}
+      PORT: 3002
+    networks: { id: { ipv4_address: 172.30.0.12 } }
+    ports: ["127.0.0.1:3002:3002"]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3002/robots.txt"]

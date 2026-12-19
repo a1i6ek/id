@@ -122,24 +122,18 @@ func TestLiveProxyServesTheProviderAtItsOwnAddress(t *testing.T) {
 	jar, _ := cookiejar.New(nil)
 	browser := &http.Client{Jar: jar}
 	login := `{"email":"` + email + `","password":"` + password + `"}`
-	if status, raw := viaProxy(t, browser, http.MethodPost, edge+"/api/v1/account/login", login, "198.51.100.7", nil); status != http.StatusOK {
+	if status, raw := viaProxy(t, browser, http.MethodPost, edge+"/api/v1/auth/login", login, "198.51.100.7", nil); status != http.StatusOK {
 		t.Fatalf("sign-in through the proxy = %d %s", status, raw)
 	}
 
-	status, raw := viaProxy(t, browser, http.MethodGet, edge+"/api/v1/account/sessions", "", "198.51.100.7", nil)
-	if status != http.StatusOK {
-		t.Fatalf("sessions through the proxy = %d %s", status, raw)
-	}
-	var sessions struct {
-		Sessions []struct {
-			IP string `json:"ip"`
-		} `json:"sessions"`
-	}
-	if err := json.Unmarshal(raw, &sessions); err != nil {
+	// The session records the address the proxy named, as the account
+	// lists it.
+	var addresses []string
+	if err := s.db.Raw("SELECT ip FROM user_sessions").Scan(&addresses).Error; err != nil {
 		t.Fatal(err)
 	}
-	if len(sessions.Sessions) != 1 || sessions.Sessions[0].IP != "198.51.100.7" {
-		t.Errorf("sessions = %+v, want one from 198.51.100.7", sessions.Sessions)
+	if len(addresses) != 1 || addresses[0] != "198.51.100.7" {
+		t.Errorf("sessions from %v, want one from 198.51.100.7", addresses)
 	}
 }
 
@@ -191,7 +185,7 @@ func TestLiveProxyRateLimit(t *testing.T) {
 				cfg.RateLimit = 2
 				cfg.TrustedProxies = tt.trusted
 			})
-			login := edge + "/api/v1/account/login"
+			login := edge + "/api/v1/auth/login"
 
 			for attempt := range 3 {
 				headers := map[string]string{}
@@ -228,7 +222,7 @@ func TestLiveForwardedForIsIgnoredWithoutAProxy(t *testing.T) {
 			want = http.StatusTooManyRequests
 		}
 		headers := map[string]string{"Content-Type": "application/json", "X-Forwarded-For": "203.0.113." + string(rune('1'+attempt))}
-		if status := raw(t, http.MethodPost, s.root+"/api/v1/account/login", guess, headers); status != want {
+		if status := raw(t, http.MethodPost, s.root+"/api/v1/auth/login", guess, headers); status != want {
 			t.Fatalf("attempt %d = %d, want %d", attempt+1, status, want)
 		}
 	}
