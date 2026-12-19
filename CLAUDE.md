@@ -402,7 +402,7 @@ every new case.
   built-in account app is named in the reader's language
   (`nameOf`, `account` on the public application). The account has a fixed header, its content held to 64rem in the
   middle (the logo at the left, the settings search centred, then the language, the theme and the
-  account menu, signing out asked again in a `ui/ModalPage`, the language and the account each a `ui/Menu`, the
+  account menu, signing out asked again in a `ui/ModalPage`, the language and the account each a `ui/Menu`, VKUI's ActionSheet as a menu, the
   theme a light/dark toggle); its pages are reached from the menu and the
   search, with no navigation in the page. A theme change spreads from its
   button, as vkui.io's (`switchTheme`, a view transition). The account has the organisation's

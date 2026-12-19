@@ -45,17 +45,6 @@ export async function nextUnlessSignedIn(
 	return next;
 }
 
-/** `call`, or the sign-in page when the session ended in the meantime. */
-export async function asUser<T>(call: () => Promise<T>, url: URL): Promise<T> {
-	try {
-		return await call();
-	} catch (err) {
-		if (isBlocked(err)) toBlocked();
-		if (err instanceof ApiError && err.status === 401) toSignIn(url);
-		throw err;
-	}
-}
-
 /** The sign-in page, coming back to the whole of `url` (its query too) once signed in. */
 function toSignIn(url: URL): never {
 	redirect(

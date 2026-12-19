@@ -1,8 +1,6 @@
 {
   "shell": {
-    "trouble": "Trouble signing in?",
     "language": "Language",
-    "theme": "Switch theme",
     "logo": "{name} logo",
     "help": "Need help?",
     "account": "Account",

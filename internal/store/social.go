@@ -171,17 +171,6 @@ func (s *Store) SocialIdentity(ctx context.Context, providerID uuid.UUID, subjec
 	return &identity, nil
 }
 
-func (s *Store) SocialIdentities(ctx context.Context, userID uuid.UUID) ([]model.SocialIdentity, error) {
-	var identities []model.SocialIdentity
-	err := s.db.WithContext(ctx).
-		Preload("Provider").
-		Where("user_id = ?", userID).
-		Order("created_at").
-		Find(&identities).Error
-
-	return identities, err
-}
-
 func (s *Store) CreateSocialIdentity(ctx context.Context, identity *model.SocialIdentity) error {
 	return translate(s.db.WithContext(ctx).Create(identity).Error)
 }

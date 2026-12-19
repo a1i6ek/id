@@ -70,6 +70,7 @@
 	--vk-overlay: #2c2d2e80;
 	--vk-modal-backdrop: #2c2d2e80;
 	--vk-shadow-raised: 0 0 2px #00000008, 0 2px 2px #0000000f;
+	--vk-shadow-raised-up: 0 0 2px #00000008, 0 -2px 2px #0000000f;
 	--vk-shadow-card: 0 0 2px #00000008, 0 2px 2px #0000000f;
 	--vk-shadow-overlay: 0 0 2px #00000014, 0 4px 16px #00000014;
 	--vk-border-width: 1px;
@@ -149,6 +150,7 @@
 	--vk-overlay: #2c2d2e80;
 	--vk-modal-backdrop: #000000b8;
 	--vk-shadow-raised: 0 0 2px #0000001a, 0 2px 2px #00000033;
+	--vk-shadow-raised-up: 0 0 2px #0000001a, 0 -2px 2px #00000033;
 	--vk-shadow-card: none;
 	--vk-segment-track: #232324;
 	--vk-segment-chosen: #5d5f61;
@@ -225,6 +227,7 @@
 		--vk-overlay: #2c2d2e80;
 		--vk-modal-backdrop: #000000b8;
 		--vk-shadow-raised: 0 0 2px #0000001a, 0 2px 2px #00000033;
+		--vk-shadow-raised-up: 0 0 2px #0000001a, 0 -2px 2px #00000033;
 		--vk-shadow-card: none;
 		--vk-segment-track: #232324;
 		--vk-segment-chosen: #5d5f61;
