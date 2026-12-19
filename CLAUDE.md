@@ -156,9 +156,12 @@ every new case.
   up only once the code is proved, a new address makes one
   (`codeRegistration`), and the code proves the address (`ProveEmail`).
   It needs mail sending on: with it off, no code arrives.
-- **Phone sign-in** (`signin/phone.go`) is a code by Telegram Gateway or
-  the WhatsApp Cloud API, the person's pick of those set up
-  (`model.PhoneSettings`, tokens sealed), with no password. A code goes to
+- **Phone sign-in** (`signin/phone.go`) is a code by the WhatsApp Cloud
+  API or Telegram Gateway (`model.PhoneSettings`, tokens sealed), with no
+  password. The server chooses: WhatsApp first, Telegram where WhatsApp is
+  not set up or could not send (`model.PhoneDeliveryOrder`), one code
+  waiting at a time; the page asks for none, and a caller may still name
+  one. A code goes to
   any number from the countries the panel allows (`PhoneSettings.AllowsNumber`,
   checked before anything is sent), throttled per number and network, and one
   per number per resend wait across every sign-in; the account is looked up
@@ -268,7 +271,12 @@ every new case.
   expire. The first administrator is made once, under an advisory lock.
 - **Nothing internal reaches a browser:** every error is a defined problem
   or `respond.Failure` (logged, 500). Logs never hold query strings.
-- **Uploads** are what their bytes are: PNG or JPEG logos only.
+- **Uploads** are what their bytes are: PNG or JPEG logos and avatars
+  only. A person's picture (`model.UserAvatar`) is kept in Postgres and
+  served by the My API (`/api/v1/my/avatar`, private), never stored as an
+  address; a social provider's (`SocialClaims.Picture`, https only) is
+  fetched once, through the guarded client, onto a new account, and its
+  address is never logged.
 - **Headers and CSP:** security headers on every response, HSTS over https,
   `no-store` pages; CSP `script-src 'self'` plus a nonce — never
   `unsafe-inline`, `unsafe-eval` or a new outside origin unasked.
@@ -343,17 +351,19 @@ every new case.
 - **Text:** sign-in pages never hold a literal (`useTranslator()`, keys in
   `i18n/id/*.json`); the panel is English in the markup, showing the API's
   sentence for errors. Sentences have no plural forms: write them to read
-  right with any number (`Осталось попыток: {count}`).
+  right with any number (`Осталось попыток: {count}`). A page's title is its short
+  name and the organisation's, nothing more (`PageTitle`: «Вход · Avtotet»).
 - **Names:** people see the organisation's name, set in the admin panel
   (Settings), never a product name. The one exception is the company's
   logo: each app's `BrandLogo`, the full wordmark from `app-logo.svg`, heads
-  the sign-in pages of both apps (`AuthShell`, `GateShell`), the account
-  pages; the admin header is the menu button and the logo
+  the headers of the sign-in pages (`AppHeader`) and the account pages,
+  and `GateShell`; the admin header is the menu button and the logo
   alone, and never changes with the sidebar (the menu button folds it, or
   opens it as a panel on a narrow screen). It is drawn inline in
   `currentcolor`, so it follows the theme; never an `<img>` of the asset.
-  The apps' browser icon (`favicon.svg`) is SvelteKit's default, the
-  same in each, never drawn in a page. The sign-in
+  Before the wordmark stands the app mark: the browser icon
+  (`favicon.svg`, Svelte's shape in the brand blue `#2475d6`, the same
+  in each app), drawn in `--logo-mark` (a step lighter on a dark page). The sign-in
   pages' cards keep each application's own mark. Identifiers (cookies, the Redis prefix,
   URNs, `ID_` settings, every one but `MODE`) are built from the slug in the brands
   (`internal/brand`, each app's `brand.ts`), which `brand_test.go` holds to
@@ -368,31 +378,40 @@ every new case.
   pages' (`web/auth`, copied in `web/my`, the two kept identical) follows
   VKUI (vkui.io): `palette.css` holds its vkBase colours as `--vk-*` (light
   and dark; its blue and greys a step deeper where text sits on them, for
-  4.5:1), `themes.css` its type (16/20 text, 24/28 titles), radii (8 a
+  4.5:1), `themes.css` its type (vkBase's tokens exactly: 16/20 text, 24/28
+  titles, 15/20 text at compact density), radii (8 a
   field or button, 12 a card) and sizes, with VKUI's density media query:
   fields 44 and buttons 30/36/44 by touch, 36 and 28/32/36 with a mouse
-  from 768 wide; fields follow VKUI's FormItem and Input to the pixel. The
-  sign-in pages follow VK ID's: no header, one mark at the top of the
-  step's box (the application's logo where it has one, else the
-  company's), the box a centred white card on the grey page from 768
+  from 768 wide; fields follow VKUI's FormItem and Input to the pixel,
+  with three looks (`FieldBox`'s `look`: the label over the box, none,
+  or floating inside it; the sign-in steps use none). A modal is
+  `ui/ModalPage`, VKUI's: its backdrop (`--vk-modal-backdrop`, VKUI's
+  overlay in light, deeper in dark), focus on the page, a centred page, a bottom sheet
+  on a phone, its round close button in its header. The sign-in
+  pages follow VK ID's, under a fixed header as the account's
+  (`AppHeader`: the logo, a link to `/`, then the language and the
+  theme, held to 64rem in the middle as the account's), and no footer: the application's
+  mark at the top of the step's box where it has one, the box a centred white card on the grey page from 768
   wide and the plain white screen on a phone; tabs for a number or an address
   where both are offered (`ui/SegmentedControl`, still one field the
   server reads); a back arrow on every later step; under the first
   step's button, what pressing it accepts, naming that button
   (`legal.consent`); under the box a
-  Help button opening the support contacts (`SupportHelp`); the
-  language at the end of a one-line footer. Selects are `ui/Select`,
+  Help button opening the support contacts (`SupportHelp`). Selects are `ui/Select`,
   VKUI's CustomSelect (a listbox, never a native `<select>`). The
   built-in account app is named in the reader's language
-  (`nameOf`, `account` on the public application). The account has a fixed header (the logo, the language, the
-  theme, the account menu). Both have a page progress bar
-  (`PageProgress`) and the organisation's footer (`SiteFooter`), each
-  identical in the two; a whole code is sent once its last
+  (`nameOf`, `account` on the public application). The account has a fixed header, its content held to 64rem in the
+  middle (the logo at the left, the settings search centred, then the language, the theme and the
+  account menu, signing out asked again in a `ui/ModalPage`, the language and the account each a `ui/Menu`, the
+  theme a light/dark toggle); its pages are reached from the menu and the
+  search, with no navigation in the page. A theme change spreads from its
+  button, as vkui.io's (`switchTheme`, a view transition). The account has the organisation's
+  footer (`SiteFooter`); neither has a progress bar; a whole code is sent once its last
   digit is in (`code_length`). Every icon is Remix Icon, the spinner too.
   The admin panel ships Google Sans and Google Sans Code (`fonts.css`,
-  checked by `fonts.spec.ts`); the sign-in pages and the account ship no
-  font and use the system's (`-apple-system, system-ui, "Helvetica
-  Neue", Roboto, sans-serif`, also held by their `fonts.spec.ts`). Code is
+  checked by `fonts.spec.ts`); the sign-in pages and the account ship Inter
+  (400/500/600, Latin and Cyrillic, `fonts.css`, its Regular preloaded,
+  the system's faces behind it; held by their `fonts.spec.ts`). Code is
   set with `font-family: var(--font-family-mono)`, never a `font:`
   shorthand after it. Type is set by role: `font: var(--font-heading-xl…xs)`
   (24/32 to 12/16 in the panel; VKUI's titles, 24/28 to 14/18, on the

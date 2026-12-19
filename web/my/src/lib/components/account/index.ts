@@ -1,8 +1,8 @@
 export { default as AccountDetails } from './AccountDetails.svelte';
 export { default as AccountHeader } from './AccountHeader.svelte';
 export { default as AccountMenu } from './AccountMenu.svelte';
-export { default as AccountNav } from './AccountNav.svelte';
 export { default as ConnectedApplication } from './ConnectedApplication.svelte';
+export { default as ConnectedAppsEmpty } from './ConnectedAppsEmpty.svelte';
 export { default as PasswordForm } from './PasswordForm.svelte';
 export { default as ProfileForm } from './ProfileForm.svelte';
 export { default as ProfileIntro } from './ProfileIntro.svelte';

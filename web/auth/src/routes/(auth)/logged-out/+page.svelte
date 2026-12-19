@@ -13,7 +13,7 @@
 	const app = $derived(data.application);
 </script>
 
-<PageTitle parts={[t('logged_out.head')]} />
+<PageTitle name={t('logged_out.head')} />
 
 <AuthCard organization={data.organization} application={app} title={t('logged_out.title')}>
 	<Alert tone="success">{t('logged_out.body')}</Alert>

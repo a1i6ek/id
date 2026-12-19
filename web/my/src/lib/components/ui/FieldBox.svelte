@@ -1,3 +1,9 @@
+<script module lang="ts">
+	/** How the label is shown: over the box, not at all (its words the placeholder), or inside
+	    the box, rising as it is filled. */
+	export type FieldLook = 'default' | 'none' | 'floating';
+</script>
+
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
@@ -5,6 +11,7 @@
 		/** The control's id, which the label names. */
 		for: string;
 		label: string;
+		look?: FieldLook;
 		invalid?: boolean;
 		disabled?: boolean;
 		readonly?: boolean;
@@ -24,6 +31,7 @@
 	let {
 		for: control,
 		label,
+		look = 'default',
 		invalid = false,
 		disabled = false,
 		readonly = false,
@@ -41,6 +49,7 @@
      input itself. -->
 <div
 	class="field-root"
+	data-look={look === 'default' ? undefined : look}
 	data-invalid={invalid || undefined}
 	data-disabled={disabled || undefined}
 	data-readonly={readonly || undefined}

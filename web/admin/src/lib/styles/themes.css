@@ -113,6 +113,11 @@
 	--color-brand-hover: var(--ds-background-brand-bold-hovered);
 	--color-brand-text: var(--ds-text-inverse);
 	--color-brand-subtle: var(--ds-background-selected);
+
+	/* The mark in the logo: the application's blue, the browser icon's
+	   (favicon.svg), not the panel's, so every app's logo is the same. */
+	--logo-mark: #2475d6;
+	--logo-mark-letter: #fff;
 	--color-surface: var(--ds-surface);
 	--color-body: var(--ds-surface);
 	--color-surface-alt: var(--ds-surface-sunken);
@@ -244,6 +249,7 @@
 }
 
 :root[data-theme='dark'] {
+	--logo-mark: #529ef4;
 	--ds-surface: #0f0f0f;
 	--ds-surface-hovered: #171718;
 	--ds-surface-pressed: #1f1f21;
@@ -280,6 +286,7 @@
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
+		--logo-mark: #529ef4;
 		--ds-surface: #0f0f0f;
 		--ds-surface-hovered: #171718;
 		--ds-surface-pressed: #1f1f21;

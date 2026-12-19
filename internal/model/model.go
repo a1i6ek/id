@@ -91,6 +91,7 @@ func All() []any {
 		&LoginCode{},
 		&PhoneCode{},
 		&UserFactor{},
+		&UserAvatar{},
 		&UserRecoveryCode{},
 		&PendingSignIn{},
 		&PasskeyLogin{},

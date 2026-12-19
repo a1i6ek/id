@@ -23,9 +23,9 @@ body {
 	display: flow-root;
 	min-height: 100dvh;
 	color: var(--color-text);
-	font-family: var(--font-family-sans);
-	font-size: var(--font-size-md);
-	line-height: var(--line-height-body);
+
+	/* VKUI's Text: 16/20, 15/20 at compact density (themes.css). */
+	font: var(--font-body);
 	-webkit-font-smoothing: antialiased;
 }
 
@@ -35,15 +35,25 @@ strong {
 	font-weight: var(--font-weight-semibold);
 }
 
-/* The theme change is animated as one cross-fade of the whole page rather */
-
-/* than per-element transitions, which would each start at a slightly */
-
-/* different moment and read as a smear. */
+/* A change of language is one cross-fade of the whole page rather than
+   per-element transitions, which would each start at a slightly different
+   moment and read as a smear. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	animation-duration: 260ms;
 	animation-timing-function: ease;
+}
+
+/* A change of theme is vkui.io's: the new page spreads in a circle over
+   the old (theme.ts draws the circle), so neither fades. */
+:root[data-switching='theme']::view-transition-old(root),
+:root[data-switching='theme']::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+:root[data-switching='theme']::view-transition-new(root) {
+	z-index: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

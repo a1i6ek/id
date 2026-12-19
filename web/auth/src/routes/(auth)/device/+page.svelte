@@ -78,7 +78,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('device.head')]} />
+<PageTitle name={t('device.head')} />
 
 {#if answered}
 	<AuthCard

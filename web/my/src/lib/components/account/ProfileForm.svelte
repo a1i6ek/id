@@ -60,6 +60,7 @@
      its fields under it, and only then does the card carry Save and Cancel. -->
 <Form onsubmit={save}>
 	<Panel
+		id="personal"
 		title={t('profile.personal_title')}
 		description={t('profile.personal_description')}
 		footer={editing ? actions : undefined}
@@ -83,7 +84,7 @@
 </Form>
 
 {#if user.phone || user.email}
-	<Panel title={t('profile.sign_in_title')} flush>
+	<Panel id="sign-in" title={t('profile.sign_in_title')} flush>
 		{#if user.phone}
 			<Cell icon="ri-smartphone-line" label={t('field.phone')} hint={t('profile.phone_hint')}>
 				{user.phone}

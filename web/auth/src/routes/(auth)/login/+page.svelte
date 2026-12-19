@@ -10,14 +10,12 @@
 		signIn,
 		type CodeChallenge,
 		type PhoneChallenge,
-		type PhoneChannel,
 		type SSOConnection,
 		type SignedIn
 	} from '#lib/api/index.js';
 
 	import {
 		AuthCard,
-		ChannelPicker,
 		CodeForm,
 		PasskeySignIn,
 		PhoneCodeForm,
@@ -65,8 +63,6 @@
 	let ready = $state(false);
 	/** The address, once the field holds one: what the password and SSO steps name. */
 	const email = $derived(kind === 'email' ? identifier : '');
-	// svelte-ignore state_referenced_locally
-	let channel = $state<PhoneChannel>(flow.phone_channels[0] ?? 'telegram');
 	let password = $state('');
 	let error = $state('');
 	let notice = $state('');
@@ -161,8 +157,9 @@
 		submitting = false;
 	}
 
-	/** Sends a code to the number by the channel picked: the same answer
-	    whether or not it has an account, which it makes once the code is right. */
+	/** Sends a code to the number, by WhatsApp or Telegram as the server finds one that reaches
+	    it: the same answer whether or not it has an account, which it makes once the code is
+	    right. */
 	async function sendPhoneCode() {
 		error = '';
 		notice = '';
@@ -171,8 +168,7 @@
 		try {
 			const { phone } = await signIn.start({
 				request: data.request ?? '',
-				identifier,
-				channel
+				identifier
 			});
 			if (phone) phoneWaiting = phone;
 		} catch (err) {
@@ -213,6 +209,14 @@
 		challenge = null;
 		phoneWaiting = null;
 		changeAddress();
+	}
+
+	/** Back to the first step with the field empty, for somebody else's
+	    number or address. A link to this same page would change nothing: the
+	    step is the page's own state, and the sign-in's request is in its query. */
+	function anotherAccount() {
+		back();
+		identifier = '';
 	}
 
 	function changeAddress() {
@@ -316,7 +320,7 @@
 	}
 </script>
 
-<PageTitle parts={[t('login.head'), nameOf(app, t)]} />
+<PageTitle name={t('login.head')} />
 
 {#if data.expired}
 	<AuthCard
@@ -366,7 +370,7 @@
 		{/if}
 
 		{#snippet below()}
-			<a href={resolve('login')}>{t('login.code_back')}</a>
+			<Button variant="link" onclick={anotherAccount}>{t('login.code_back')}</Button>
 		{/snippet}
 	</AuthCard>
 {:else}
@@ -385,7 +389,7 @@
 			: t('login.start_subtitle')}
 		consent={!phoneWaiting && stage === 'identify'
 			? kind === 'phone'
-				? t('login.phone_send_by', { channel: t(`login.phone_channel.${channel}`) })
+				? t('login.phone_send')
 				: t('login.next')
 			: ''}
 		onback={phoneWaiting || stage !== 'identify' ? back : undefined}
@@ -423,6 +427,7 @@
 
 				{#key accepts}
 					<IdentifierField
+						look="none"
 						label={t(accepts === 'phone' ? 'field.phone' : 'field.email')}
 						bind:value={identifier}
 						bind:kind
@@ -436,18 +441,8 @@
 					/>
 				{/key}
 
-				{#if kind === 'phone' && flow.phone_channels.length > 1}
-					<ChannelPicker
-						channels={flow.phone_channels}
-						bind:value={channel}
-						disabled={submitting}
-					/>
-				{/if}
-
 				<Button type="submit" block loading={submitting} disabled={!canIdentify}>
-					{kind === 'phone'
-						? t('login.phone_send_by', { channel: t(`login.phone_channel.${channel}`) })
-						: t('login.next')}
+					{kind === 'phone' ? t('login.phone_send') : t('login.next')}
 				</Button>
 			</Form>
 		{:else if ways.password}
@@ -495,6 +490,7 @@
 
 				<div id="login-password">
 					<PasswordField
+						look="none"
 						label={t('field.password')}
 						bind:value={password}
 						disabled={submitting}

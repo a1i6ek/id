@@ -20,7 +20,6 @@
 		languages.map((language) => ({
 			value: language.code,
 			label: language.native_name,
-			hint: language.name !== language.native_name ? language.name : undefined,
 			lang: language.code
 		}))
 	);

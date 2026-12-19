@@ -85,12 +85,14 @@ func TestTheAppsShowTheSameLogo(t *testing.T) {
 			}
 
 			outlines := path.FindAllStringSubmatch(assets["app-logo.svg"], -1)
-			if len(outlines) != 1 {
-				t.Fatalf("%s's app-logo.svg has %d outlines, want 1", app, len(outlines))
+			if len(outlines) == 0 {
+				t.Fatalf("%s's app-logo.svg has no outline", app)
 			}
 			drawn := read(t, filepath.Join(root, filepath.FromSlash(app), filepath.FromSlash(component)))
-			if !strings.Contains(drawn, "'"+outlines[0][1]+"'") {
-				t.Errorf("%s does not draw the outline in %s/src/lib/assets/app-logo.svg", component, app)
+			for index, outline := range outlines {
+				if !strings.Contains(drawn, "'"+outline[1]+"'") {
+					t.Errorf("%s does not draw outline %d of %s/src/lib/assets/app-logo.svg", component, index+1, app)
+				}
 			}
 		})
 	}

@@ -8,8 +8,8 @@ import (
 )
 
 // Start is one field's sign-in: whatever the person typed, an address or a
-// number, and the channel picked for a number's code ("" for the first set
-// up).
+// number, and the channel named for a number's code ("" to let the server
+// choose: WhatsApp, then Telegram).
 type Start struct {
 	Request    string
 	Identifier string
@@ -41,32 +41,9 @@ func (s *Service) StartSignIn(ctx context.Context, start Start, client authreq.C
 		return &Started{Kind: kind, Code: challenge}, nil
 	}
 
-	channel := start.Channel
-	if channel == "" {
-		if channel, err = s.firstPhoneChannel(ctx); err != nil {
-			return nil, err
-		}
-	}
-
-	challenge, err := s.StartPhoneSignIn(ctx, PhoneStart{Request: start.Request, Phone: value, Channel: channel}, client)
+	challenge, err := s.StartPhoneSignIn(ctx, PhoneStart{Request: start.Request, Phone: value, Channel: start.Channel}, client)
 	if err != nil {
 		return nil, err
 	}
 	return &Started{Kind: kind, Phone: challenge}, nil
-}
-
-// firstPhoneChannel is the channel a number's code goes by when none was
-// picked: the first the panel set up.
-func (s *Service) firstPhoneChannel(ctx context.Context) (model.PhoneChannel, error) {
-	if s.phone == nil {
-		return "", authreq.ErrPhoneChannelUnavailable
-	}
-	channels, err := s.phone.Channels(ctx)
-	if err != nil {
-		return "", err
-	}
-	if len(channels) == 0 {
-		return "", authreq.ErrPhoneChannelUnavailable
-	}
-	return channels[0], nil
 }

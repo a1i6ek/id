@@ -38,16 +38,13 @@
     "code_back": "Использовать другой аккаунт",
     "identifier_hint": "Мы отправим на него код для входа.",
     "phone_hint": "Мы отправим на него код — пароль не нужен.",
-    "phone_send_by": "Отправить код в {channel}",
-    "phone_channel_pick": "Куда прислать код",
+    "phone_send": "Получить код",
     "phone_channel": {
       "telegram": "Telegram",
       "whatsapp": "WhatsApp"
     },
     "phone_code_title": "Проверьте {channel}",
     "phone_code_subtitle": "Мы отправили код для входа в {channel}. Введите его здесь.",
-    "phone_resend_same": "Отправить ещё раз в {channel}",
-    "phone_resend_other": "Отправить в {channel}",
     "phone_resent": "Новый код отправлен в {channel}.",
     "phone_new_account": "Для этого номера ещё нет аккаунта. Примите условия, чтобы создать его.",
     "closed_title": "Вход закрыт",

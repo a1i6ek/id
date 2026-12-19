@@ -25,6 +25,8 @@ type fakePhone struct {
 	channels []model.PhoneChannel
 	fail     map[model.PhoneChannel]error
 	sent     []sentCode
+	// tried is every channel asked to send, in turn, whether it could or not.
+	tried []model.PhoneChannel
 }
 
 type sentCode struct {
@@ -39,6 +41,7 @@ func (f *fakePhone) Channels(context.Context) ([]model.PhoneChannel, error) {
 func (f *fakePhone) Send(_ context.Context, channel model.PhoneChannel, msg phone.Message) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.tried = append(f.tried, channel)
 	if err := f.fail[channel]; err != nil {
 		return err
 	}
@@ -454,6 +457,150 @@ func TestLivePhoneUndeliverableTriesTheOtherChannel(t *testing.T) {
 	}
 	if _, err := submit(s, challenge.Handle, sender.last(t).message.Code); err != nil {
 		t.Errorf("SubmitPhoneCode() = %v", err)
+	}
+}
+
+// With no channel named, a code goes by WhatsApp where it can, and by
+// Telegram where WhatsApp is not set up, cannot reach the number or fails;
+// what could not go leaves nothing waiting.
+func TestLivePhoneCodeGoesByWhatsAppThenTelegram(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		channels []model.PhoneChannel
+		fail     map[model.PhoneChannel]error
+		want     model.PhoneChannel
+		tried    []model.PhoneChannel
+		err      error
+	}{
+		{
+			name:  "WhatsApp first",
+			want:  model.PhoneWhatsApp,
+			tried: []model.PhoneChannel{model.PhoneWhatsApp},
+		},
+		{
+			name:     "Telegram where WhatsApp is not set up",
+			channels: []model.PhoneChannel{model.PhoneTelegram},
+			want:     model.PhoneTelegram,
+			tried:    []model.PhoneChannel{model.PhoneTelegram},
+		},
+		{
+			name:  "Telegram where WhatsApp cannot reach the number",
+			fail:  map[model.PhoneChannel]error{model.PhoneWhatsApp: phone.ErrUndeliverable},
+			want:  model.PhoneTelegram,
+			tried: []model.PhoneChannel{model.PhoneWhatsApp, model.PhoneTelegram},
+		},
+		{
+			name:  "Telegram where WhatsApp fails",
+			fail:  map[model.PhoneChannel]error{model.PhoneWhatsApp: errors.New("WhatsApp answered 500")},
+			want:  model.PhoneTelegram,
+			tried: []model.PhoneChannel{model.PhoneWhatsApp, model.PhoneTelegram},
+		},
+		{
+			name:  "Telegram where WhatsApp has gone since",
+			fail:  map[model.PhoneChannel]error{model.PhoneWhatsApp: phone.ErrUnavailable},
+			want:  model.PhoneTelegram,
+			tried: []model.PhoneChannel{model.PhoneWhatsApp, model.PhoneTelegram},
+		},
+		{
+			name: "neither can",
+			fail: map[model.PhoneChannel]error{
+				model.PhoneWhatsApp: errors.New("WhatsApp answered 500"),
+				model.PhoneTelegram: phone.ErrUndeliverable,
+			},
+			tried: []model.PhoneChannel{model.PhoneWhatsApp, model.PhoneTelegram},
+			err:   authreq.ErrPhoneUndeliverable,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			ctx := context.Background()
+			s, _, sender := phoneService(t, nil, time.Hour)
+			if test.channels != nil {
+				sender.channels = test.channels
+			}
+			sender.fail = test.fail
+
+			challenge, err := s.StartPhoneSignIn(ctx, PhoneStart{Phone: number}, authreq.Client{})
+			if !slices.Equal(sender.tried, test.tried) {
+				t.Errorf("tried %v, want %v", sender.tried, test.tried)
+			}
+
+			if test.err != nil {
+				if !errors.Is(err, test.err) {
+					t.Fatalf("StartPhoneSignIn() = %v, want %v", err, test.err)
+				}
+				// Nothing waits, so the number may start again at once.
+				sender.fail = nil
+				if _, err := s.StartPhoneSignIn(ctx, PhoneStart{Phone: number}, authreq.Client{}); err != nil {
+					t.Fatalf("starting again once a channel can = %v", err)
+				}
+				return
+			}
+
+			if err != nil {
+				t.Fatalf("StartPhoneSignIn() = %v", err)
+			}
+			if challenge.Channel != test.want || sender.last(t).channel != test.want {
+				t.Fatalf("sent by %s (shown %s), want %s", sender.last(t).channel, challenge.Channel, test.want)
+			}
+			if sender.count() != 1 {
+				t.Errorf("%d codes were sent, want 1", sender.count())
+			}
+			if _, err := submit(s, challenge.Handle, sender.last(t).message.Code); err != nil {
+				t.Errorf("the code that went = %v", err)
+			}
+		})
+	}
+}
+
+// A resend with no channel named follows the same order: WhatsApp, then
+// Telegram, and the code that went first still works when neither can.
+func TestLivePhoneResendGoesByWhatsAppThenTelegram(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	s, st, sender := phoneService(t, nil, 0)
+
+	first, err := s.StartPhoneSignIn(ctx, PhoneStart{Phone: number}, authreq.Client{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstCode := sender.last(t).message.Code
+	if _, err := st.UpdateOTPSettings(ctx, func(settings *model.OTPSettings) (bool, error) {
+		settings.ResendSeconds = 0
+		return true, nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	sender.fail = map[model.PhoneChannel]error{model.PhoneWhatsApp: phone.ErrUndeliverable}
+	again, err := s.ResendPhoneCode(ctx, first.Handle, "", authreq.Client{})
+	if err != nil {
+		t.Fatalf("ResendPhoneCode() = %v", err)
+	}
+	if again.Channel != model.PhoneTelegram || sender.last(t).channel != model.PhoneTelegram {
+		t.Fatalf("resent by %s, want Telegram after WhatsApp could not", sender.last(t).channel)
+	}
+	resentCode := sender.last(t).message.Code
+
+	sender.fail = map[model.PhoneChannel]error{
+		model.PhoneWhatsApp: phone.ErrUndeliverable,
+		model.PhoneTelegram: errors.New("Telegram answered 500"),
+	}
+	if _, err := s.ResendPhoneCode(ctx, first.Handle, "", authreq.Client{}); !errors.Is(err, authreq.ErrPhoneSendFailed) {
+		t.Fatalf("a resend neither could send = %v, want %v", err, authreq.ErrPhoneSendFailed)
+	}
+
+	if firstCode != resentCode {
+		if _, err := submit(s, first.Handle, firstCode); !errors.Is(err, authreq.ErrCodeInvalid) {
+			t.Errorf("the replaced code = %v, want %v", err, authreq.ErrCodeInvalid)
+		}
+	}
+	if _, err := submit(s, first.Handle, resentCode); err != nil {
+		t.Errorf("the code that went = %v", err)
 	}
 }
 

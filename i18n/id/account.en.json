@@ -11,7 +11,10 @@
     "email_change_sent": "Check {email} for a link. Your email changes when you open it.",
     "email_change_submit": "Send the link",
     "email_change_cancel": "Cancel",
-    "menu": "Account menu"
+    "menu": "Account menu",
+    "signed_in_as": "Signed in as",
+    "sign_out_title": "Sign out of your account?",
+    "sign_out_body": "You will be signed out on this device. To come back, sign in again."
   },
   "profile": {
     "head": "Profile",
@@ -38,7 +41,14 @@
     "protect_title": "Turn on two-step verification",
     "protect_body": "Ask for a second step at sign-in, so nobody else gets into your account.",
     "protect_action": "Set up",
-    "sign_in_title": "How you sign in"
+    "sign_in_title": "How you sign in",
+    "avatar_label": "Profile picture",
+    "avatar_upload": "Upload a picture",
+    "avatar_change": "Change the picture",
+    "avatar_remove": "Remove the picture",
+    "avatar_saved": "Picture updated",
+    "avatar_removed": "Picture removed",
+    "avatar_unreadable": "This file could not be opened as a picture."
   },
   "security": {
     "head": "Security",
@@ -107,6 +117,18 @@
     "scope_offline": "Stay signed in when you are away",
     "scope_roles": "See your roles",
     "disconnected": "{app} disconnected",
-    "disconnected_body": "It can no longer act for you. You’ll be asked to sign in the next time you use it."
+    "disconnected_body": "It can no longer act for you. You’ll be asked to sign in the next time you use it.",
+    "disconnect_body": "It will no longer act for you. To use it again, sign in to it."
+  },
+  "theme": {
+    "to_dark": "Switch to the dark theme",
+    "to_light": "Switch to the light theme"
+  },
+  "search": {
+    "label": "Search settings",
+    "placeholder": "Search settings",
+    "empty": "Nothing found",
+    "open": "Search",
+    "close": "Close search"
   }
 }

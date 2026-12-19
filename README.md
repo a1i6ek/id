@@ -28,13 +28,14 @@ hosted sign-in pages and an admin panel.
   check on every token.
 - **Signing in:** login flows of on/off switches; an emailed code and a
   phone code, both on by default (a new address or number signs up by its
-  code; the phone code by Telegram or WhatsApp, the person's pick, from the
-  countries the panel allows; accounts may have a number and no address),
-  passwords instead, a username made from the address (shown, never signed in
-  with), passkeys, social providers (Google, Apple, Yandex, VK, Telegram,
-  any OIDC; an account keeps the address and number its provider proved,
-  or signs in through the provider alone with neither) and enterprise SSO
-  (OIDC, SAML 2.0).
+  code; the phone code by WhatsApp, else Telegram where WhatsApp is not
+  set up or cannot reach the number, to the countries the panel allows;
+  accounts may have a number and no address), passwords instead, a
+  username made from the address (shown, never signed in with), passkeys,
+  social providers (Google, Apple, Yandex, VK, Telegram, any OIDC; an
+  account keeps the address and number its provider proved, or signs in
+  through the provider alone with neither) and enterprise SSO (OIDC,
+  SAML 2.0).
 - **Native sign-in:** the organisation's own mobile or desktop app may sign
   people in from its own screens, under its login flow, and is handed a
   PKCE-bound code (ADR 0027); social providers through the system browser
@@ -229,9 +230,9 @@ tests/integration/   the whole server over HTTP
   SemiBold and Regular italic, in Latin and Cyrillic, Kyrgyz included) and
   Google Sans Code for code (Regular and SemiBold, Latin), from @fontsource
   5.3 under the SIL Open Font License 1.1 (`OFL.txt` beside them). The
-  sign-in pages and the account ship no font: they use the system's, as
-  VKUI does (`-apple-system, system-ui, "Helvetica Neue", Roboto,
-  sans-serif`). Type is set by roles (`--font-heading-xl` to
+  sign-in pages and the account ship Inter (Regular, Medium and SemiBold,
+  in Latin and Cyrillic, Kyrgyz included), from @fontsource 5.3.2 under
+  the same licence, the system's faces behind it while it loads. Type is set by roles (`--font-heading-xl` to
   `--font-heading-xs`, `--font-body`, `--font-body-sm`).
 - **Design system (admin):** the Atlassian Design System's tokens from
   `@atlaskit/tokens` 20.15.0 and its components' specs, Apache License 2.0
@@ -244,8 +245,8 @@ tests/integration/   the whole server over HTTP
   only: no VKUI code, icons or fonts.
 - **Icons:** [Remix Icon](https://remixicon.com) 4.8.0, Apache License 2.0;
   provider marks remain their owners' trademarks.
-- **Logo:** the Avtotet wordmark (`app-logo.svg`) in each app's
-  `src/lib/assets`, drawn by its `BrandLogo` component in the text colour.
-  The browser's icon (`favicon.svg`) is SvelteKit's default, the same
-  in each app. The API's and the panel's default organisation logo is a
+- **Logo:** the Avtotet logo (`app-logo.svg`) in each app's
+  `src/lib/assets`, drawn by its `BrandLogo` component: the wordmark in the
+  text colour, after the app mark. The mark is the browser's icon (`favicon.svg`):
+  Svelte's shape in the brand blue (`#2475d6`), the same in each app. The API's and the panel's default organisation logo is a
   placeholder "V".

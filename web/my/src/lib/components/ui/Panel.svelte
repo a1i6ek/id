@@ -12,17 +12,19 @@
 		footer?: Snippet;
 		/** The content runs edge to edge: a list or a table. */
 		flush?: boolean;
+		/** Its id, for a link (the search's) to go to it. */
+		id?: string;
 		children: Snippet;
 	};
 
-	let { title, description, icon, meta, footer, flush = false, children }: Props = $props();
+	let { title, description, icon, meta, footer, flush = false, id, children }: Props = $props();
 
 	const uid = $props.id();
 </script>
 
 <!-- A flat surface with a hairline edge: a header saying what it is, the
      content, and the actions in a quieter bar under it. -->
-<section class="panel" aria-labelledby="panel-{uid}">
+<section class="panel" {id} aria-labelledby="panel-{uid}">
 	<header>
 		{#if icon}<i class={icon} aria-hidden="true"></i>{/if}
 		<div class="heading">
@@ -42,7 +44,10 @@
 </section>
 
 <style>
+	/* A section the search went to stops under the fixed header, and is
+	   outlined for a moment so the eye finds it. */
 	.panel {
+		scroll-margin-top: calc(var(--bar-height) + var(--space-4));
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
@@ -133,6 +138,29 @@
 
 		footer :global(.control) {
 			flex: 1;
+		}
+	}
+
+	.panel:target {
+		animation: found 1.6s ease-out;
+	}
+
+	@keyframes found {
+		0%,
+		40% {
+			outline: var(--nudge-2) solid var(--vk-stroke-accent);
+			outline-offset: var(--nudge-2);
+		}
+
+		100% {
+			outline: var(--nudge-2) solid transparent;
+			outline-offset: var(--nudge-2);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.panel:target {
+			animation: none;
 		}
 	}
 </style>

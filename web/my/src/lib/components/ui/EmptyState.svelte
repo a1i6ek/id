@@ -30,7 +30,7 @@
 		align-items: center;
 		gap: var(--space-3);
 		padding: var(--space-4);
-		border: 1px dashed var(--color-border);
+		border: var(--vk-border-width) dashed var(--color-border);
 		border-radius: var(--radius-box);
 		color: var(--color-text-hint);
 	}
@@ -42,7 +42,7 @@
 
 	p {
 		margin: var(--nudge-2) 0 0;
-		font-size: var(--font-size-md);
+		font: var(--font-body-sm);
 	}
 
 	p :global(a) {
@@ -62,29 +62,39 @@
 		margin-top: var(--space-3);
 	}
 
+	/* All a page has to show: the account's card, centred, the icon in the
+	   accent's soft circle, as VKUI's Placeholder. */
 	.lg {
-		align-items: flex-start;
-		gap: var(--space-4);
-		padding: var(--space-5) var(--space-4);
+		flex-direction: column;
+		gap: var(--space-3);
+		padding: var(--space-6) var(--space-5);
+		border: 0;
+		border-radius: var(--radius-surface);
+		background: var(--color-surface);
+		box-shadow: var(--shadow-card);
+		text-align: center;
 	}
 
 	.lg strong {
-		font-size: var(--font-size-lg);
+		font: var(--font-heading-sm);
 	}
 
 	.lg p {
-		max-width: 40rem;
-		margin-top: var(--space-1);
-		font-size: var(--font-size-md);
-		line-height: 1.55;
+		max-width: 28rem;
+		margin: var(--space-1) auto 0;
+		font: var(--font-body-sm);
+	}
+
+	.lg .actions {
+		justify-content: center;
 	}
 
 	.lg .mark {
 		width: 56px;
 		height: 56px;
-		border-radius: var(--radius-tile);
-		background: var(--color-primary);
-		color: var(--color-primary-text);
+		border-radius: var(--radius-round);
+		background: var(--nav-current);
+		color: var(--color-link);
 		font-size: var(--icon-xl);
 	}
 </style>

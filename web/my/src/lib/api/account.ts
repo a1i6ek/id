@@ -46,6 +46,12 @@ export const account = {
 	updateProfile: (body: { first_name: string; last_name: string }) =>
 		request<{ user: User }>('/my/me', { method: 'PATCH', body }),
 
+	/** A PNG or JPEG, base64, at most 512 KB. */
+	setAvatar: (data: string) =>
+		request<{ user: User }>('/my/avatar', { method: 'PUT', body: { data } }),
+
+	removeAvatar: () => request<{ user: User }>('/my/avatar', { method: 'DELETE' }),
+
 	changePassword: (body: { current_password: string; new_password: string }) =>
 		request<{ status: string }>('/my/password', { method: 'POST', body }),
 

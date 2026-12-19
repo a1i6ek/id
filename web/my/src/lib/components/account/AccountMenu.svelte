@@ -1,36 +1,21 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { signOut as endSession, type User } from '#lib/api/index.js';
 	import { useTranslator } from '#lib/i18n/index.js';
 	import { displayName, identifierOf } from '#lib/utils/format.js';
-	import { Avatar } from '../ui/index.js';
+	import { Avatar, Button, Menu, type MenuItem } from '../ui/index.js';
+	import ModalPage from '../ui/ModalPage.svelte';
 
 	let { user }: { user: User } = $props();
 
 	const t = useTranslator();
 
-	let menu = $state<HTMLDetailsElement>();
 	let signingOut = $state(false);
+	let confirming = $state(false);
 
 	const name = $derived(displayName(user));
 	const identifier = $derived(identifierOf(user));
-
-	function close(focus = false) {
-		if (!menu?.open) return;
-
-		menu.open = false;
-		if (focus) menu.querySelector('summary')?.focus();
-	}
-
-	// A <details> opens and closes itself; a menu also closes when somebody
-	// clicks elsewhere or presses Escape.
-	function outside(event: PointerEvent) {
-		if (menu && !menu.contains(event.target as Node)) close();
-	}
-
-	function escape(event: KeyboardEvent) {
-		if (event.key === 'Escape') close(true);
-	}
 
 	/** Ends the session here, then at the issuer, which comes back to the account and so to its
 	    sign-in. A full navigation: nothing of the account stays on screen. */
@@ -43,209 +28,113 @@
 			window.location.replace(location);
 		}
 	}
+
+	const items = $derived<MenuItem[]>([
+		{
+			label: t('account.profile'),
+			icon: 'ri-user-line',
+			href: resolve(''),
+			current: page.url.pathname === resolve('')
+		},
+		{
+			label: t('account.security'),
+			icon: 'ri-shield-keyhole-line',
+			href: resolve('security'),
+			current: page.url.pathname === resolve('security')
+		},
+		{
+			label: t('account.applications'),
+			icon: 'ri-apps-line',
+			href: resolve('applications'),
+			current: page.url.pathname === resolve('applications')
+		},
+		{ separator: true },
+		{
+			label: t('action.sign_out'),
+			icon: 'ri-logout-box-r-line',
+			danger: true,
+			disabled: signingOut,
+			onselect: () => (confirming = true)
+		}
+	]);
 </script>
 
-<svelte:document onpointerdown={outside} onkeydown={escape} />
-
-<!-- Who is signed in, and what they can do from anywhere: the account's
-     sections and signing out, behind their avatar, as VKUI's apps do. -->
-<details class="account" bind:this={menu}>
-	<summary aria-label={t('account.menu')}>
+<!-- Behind the avatar: who is signed in, in two short lines, then the
+     account's three pages and signing out, which asks first. -->
+<Menu {items} label={t('account.menu')} busy={signingOut} round>
+	{#snippet button()}
 		<Avatar {user} />
-		<span class="name">{name}</span>
-		<i class="ri-arrow-down-s-line chevron" aria-hidden="true"></i>
-	</summary>
+	{/snippet}
 
-	<div class="menu">
+	{#snippet header()}
 		<div class="who">
-			<Avatar {user} size="lg" />
+			<Avatar {user} />
 			<div class="lines">
-				<strong>{name}</strong>
-				{#if identifier && identifier !== name}<span>{identifier}</span>{/if}
+				<span class="name" title={name}>{name}</span>
+				{#if identifier && identifier !== name}<span class="identifier" title={identifier}
+						>{identifier}</span
+					>{/if}
 			</div>
 		</div>
+	{/snippet}
+</Menu>
 
-		<nav aria-label={t('account.nav')}>
-			<a href={resolve('')} onclick={() => close()}>
-				<i class="ri-user-line" aria-hidden="true"></i>{t('account.profile')}
-			</a>
-			<a href={resolve('security')} onclick={() => close()}>
-				<i class="ri-lock-line" aria-hidden="true"></i>{t('account.security')}
-			</a>
-			<a href={resolve('applications')} onclick={() => close()}>
-				<i class="ri-apps-line" aria-hidden="true"></i>{t('account.applications')}
-			</a>
-		</nav>
-
-		<button type="button" class="signout" disabled={signingOut} onclick={signOut}>
-			<i class="ri-logout-box-r-line" aria-hidden="true"></i>{t('action.sign_out')}
-		</button>
+<ModalPage
+	bind:open={confirming}
+	title={t('account.sign_out_title')}
+	closeLabel={t('action.cancel')}
+>
+	<p class="confirm">{t('account.sign_out_body')}</p>
+	<div class="actions">
+		<Button block colorPalette="danger" loading={signingOut} onclick={() => void signOut()}>
+			{t('action.sign_out')}
+		</Button>
+		<Button block variant="soft" disabled={signingOut} onclick={() => (confirming = false)}>
+			{t('action.cancel')}
+		</Button>
 	</div>
-</details>
+</ModalPage>
 
 <style>
-	.account {
-		position: relative;
+	.confirm {
+		margin: 0 0 var(--space-4);
+		color: var(--color-text-hint);
+		font: var(--font-body);
 	}
 
-	summary {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		height: var(--control-height);
-		padding: 0 var(--space-1) 0 var(--nudge-2);
-		border-radius: var(--radius-round);
-		color: var(--color-text);
-		list-style: none;
-		cursor: pointer;
-		user-select: none;
-	}
-
-	summary::-webkit-details-marker {
-		display: none;
-	}
-
-	summary:hover,
-	.account[open] summary {
-		background: var(--vk-hover);
-	}
-
-	summary:focus-visible {
-		outline: 2px solid var(--color-focus);
-		outline-offset: 2px;
-	}
-
-	.name {
-		max-width: 12rem;
-		overflow: hidden;
-		font: var(--font-heading-xs);
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.chevron {
-		color: var(--vk-icon-secondary);
-		transition: transform var(--speed);
-	}
-
-	.account[open] .chevron {
-		transform: rotate(180deg);
-	}
-
-	.menu {
-		position: absolute;
-		top: calc(100% + var(--space-2));
-		right: 0;
-		z-index: 30;
+	.actions {
 		display: flex;
 		flex-direction: column;
-		width: min(18rem, calc(100vw - 2 * var(--space-3)));
-		padding: var(--space-2) 0;
-		border-radius: var(--radius-popover);
-		background: var(--popover-surface);
-		box-shadow: var(--shadow-md);
-		animation: drop var(--speed) ease-out;
-	}
-
-	@keyframes drop {
-		from {
-			opacity: 0;
-			transform: translateY(-4px);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.menu {
-			animation: none;
-		}
+		gap: var(--space-2);
 	}
 
 	.who {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
-		padding: var(--space-2) var(--space-4) var(--space-3);
-		border-bottom: 1px solid var(--color-border);
+		gap: var(--space-2);
+		min-width: 0;
 	}
 
 	.lines {
 		display: flex;
+		flex: 1;
 		flex-direction: column;
-		gap: var(--nudge-2);
 		min-width: 0;
 	}
 
-	.lines strong {
-		font: var(--font-heading-sm);
-		overflow-wrap: anywhere;
-	}
-
-	.lines span {
-		color: var(--color-text-hint);
-		font: var(--font-body-sm);
-		overflow-wrap: anywhere;
-	}
-
-	nav {
-		display: flex;
-		flex-direction: column;
-		padding: var(--space-2) 0;
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	a,
-	.signout {
-		display: flex;
-		align-items: center;
-		gap: var(--space-3);
-		min-height: var(--control-height-lg);
-		padding: 0 var(--space-4);
-		border: 0;
-		background: transparent;
+	.name {
+		overflow: hidden;
 		color: var(--color-text);
-		font: var(--font-body);
-		text-align: left;
-		text-decoration: none;
-		cursor: pointer;
+		font: var(--font-heading-xs);
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 
-	a i,
-	.signout i {
-		color: var(--vk-brand);
-		font-size: var(--icon-xl);
-	}
-
-	a:hover,
-	.signout:hover,
-	a:focus-visible,
-	.signout:focus-visible {
-		background: var(--vk-hover);
-		outline: none;
-	}
-
-	.signout {
-		margin-top: var(--space-2);
-		color: var(--color-danger);
-	}
-
-	.signout i {
-		color: inherit;
-	}
-
-	.signout:disabled {
-		opacity: 0.64;
-		cursor: progress;
-	}
-
-	/* On a phone the avatar is the button; the menu says the rest. */
-	@media (max-width: 47.99rem) {
-		.name,
-		.chevron {
-			display: none;
-		}
-
-		summary {
-			padding: 0 var(--nudge-2);
-		}
+	.identifier {
+		overflow: hidden;
+		color: var(--color-text-hint);
+		font: var(--font-caption);
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 </style>

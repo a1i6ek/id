@@ -165,6 +165,9 @@ type socialIdentity struct {
 	PhoneVerified bool
 	FirstName     string
 	LastName      string
+	// Picture is the address of the person's own picture, "" for none or
+	// one that is not https (providerPicture).
+	Picture string
 }
 
 // identityInIDToken says the identity is read out of the provider's
@@ -229,7 +232,22 @@ func readIdentity(spec model.SocialSpec, claims, tokenAnswer map[string]any) *so
 		identity.FirstName, identity.LastName = splitName(claimString(claims, spec.Claims.FullName))
 	}
 
+	if spec.Claims.HasPicture == "" || claimString(claims, spec.Claims.HasPicture) == "1" {
+		identity.Picture = providerPicture(claimString(claims, spec.Claims.Picture))
+	}
+
 	return identity
+}
+
+// providerPicture is the address of a picture a provider sent, or "" for
+// one that is not an https address with a host. It is fetched only through
+// the guarded client, like everything a provider names.
+func providerPicture(sent string) string {
+	address, err := url.Parse(sent)
+	if err != nil || address.Scheme != "https" || address.Host == "" || address.User != nil {
+		return ""
+	}
+	return address.String()
 }
 
 // providerPhone is a number a provider sent, in E.164 form, or "" for none

@@ -38,16 +38,13 @@
     "code_back": "Башка аккаунтту колдонуу",
     "identifier_hint": "Ага кирүү коду жөнөтүлөт.",
     "phone_hint": "Ага код жөнөтөбүз — сырсөз керек эмес.",
-    "phone_send_by": "Кодду {channel} аркылуу жөнөтүү",
-    "phone_channel_pick": "Кодду кайда жөнөтөбүз",
+    "phone_send": "Код алуу",
     "phone_channel": {
       "telegram": "Telegram",
       "whatsapp": "WhatsApp"
     },
     "phone_code_title": "{channel} текшериңиз",
     "phone_code_subtitle": "Кирүү кодун {channel} аркылуу жөнөттүк. Аны бул жерге жазыңыз.",
-    "phone_resend_same": "{channel} аркылуу дагы жөнөтүү",
-    "phone_resend_other": "Анын ордуна {channel} аркылуу жөнөтүү",
     "phone_resent": "Жаңы код {channel} аркылуу жөнөтүлдү.",
     "phone_new_account": "Бул номерде азырынча аккаунт жок. Аккаунт түзүү үчүн шарттарды кабыл алыңыз.",
     "closed_title": "Кирүү жабык",

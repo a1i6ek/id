@@ -138,6 +138,8 @@ func (s *Service) signInWithIdentity(
 		return nil, err
 	}
 
+	s.takePicture(ctx, user, provider, who.Picture)
+
 	s.authreq.Record(ctx, user, user.Identifier(), "user.registered", client, map[string]any{"provider": provider.Name})
 
 	return s.startSocialSession(ctx, user, provider, flow, request, client)

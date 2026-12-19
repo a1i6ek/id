@@ -34,7 +34,11 @@
 	}
 </script>
 
-<Panel title={t('security.sessions_title')} description={t('security.sessions_description')}>
+<Panel
+	id="sessions"
+	title={t('security.sessions_title')}
+	description={t('security.sessions_description')}
+>
 	{#snippet meta()}
 		<Badge size="md">{sessions.length}</Badge>
 	{/snippet}

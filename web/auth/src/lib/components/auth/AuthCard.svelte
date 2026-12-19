@@ -4,8 +4,6 @@
 	import { useTranslator } from '#lib/i18n/index.js';
 	import { nameOf } from '#lib/utils/app-name.js';
 	import { legalLinks } from '#lib/utils/legal.js';
-	import { BRAND } from '#lib/brand.js';
-	import BrandLogo from '../layout/BrandLogo.svelte';
 	import AppMark from './AppMark.svelte';
 
 	type Props = {
@@ -57,27 +55,17 @@
 </script>
 
 <section class="card" aria-labelledby="auth-title-{uid}">
-	<header>
+	<header data-back={onback ? '' : undefined}>
 		{#if onback}
-			<button
-				type="button"
-				class="control back"
-				data-icon
-				data-variant="ghost"
-				data-size="sm"
-				aria-label={t('action.back')}
-				onclick={onback}
-			>
+			<button type="button" class="back" aria-label={t('action.back')} onclick={onback}>
 				<i class="ri-arrow-left-line" aria-hidden="true"></i>
 			</button>
 		{/if}
 
-		<!-- One mark heads the box, as VK ID's: the application's own where
-		     it has one, else the company's logo. -->
+		<!-- The company's logo is the header's; an application's own mark
+		     heads the box, so the person sees what they sign in to. -->
 		{#if application?.logo_url}
 			<AppMark name={nameOf(application, t)} logo={application.logo_url} size={48} />
-		{:else}
-			<span class="logo"><BrandLogo height={28} label={BRAND.company} /></span>
 		{/if}
 		<h1 id="auth-title-{uid}">{title}</h1>
 		{#if subtitle}<p class="subtitle">{subtitle}</p>{/if}
@@ -136,17 +124,58 @@
 		text-align: center;
 	}
 
-	/* Level with the mark, at the box's corner. */
+	/* VK ID's back button: a round, quiet one at the box's corner, level
+	   with the mark, the arrow in the hint grey until pointed at. */
 	.back {
 		position: absolute;
-		top: var(--space-3);
-		left: var(--space-3);
+		top: var(--space-4);
+		left: var(--space-4);
+		display: grid;
+		place-items: center;
+		width: var(--control-height);
+		height: var(--control-height);
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-round);
+		background: var(--color-secondary);
+		color: var(--color-text-hint);
+		font-size: var(--field-icon-sm);
+		cursor: pointer;
+		transition:
+			background-color var(--speed),
+			color var(--speed),
+			transform var(--speed);
 	}
 
-	.logo {
-		display: flex;
-		margin-bottom: var(--space-4);
+	.back:hover {
+		background: var(--color-secondary-alt);
 		color: var(--color-text);
+	}
+
+	.back:active {
+		transform: scale(0.94);
+	}
+
+	.back:focus-visible {
+		outline: var(--nudge-2) solid var(--color-focus);
+		outline-offset: var(--nudge-2);
+	}
+
+	.back i {
+		display: flex;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.back:active {
+			transform: none;
+		}
+	}
+
+	/* Beside the back button the title keeps clear of it on both sides,
+	   so it stays centred. */
+	header[data-back] {
+		padding-inline: calc(var(--control-height) + var(--space-1));
 	}
 
 	header :global(.mark) {

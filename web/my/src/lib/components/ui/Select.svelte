@@ -306,22 +306,27 @@
 		top: calc(100% + var(--space-1));
 		right: 0;
 		z-index: 30;
-		min-width: max(100%, 12rem);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		min-width: max(100%, 13.5rem);
 		max-height: min(20rem, 60dvh);
 		margin: 0;
-		padding: var(--space-1) 0;
+		padding: var(--space-2);
 		overflow-y: auto;
 		border: var(--vk-border-width) solid var(--vk-field-line);
-		border-radius: var(--radius-field);
+		border-radius: var(--radius-xl);
 		background: var(--popover-surface);
 		box-shadow: var(--shadow-md);
 		list-style: none;
-		animation: drop var(--speed) ease-out;
+		transform-origin: top center;
+		animation: drop var(--speed-open) var(--ease-emphasized);
 	}
 
 	.list[data-upward] {
 		top: auto;
 		bottom: calc(100% + var(--space-1));
+		transform-origin: bottom center;
 		animation-name: rise;
 	}
 
@@ -329,43 +334,61 @@
 		display: none;
 	}
 
+	/* The list grows out of the field, its options a beat behind it. */
 	@keyframes drop {
 		from {
 			opacity: 0;
-			transform: translateY(-4px);
+			transform: translateY(-6px) scale(0.96);
 		}
 	}
 
 	@keyframes rise {
 		from {
 			opacity: 0;
-			transform: translateY(4px);
+			transform: translateY(6px) scale(0.96);
+		}
+	}
+
+	@keyframes appear {
+		from {
+			opacity: 0;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.list {
+		.list,
+		li {
 			animation: none;
 		}
 	}
 
-	/* An option: VKUI's CustomSelectOption, 12px in from each side, the
-	   pointed or keyed one on the hover grey. */
+	/* An option: in the body size, roomy enough to hit, inset in the list
+	   with corners of its own, the pointed or keyed one on the hover grey and
+	   the chosen one in the accent; as the language menu. */
 	li {
 		display: flex;
+		flex: none;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-3);
-		min-height: var(--field-height);
+		min-height: calc(var(--control-height) + var(--space-2));
 		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-md);
 		color: var(--color-text);
-		font: var(--font-field);
+		font: var(--font-body);
 		cursor: pointer;
 		user-select: none;
+		transition: background-color var(--speed-fast);
+		animation: appear var(--speed-open) var(--ease-emphasized) 40ms backwards;
 	}
 
 	li[data-active] {
 		background: var(--vk-hover);
+	}
+
+	li[aria-selected='true'] {
+		color: var(--color-link);
+		font-weight: var(--font-weight-medium);
 	}
 
 	.names {

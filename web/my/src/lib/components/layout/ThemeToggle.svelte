@@ -1,66 +1,103 @@
 <script lang="ts">
-	import { COOKIES } from '#lib/brand.js';
+	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n/index.js';
-	import { currentTheme } from '#lib/theme.js';
-	import { rememberChoice } from '#lib/utils/cookies.js';
+	import { currentTheme, switchTheme, type Theme } from '#lib/theme.js';
 
 	const t = useTranslator();
 
-	function toggle() {
-		const next = currentTheme() === 'dark' ? 'light' : 'dark';
+	let button = $state<HTMLButtonElement>();
+	// Read once the page is in the browser: the server cannot know the system's theme.
+	let drawn = $state<Theme>('light');
+	let switching = $state(false);
 
-		document.documentElement.dataset.theme = next;
-		rememberChoice(COOKIES.theme, next);
+	onMount(() => {
+		drawn = currentTheme();
+
+		// Until a theme is picked, the page follows the system's while it is open.
+		const system = matchMedia('(prefers-color-scheme: dark)');
+		const follow = () => (drawn = currentTheme());
+		system.addEventListener('change', follow);
+		return () => system.removeEventListener('change', follow);
+	});
+
+	async function toggle() {
+		if (switching) return;
+
+		switching = true;
+		const next: Theme = currentTheme() === 'dark' ? 'light' : 'dark';
+		try {
+			await switchTheme(next, button);
+		} finally {
+			drawn = currentTheme();
+			switching = false;
+		}
 	}
 </script>
 
-<button type="button" class="toggle" onclick={toggle} aria-label={t('shell.theme')}>
-	<span class="moon"><i class="ri-moon-line" aria-hidden="true"></i></span>
-	<span class="sun"><i class="ri-sun-line" aria-hidden="true"></i></span>
+<!-- Light or dark, as vkui.io's switch: one icon button, the sun and the
+     moon turning into each other, the new theme spreading from it. -->
+<button
+	bind:this={button}
+	type="button"
+	class="toggle"
+	data-theme-drawn={drawn}
+	aria-label={drawn === 'dark' ? t('theme.to_light') : t('theme.to_dark')}
+	onclick={toggle}
+>
+	<i class="ri-sun-line sun" aria-hidden="true"></i>
+	<i class="ri-moon-line moon" aria-hidden="true"></i>
 </button>
 
 <style>
 	.toggle {
+		position: relative;
 		display: grid;
 		place-items: center;
-		width: var(--control-height-sm);
-		height: var(--control-height-sm);
+		width: var(--control-height);
+		height: var(--control-height);
+		margin: 0;
+		padding: 0;
 		border: 0;
-		border-radius: var(--radius-control-sm);
+		border-radius: var(--radius-control);
 		background: transparent;
-		color: var(--color-text-hint);
+		color: var(--vk-icon-secondary);
 		cursor: pointer;
+		transition:
+			background-color var(--speed),
+			color var(--speed);
 	}
 
 	.toggle:hover {
-		background: var(--color-well);
+		background: var(--vk-hover);
 		color: var(--color-text);
 	}
 
-	.moon,
-	.sun {
-		display: grid;
+	.toggle:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 1px;
 	}
 
-	.sun {
-		display: none;
+	/* The icon shows the theme a press brings; the two turn into each other. */
+	.sun,
+	.moon {
+		position: absolute;
+		display: flex;
+		font-size: var(--field-icon);
+		transition:
+			opacity 300ms ease,
+			transform 300ms ease;
 	}
 
-	:global(:root[data-theme='dark']) .moon {
-		display: none;
+	.toggle[data-theme-drawn='light'] .sun,
+	.toggle[data-theme-drawn='dark'] .moon {
+		opacity: 0;
+		transform: rotate(-90deg) scale(0.5);
 	}
 
-	:global(:root[data-theme='dark']) .sun {
-		display: grid;
-	}
-
-	@media (prefers-color-scheme: dark) {
-		:global(:root:not([data-theme='light'])) .moon {
-			display: none;
-		}
-
-		:global(:root:not([data-theme='light'])) .sun {
-			display: grid;
+	@media (prefers-reduced-motion: reduce) {
+		.sun,
+		.moon {
+			transition: none;
 		}
 	}
 </style>

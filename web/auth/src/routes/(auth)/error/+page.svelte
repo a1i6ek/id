@@ -30,7 +30,7 @@
 	});
 </script>
 
-<PageTitle parts={[t('error_page.head')]} />
+<PageTitle name={t('error_page.head')} />
 
 <AuthCard organization={data.organization} title={t('error_page.title')} subtitle={explanation}>
 	{#if description && !said}

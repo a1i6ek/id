@@ -3,14 +3,14 @@
 	import type { Organization } from '#lib/api/index.js';
 	import { pageTitle } from '#lib/utils/title.js';
 
-	/** The page's <title>: its parts, most specific first, then the organisation's name (set in
-	    the admin panel), so a tab reads "Sign in · Shop · Avtotet". */
-	let { parts }: { parts: (string | null | undefined)[] } = $props();
+	/** The page's <title>: its name, then the organisation's (set in the admin panel), so a tab
+	    reads "Sign in · Avtotet". */
+	let { name }: { name: string } = $props();
 
 	const organization = $derived(
 		(page.data as { organization?: Organization | null }).organization?.name
 	);
-	const title = $derived(pageTitle(parts, organization));
+	const title = $derived(pageTitle(name, organization));
 </script>
 
 <svelte:head>
