@@ -1,37 +1,39 @@
 # CLAUDE.md
 
-An OAuth 2.0 authorization server and OpenID Connect provider in Go, with two
-SvelteKit apps people use and a third documenting the API. `README.md` is the
-overview for people: keep it true; `web/docs` is the API's manual: keep it
-true as well (Documentation, below).
+An OAuth 2.0 authorization server and OpenID Connect provider in Go, with
+three SvelteKit apps people use. `README.md` is the overview for people: keep
+it true.
 
-| App         | `make dev`            | `docker-compose.yml` | What                       |
-| ----------- | --------------------- | -------------------- | -------------------------- |
-| `web/id`    | http://localhost:5173 | 127.0.0.1:3000       | Sign-in pages and accounts |
-| `web/admin` | http://localhost:5174 | 127.0.0.1:3001       | The admin panel            |
-| `web/docs`  | http://localhost:5175 | not in it            | The API docs, en and ru    |
+| App         | `make dev`            | `docker-compose.yml` | API it passes on             | What                             |
+| ----------- | --------------------- | -------------------- | ---------------------------- | -------------------------------- |
+| `web/auth`  | http://localhost:5173 | 127.0.0.1:3000       | auth, `ID_AUTH_ADDR` :8080   | Sign-in pages, at the issuer     |
+| `web/my`    | http://localhost:5174 | 127.0.0.1:3002       | my, `ID_MY_ADDR` :8081       | Each person's account (ADR 0031) |
+| `web/admin` | http://localhost:5175 | 127.0.0.1:3001       | admin, `ID_ADMIN_ADDR` :8082 | The admin panel                  |
 
-One Go binary serves every API on `:8080`: `/api/v1/admin` has its own router,
-everything else the public one (ADR 0016). Never publish that port. Each app is
-a SvelteKit Node server that renders its pages and passes its `API_PATHS`
-(`src/lib/server/api.ts`) on to `API_URL`, so each app is one origin and the
-browser never reaches the API. `web/docs` is the exception: prerendered whole,
-it calls nothing. Postgres holds everything; Redis is an optional
+One Go binary serves three listeners, one per API (ADR 0030): the provider,
+`/webhooks`, `/api/v1/auth` and `/api/v1/native` on the auth one; `/api/v1/my`
+on the my one; `/api/v1/admin` on the admin one. Never publish them. Each app
+is a SvelteKit Node server that renders its pages and passes its `API_PATHS`
+(`src/lib/server/api.ts`) on to its `API_URL`, so each app is one origin and
+the browser never reaches the API. `web/my` is the issuer's client `my`: it
+signs in with a code and PKCE, keeps the tokens in a sealed `__Host-` cookie
+(`MY_SESSION_KEY`) and adds the access token to what it passes on. Postgres holds everything; Redis is an optional
 cache. In production both, and nginx, are the server's own; the containers
 share a network of their own, the apps published on loopback and the API
 nowhere (`DEPLOY.md`).
 
 ## Commands
 
-| What                | Command                                                                   |
-| ------------------- | ------------------------------------------------------------------------- |
-| Run, this machine   | `make dev` (hot reload, `.env.local`, logs in `.logs/`)                   |
-| Lint and unit tests | `make check` (`lint` + `test`, each also `-go` / `-web`)                  |
-| Format              | `make fmt` (`lint` only reports)                                          |
-| Live tests          | `make test-integration` (every `TestLive…`, throwaway databases)          |
-| Everything, locally | `make ci` (`check`, `test-integration`, `docker-config`, `vuln`, `audit`) |
-| Migrations          | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset`       |
-| Production          | `make docker-up` (`docker-compose.yml`, `.env.prod`): `DEPLOY.md`         |
+| What                | Command                                                                       |
+| ------------------- | ----------------------------------------------------------------------------- |
+| Run, this machine   | `make dev` (hot reload, `.env.local`, logs in `.logs/`)                       |
+| Lint and unit tests | `make check` (`lint` + `test`, each also `-go` / `-web`)                      |
+| Format              | `make fmt` (`lint` only reports)                                              |
+| Live tests          | `make test-integration` (every `TestLive…`, throwaway databases)              |
+| Everything, locally | `make ci` (`check`, `test-integration`, `docker-config`, `vuln`, `audit`)     |
+| The images, as run  | `make stack-test` (builds and runs the stack on a throwaway database; CI too) |
+| Migrations          | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset`           |
+| Production          | `make docker-up` (`docker-compose.yml`, `.env.prod`): `DEPLOY.md`             |
 
 Project commands: `/check`, `/preview` (the apps on spare ports), `/endpoint`,
 `/migration`.
@@ -56,15 +58,20 @@ internal/             layered, each importing only what is left of it
   metrics/              Prometheus: every counter, served on ID_METRICS_ADDR
   crypto/               jose, totp, recovery: primitives that know nothing of
                         the server; brand/ and config/ sit beside them
-  http/                 server.go (New, both route tables) and one package per
-                        subject: handler.go, request.go, response.go,
-                        validation.go; New(deps Deps)
+  http/                 server.go (New, the three sites); auth.go, my.go,
+                        admin.go (each site's handlers and route table);
+                        one package per subject under the site that serves
+                        it — auth/ (sign-in, the provider), my/ (profile
+                        and settings), admin/ (managing everything) — with
+                        handler.go, request.go, response.go, validation.go
+                        and New(deps Deps); what more than one site uses
+                        (session, signedin, csrf, ratelimit, respond, …)
+                        sits in http/ itself, and no site's package imports
+                        another site's
   app/                  builds everything and runs it; apptest for tests
 tests/integration/    the whole server over HTTP (TestLive…)
 i18n/                 the text that ships: id/ (sign-in, en/ru/ky), admin/ (problems, en)
 web/<app>/            an independent SvelteKit app each; nothing shared
-web/docs/             the API docs: src/content/{en,ru}/<slug>.md, rendered
-                      at build time (marked, shiki), prerendered whole
 docs/                 clients.md, threat-model.md, adr/ (never rewritten)
 ```
 
@@ -139,9 +146,10 @@ every new case.
 - **Emailed-code sign-in** (`signin/logincode.go`, step `email_code`) is a
   way in of its own, not a check after the password; the default flow
   offers it and the phone code first (both on by default; a phone code
-  shows once a channel is set up), the password instead. The sign-in page,
-  and the app's first screen, open on the phone number (`methodOf`), email
-  a tab away. Applications that sign people in start with the `phone` scope
+  shows once a channel is set up), the password instead. The sign-in page
+  has one field for a number or an address (`POST /login/start`,
+  `model.ParseIdentifier`: an `@` is an address, anything else a number;
+  ADR 0032), the server's reading deciding. Applications that sign people in start with the `phone` scope
   before `email`. It follows the phone sign-in's
   rules: a code to any address, throttled per address and network, one per
   address per resend wait (`store.CreateLoginCode`); the account is looked
@@ -186,9 +194,20 @@ every new case.
   first factor while signing in needs a proved address. Every new factor
   mails the account.
 - **Only the person, in their browser,** answers Consent, Agreements and
-  device prompts or changes two-step settings: these refuse tokens, and a
-  pending page answers only the session `finish` recorded. The one exception
-  is native sign-in (ADR 0027).
+  device prompts or changes two-step settings and the address: these refuse
+  other applications' tokens, and a pending page answers only the session
+  `finish` recorded. The exceptions are native sign-in (ADR 0027) and the
+  account app's tokens, which are the browser's session.
+- **The My API** (`/api/v1/my`, `signedin.RequireToken`) takes only a bearer
+  token for `brand.MyAPIIdentifier` (`my.read` for a `GET`, else
+  `my.write`), never a cookie. A token from the `my` client holds to the
+  live session its `sid` names (`oauth.Service.MyCaller`), read on every
+  call; another application's is the person through that application only.
+  `my` is built in (`model.NewMyApplication`, `IsBuiltIn`): made, given
+  `ID_MY_URL` and `ID_MY_CLIENT_SECRET`, and allowed every My API scope at
+  each start, asked for no consent, never deleted. `web/my` holds its own
+  pages to their origin and to JSON before it adds the token, and reads only
+  the public settings (`PUBLIC_AUTH_PATHS`) at the auth API.
 - **Native sign-in** (`/api/v1/native`, `http/native`, `oauth/native.go`):
   only a native or desktop application whose `native_sign_in` the panel
   turned on, through the same `signin` use cases, throttles and flow as the
@@ -217,15 +236,15 @@ every new case.
 - **Registration** of clients needs an admin token with `applications.write`.
   People register within an application's sign-in under its flow, or on the
   account page under the default flow.
-- **Passwords** are Argon2id; lengths in `model` mirror both apps'
+- **Passwords** are Argon2id; lengths in `model` mirror the apps'
   `constants.ts`.
-- **One port, two routers** (ADR 0016). `http.New` sends `/api/v1/admin` to
-  the admin router and the rest to the public one; each keeps its own cookies,
-  CSRF origin, HSTS and rate limits. `web/id` never passes `/api/v1/admin` on.
-  `ID_ADDR` is loopback by default.
+- **A listener per API** (ADR 0030). `http.New` returns the auth, my and
+  admin handlers; each keeps its own cookies, CSRF origin, HSTS and rate
+  limits, and a path is served by one only. `ID_AUTH_ADDR`, `ID_MY_ADDR` and
+  `ID_ADMIN_ADDR` are loopback by default; one address for two is refused.
 - **No other site calls cookie APIs.** CORS opens only the provider
   endpoints, without credentials. CSRF takes state changes only as JSON from
-  the app's own origin. `web/id` turns SvelteKit's origin check off for the
+  the app's own origin. `web/auth` turns SvelteKit's origin check off for the
   provider's form posts, so it never has form actions.
 - **Logout without `id_token_hint`** asks first (`/logout`). A `logout_hint`
   naming someone else signs nobody out.
@@ -256,12 +275,13 @@ every new case.
 
 ## Adding things
 
-- **An endpoint:** a method in its package, mounted in `server.go` behind
+- **An endpoint:** a method in its package under its site
+  (`internal/http/<auth|my|admin>/`), mounted in that site's route table
+  (`auth.go`, `my.go`, `admin.go`), on the admin site behind
   `session.Require` and its permission. What an app reads or sends has a type
   in that app's `src/lib/api/types.ts`, written by hand (ADR 0018), and each
   answer struct an `apitypes.Match` in `types_test.go`, which holds the two
-  to the same fields. It goes in `web/docs`, in English and Russian
-  (Documentation, below). `/endpoint` walks through it.
+  to the same fields. `/endpoint` walks through it.
 - **An error:** `respond.Define(status, "code", respond.Admin|Public|Both)`
   beside the handler (or `respond/shared.go`), its sentence as
   `error.<code>` in `i18n/<app>/server.en.json` (for `id`, in `.ru` and `.ky`
@@ -316,49 +336,6 @@ every new case.
   with `use:enhance` and `submit()`, or calls the typed client for one-click
   changes.
 
-## Documentation
-
-`web/docs` (ADR 0024) is how people outside the code learn the API: getting
-tokens and sessions, registering, roles, and every endpoint of the provider,
-the account API and the admin API. It is written by hand and held to the
-code by tests, so **a change in what the server does changes the docs in the
-same change**, in both languages:
-
-- **What triggers an update:** a route added, removed or renamed; a request
-  or answer field; a permission or scope; a problem or OAuth error code; a
-  default, lifetime or limit people rely on; a rule of a security invariant
-  above that a caller can see (PKCE, profiles, origins, throttling, blocking).
-- **Where:** one Markdown file per article, `src/content/en/<slug>.md` and
-  the same `<slug>` in `src/content/ru/`, with the same `section`, `order`
-  and `icon` in the front matter. Reference tables live in
-  `provider-endpoints`, `account-api` and `admin-*`; how-tos in `tokens`, `mobile-apps`,
-  `sessions`, `registration`, `roles`, `admin-api` and `validating-tokens`.
-- **Writing:** every route as inline code, `` `METHOD /path` ``, with the
-  router's own parameters (`:id`); examples use `https://id.example.com` (the
-  issuer) and `https://admin.example.com`; code blocks are identical in both
-  languages. A Russian heading another article links to keeps the English id
-  (`## Обновление токена {#refreshing-a-token}`), and links stay in their
-  language (`/ru/tokens#…`). Code blocks are `bash`, `sh`, `json`, `http`,
-  `go`, `ts`, `js`, `swift`, `kotlin` or `text` (an unknown one fails the build); callouts are
-  `> [!NOTE]`, `TIP`, `WARNING`, `DANGER`.
-- **What checks it:** `TestEveryRouteIsDocumented` (`internal/http`) fails
-  when a served route is missing from either language, or an article names
-  one no router serves; `content.spec.ts` fails on an article missing in a
-  language, out of place, or linking to a heading that does not exist. They
-  catch paths, never stale sentences: reread the article with the code.
-- **The app:** interface text in `src/lib/i18n.ts` (`TEXT`, typed so both
-  languages have every key); a new language joins `LANGUAGES` and a folder
-  of every article. The route matcher is `src/params.ts`, imported by Node
-  directly (relative imports only). Search is a prerendered index per
-  language, fetched when first wanted and searched in a dialog (`/`).
-  The frame is the admin panel's: a fixed header and sidebar (a panel
-  under the menu button on a narrow screen), its tokens (`themes.css`
-  over `ads.css`), primitives (`components.css`: buttons, tooltips,
-  dialogs) and `ui/` components, copied rather than shared, so a change
-  there is made in both. Light and dark: the reader's pick (`ThemeToggle`,
-  kept in `localStorage`, applied before paint by `static/theme.js`, a
-  file because the policy allows no inline script), else the system's.
-
 ## Conventions
 
 - **Text:** sign-in pages never hold a literal (`useTranslator()`, keys in
@@ -369,7 +346,7 @@ same change**, in both languages:
   (Settings), never a product name. The one exception is the company's
   logo: each app's `BrandLogo`, the full wordmark from `app-logo.svg`, heads
   the sign-in pages of both apps (`AuthShell`, `GateShell`), the account
-  pages and the docs; the admin header is the menu button and the logo
+  pages; the admin header is the menu button and the logo
   alone, and never changes with the sidebar (the menu button folds it, or
   opens it as a panel on a narrow screen). It is drawn inline in
   `currentcolor`, so it follows the theme; never an `<img>` of the asset.
@@ -386,7 +363,7 @@ same change**, in both languages:
   `themes.css` maps the panel's names onto them (page #fff light, #0f0f0f
   dark), and buttons (`.control`), fields, checkboxes, toggles, tabs,
   tables, tags and lozenges follow its components' specs. The sign-in
-  pages' (`web/id`) is AVTOTET's: `palette.css` holds its "Steel" colours
+  pages' (`web/auth`, copied in `web/my`) is AVTOTET's: `palette.css` holds its "Steel" colours
   as `--av-*` (light and dark), `themes.css` its type (15/22 text, 30/36
   `--font-display` titles), 4px spacing, radii (10 a field or button, 16 a
   card) and 44/52 controls; a step is a white card on the grey page, the
@@ -395,7 +372,7 @@ same change**, in both languages:
   copy (`fonts.css`, checked by `fonts.spec.ts`); code is set with
   `font-family: var(--font-family-mono)`, never a `font:` shorthand after
   it. Type is set by role: `font: var(--font-heading-xl…xs)`
-  (semibold, 24/32 to 12/16 in the panel and the docs, a step up on the
+  (semibold, 24/32 to 12/16 in the panel, a step up on the
   sign-in pages) and `--font-body-lg`, `--font-body`,
   `--font-body-sm` (regular), built from the `--font-size-*`,
   `--font-weight-*` and `--line-height-*` tokens; Stylelint refuses a raw
@@ -422,7 +399,7 @@ same change**, in both languages:
   `docker-compose.stack.yml` with it, for the containers and every `${…}`.
   Where both exist the server and the scripts read `.env.local`
   (`config.envFile`, `env_file`). A plain `.env` is read by nothing.
-- **Do not restart a running stack** (8080, 5173, 5174): `/preview`
+- **Do not restart a running stack** (8080–8082, 5173–5175): `/preview`
   runs one on spare ports.
 - **Never edit a migration that has run anywhere.**
 - **The browser opens the apps' ports only**; a path reaches the API only if
@@ -441,16 +418,14 @@ same change**, in both languages:
 ## Done means
 
 1. `make check` passes.
-2. `make docker-config` passes if compose or a Dockerfile changed.
+2. `make docker-config` and `make stack-test` pass if compose or a Dockerfile changed.
 3. `make test-integration` passes if a migration, the store, SQL or a route
    changed.
 4. New problem codes, translation keys and permissions are everywhere they
    belong.
 5. New behaviour has a test; a security case always does.
 6. A visible change was looked at in a browser (`/preview`).
-7. `README.md`, this file and `web/docs` (both languages) are still true.
-8. `go test ./internal/http/` and `web/docs`'s `bun run test` pass if a
-   route, body, permission or error changed (`make check` runs both).
+7. `README.md` and this file are still true.
 
 The summary says which checks ran and how they ended.
 

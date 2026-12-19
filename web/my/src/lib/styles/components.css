@@ -1,0 +1,1672 @@
+/* Colour palettes. A control names a palette (data-palette="danger"), never a
+   colour; the palette sets the variables every variant draws with, all of
+   them AVTOTET's (palette.css). */
+
+[data-palette='neutral'] {
+	--palette-solid: var(--av-accent);
+	--palette-solid-hover: var(--av-accent-hover);
+	--palette-solid-pressed: var(--av-accent-pressed);
+	--palette-solid-text: var(--av-on-accent);
+	--palette-subtle: var(--av-hover);
+	--palette-subtle-hover: var(--av-pressed);
+	--palette-fg: var(--av-text);
+	--palette-border: var(--av-field-line);
+}
+
+[data-palette='danger'] {
+	--palette-solid: var(--av-danger);
+	--palette-solid-hover: var(--av-danger-hover);
+	--palette-solid-pressed: var(--av-danger-pressed);
+	--palette-solid-text: var(--av-on-accent);
+	--palette-subtle: var(--av-danger-soft);
+	--palette-subtle-hover: var(--av-danger-soft-hover);
+	--palette-fg: var(--av-danger-text);
+	--palette-border: var(--av-danger);
+}
+
+[data-palette='success'] {
+	--palette-solid: var(--av-success);
+	--palette-solid-hover: var(--av-success-hover);
+	--palette-solid-pressed: var(--av-success-pressed);
+	--palette-solid-text: var(--av-on-accent);
+	--palette-subtle: var(--av-success-soft);
+	--palette-subtle-hover: var(--av-success-soft-hover);
+	--palette-fg: var(--av-success-text);
+	--palette-border: var(--av-success);
+}
+
+[data-palette='info'] {
+	--palette-solid: var(--av-accent);
+	--palette-solid-hover: var(--av-accent-hover);
+	--palette-solid-pressed: var(--av-accent-pressed);
+	--palette-solid-text: var(--av-on-accent);
+	--palette-subtle: var(--av-info-soft);
+	--palette-subtle-hover: var(--av-info-soft-hover);
+	--palette-fg: var(--av-info-text);
+	--palette-border: var(--av-accent);
+}
+
+[data-palette='warning'] {
+	--palette-solid: var(--av-warning);
+	--palette-solid-hover: var(--av-warning-hover);
+	--palette-solid-pressed: var(--av-warning-pressed);
+	--palette-solid-text: var(--av-on-warning);
+	--palette-subtle: var(--av-warning-soft);
+	--palette-subtle-hover: var(--av-warning-soft-hover);
+	--palette-fg: var(--av-warning-text);
+	--palette-border: var(--av-warning);
+}
+
+/* Controls: anything shaped like a button wears .control with data-size
+   (sm 36 | md 44 | lg 52), data-variant and data-palette. AVTOTET's buttons:
+     solid            primary (or danger) — the one main action, in the accent
+     soft             a second action, the accent on its soft ground
+     subtle, outline  default — the card's ground, a 1px border
+     ghost            no border until pointed at; icon buttons
+     link, plain      the words alone
+   aria-pressed="true" or data-selected marks a selected one. */
+
+.control {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	gap: var(--nudge-6);
+	max-width: 100%;
+	border: var(--av-border-width) solid transparent;
+	border-radius: var(--radius-md);
+	background: transparent;
+	color: var(--palette-fg);
+	font-family: var(--font-family-sans);
+	font-size: var(--font-size-md);
+	font-weight: var(--font-weight-semibold);
+	line-height: var(--line-height-md);
+	white-space: nowrap;
+	text-decoration: none;
+	vertical-align: middle;
+	cursor: pointer;
+	transition:
+		background-color 0.15s cubic-bezier(0.4, 1, 0.6, 1),
+		border-color 0.15s cubic-bezier(0.4, 1, 0.6, 1),
+		color 0.15s cubic-bezier(0.4, 1, 0.6, 1);
+}
+
+.control:focus-visible {
+	outline: var(--av-border-width-focus) solid var(--av-focus);
+	outline-offset: var(--av-border-width-focus);
+}
+
+.control[data-loading] {
+	cursor: progress;
+}
+
+/* ---------------------------------------------------------------- sizes */
+
+.control[data-size='sm'] {
+	height: var(--control-height-sm);
+	padding: 0 var(--space-3);
+	border-radius: var(--radius-control-sm);
+	gap: var(--space-1);
+	font-size: var(--font-size-sm);
+}
+
+.control[data-size='md'] {
+	height: var(--control-height);
+	padding: 0 var(--space-4);
+}
+
+.control[data-size='lg'] {
+	height: var(--control-height-lg);
+	padding: 0 var(--space-5);
+}
+
+/* An icon button is a square control with no text. */
+.control[data-icon] {
+	padding: 0;
+}
+
+.control[data-icon][data-size='sm'] {
+	width: var(--control-height-sm);
+}
+
+.control[data-icon][data-size='md'] {
+	width: var(--control-height);
+}
+
+.control[data-icon][data-size='lg'] {
+	width: var(--control-height-lg);
+}
+
+/* ------------------------------------------------------------- variants */
+
+.control[data-variant='solid'] {
+	background: var(--palette-solid);
+	color: var(--palette-solid-text);
+}
+
+.control[data-variant='solid']:hover {
+	background: var(--palette-solid-hover);
+}
+
+.control[data-variant='solid']:active {
+	background: var(--palette-solid-pressed);
+}
+
+.control[data-variant='subtle'],
+.control[data-variant='outline'] {
+	border-color: var(--palette-border);
+	background: var(--av-card);
+	color: var(--palette-fg);
+}
+
+.control[data-variant='soft'] {
+	background: var(--av-accent-soft);
+	color: var(--av-accent-text);
+}
+
+.control[data-variant='soft']:hover {
+	background: var(--av-accent-soft-hover);
+}
+
+.control[data-variant='soft']:active {
+	background: var(--av-accent-soft-pressed);
+}
+
+.control[data-variant='subtle']:hover,
+.control[data-variant='outline']:hover,
+.control[data-variant='ghost']:hover {
+	background: var(--palette-subtle);
+}
+
+.control[data-variant='subtle']:active,
+.control[data-variant='outline']:active,
+.control[data-variant='ghost']:active {
+	background: var(--palette-subtle-hover);
+}
+
+.control[data-variant='ghost'] {
+	color: var(--palette-fg);
+}
+
+/* Plain is a control with no box at all: a link that happens to be a
+   button. */
+.control[data-variant='plain'] {
+	height: auto;
+	padding: 0;
+	color: var(--palette-fg);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 2px;
+}
+
+.control[data-variant='plain']:hover {
+	color: var(--av-text);
+}
+
+/* Link reads as a link: the words alone, underlined when pointed at. */
+.control[data-variant='link'] {
+	height: auto;
+	padding: 0;
+	color: var(--av-link);
+	font-size: inherit;
+}
+
+.control[data-variant='link']:hover {
+	color: var(--av-link);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.control[data-variant='link']:active {
+	color: var(--av-link-pressed);
+}
+
+/* A block control spans its container: a form's own buttons. */
+.control[data-block] {
+	width: 100%;
+}
+
+/* Selected: a toggled tool, the chosen one of a set. */
+.control[aria-pressed='true'],
+.control[data-selected] {
+	border-color: var(--av-accent);
+	background: var(--av-accent-soft);
+	color: var(--av-accent-text);
+}
+
+.control[aria-pressed='true']:hover,
+.control[data-selected]:hover {
+	background: var(--av-accent-soft-hover);
+}
+
+.control[aria-pressed='true']:active,
+.control[data-selected]:active {
+	background: var(--av-accent-soft-pressed);
+}
+
+/* Disabled, after everything else so no hover or press shows through:
+   solid ones on the disabled fill, the rest keep only a faint border. */
+.control:disabled,
+.control[aria-disabled='true'] {
+	border-color: transparent;
+	background: transparent;
+	color: var(--av-text-disabled);
+	cursor: not-allowed;
+}
+
+.control[data-variant='solid']:disabled,
+.control[data-variant='solid'][aria-disabled='true'],
+.control[data-variant='soft']:disabled,
+.control[data-variant='soft'][aria-disabled='true'] {
+	background: var(--av-disabled);
+}
+
+.control[data-variant='subtle']:disabled,
+.control[data-variant='subtle'][aria-disabled='true'],
+.control[data-variant='outline']:disabled,
+.control[data-variant='outline'][aria-disabled='true'] {
+	border-color: var(--av-disabled);
+}
+
+/* -------------------------------------------------------------- loading */
+
+/* Something is on its way. In a control the spinner takes the place of the
+   icon rather than pushing the label along; it draws in the text's colour,
+   so it suits any variant and palette. */
+.spinner {
+	display: inline-block;
+	flex-shrink: 0;
+	width: 1em;
+	height: 1em;
+	border: 2px solid currentcolor;
+	border-right-color: transparent;
+	border-radius: var(--radius-round);
+	animation: spin 600ms linear infinite;
+}
+
+.spinner[data-size='md'] {
+	width: 1.5em;
+	height: 1.5em;
+}
+
+.spinner[data-size='lg'] {
+	width: 2.25em;
+	height: 2.25em;
+	border-width: 3px;
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* The shape of what is coming: lines of text or a block, in the field grey,
+   breathing slowly so it reads as waiting rather than as empty. */
+.skeleton {
+	display: block;
+	border-radius: var(--radius-sm);
+	background: var(--color-field);
+	animation: breathe 1.4s ease-in-out infinite;
+}
+
+.skeleton[data-round] {
+	border-radius: var(--radius-round);
+}
+
+.skeleton-lines {
+	display: grid;
+	gap: var(--space-2);
+}
+
+.skeleton[data-line] {
+	height: 1em;
+}
+
+.skeleton[data-line]:last-child:not(:first-child) {
+	width: 60%;
+}
+
+@keyframes breathe {
+	50% {
+		opacity: 0.5;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.control,
+	.spinner,
+	.skeleton {
+		transition: none;
+		animation: none;
+	}
+}
+
+/* Fields, as AVTOTET's text field: .field-root holds
+   .field-box (the label above, then the control) and the helper or error
+   text under it. The control itself (an input, a text area, a select's
+   trigger) is the bordered box, 52 tall: a 1px border, 2px in the accent
+   with focus, red when invalid; what is typed at 17px. Ark sets data-invalid, data-disabled and
+   data-readonly on the root; the sign-in pages set them by hand. */
+
+.field-root {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	min-width: 0;
+}
+
+.field-box {
+	/* The end of the box holds buttons (a password's eye, a select's arrow,
+	   a calendar, a clear button) in slots of one size; the value stops
+	   short of them (--field-end). */
+	--field-slot: 28px;
+	--field-end: var(--space-3);
+
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	min-width: 0;
+}
+
+/* -------------------------------------------------------------- the label */
+
+.field-box > [data-part='label'] {
+	font: var(--font-heading-xs);
+	overflow: hidden;
+	color: var(--color-text);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.field-box > [data-part='label'] > i,
+.field-box > [data-part='label'] .icon {
+	margin-right: var(--space-1);
+	vertical-align: -0.125em;
+}
+
+.field-box [data-part='required-indicator'] {
+	color: var(--color-danger);
+}
+
+/* ---------------------------------------------------------- the controls */
+
+.field-box [data-part='input'],
+.field-box [data-part='textarea'],
+.field-box [data-scope='select'][data-part='trigger'] {
+	display: block;
+	width: 100%;
+	height: var(--field-height);
+	margin: 0;
+	padding: 0 var(--field-end) 0 var(--nudge-14);
+	border: var(--av-border-width) solid var(--color-input-border);
+	border-radius: var(--radius-field);
+	background: var(--color-field);
+	color: var(--color-text);
+	font-family: var(--font-family-sans);
+	font-size: var(--font-size-lg);
+	font-weight: var(--font-weight-regular);
+	line-height: var(--line-height-md);
+	outline: none;
+	transition:
+		background-color var(--speed-fast),
+		border-color var(--speed-fast),
+		box-shadow var(--speed-fast);
+}
+
+.field-box [data-part='input']:hover,
+.field-box [data-part='textarea']:hover,
+.field-box [data-scope='select'][data-part='trigger']:hover {
+	border-color: var(--color-input-border-hover);
+	background: var(--color-field-hover);
+}
+
+.field-box [data-part='input']:focus,
+.field-box [data-part='textarea']:focus,
+.field-box [data-scope='select'][data-part='trigger']:focus-visible,
+.field-box[data-open] [data-scope='select'][data-part='trigger'] {
+	border-color: var(--color-focus);
+	background: var(--color-field-focus);
+	box-shadow: inset 0 0 0 var(--av-border-width) var(--color-focus);
+}
+
+.field-root[data-invalid] [data-part='input'],
+.field-root[data-invalid] [data-part='textarea'],
+.field-root[data-invalid] [data-scope='select'][data-part='trigger'] {
+	border-color: var(--color-danger);
+	box-shadow: inset 0 0 0 var(--av-border-width) var(--color-danger);
+}
+
+.field-root[data-disabled] [data-part='input'],
+.field-root[data-disabled] [data-part='textarea'],
+.field-root[data-disabled] [data-scope='select'][data-part='trigger'] {
+	border-color: var(--av-disabled);
+	background: var(--av-disabled);
+	color: var(--color-text-disabled);
+	cursor: not-allowed;
+}
+
+/* A field nobody may change, such as a record's id: no hover, no focus
+   colour, and its value in the code face. */
+.field-root[data-readonly] [data-part='input'],
+.field-box [data-part='input'][readonly] {
+	border-color: var(--color-border);
+	background: var(--color-surface-alt);
+	box-shadow: none;
+	color: var(--color-text-hint);
+	font-family: var(--font-family-mono);
+	font-size: var(--font-size-md);
+	cursor: default;
+}
+
+.field-box [data-part='input']::placeholder,
+.field-box [data-part='textarea']::placeholder {
+	color: var(--color-placeholder);
+}
+
+/* A code from a message or an app: large, evenly spaced digits, as
+   AVTOTET's code boxes read. */
+.field-box [data-part='input'][autocomplete='one-time-code'] {
+	padding: 0 var(--space-4);
+	font-size: var(--font-size-2xl);
+	font-weight: var(--font-weight-semibold);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.4em;
+}
+
+.field-box [data-part='input'][autocomplete='one-time-code']::placeholder {
+	letter-spacing: 0.4em;
+}
+
+/* A browser's autofill paints its own fill; this keeps the field's own. */
+.field-box [data-part='input']:autofill {
+	-webkit-text-fill-color: var(--color-text);
+	caret-color: var(--color-text);
+	transition: background-color 100000s 0s;
+}
+
+/* The text area grows with what is written, from three lines to a
+   screenful; without field-sizing it gets a drag handle. */
+.field-box [data-part='textarea'] {
+	height: auto;
+	min-height: calc(3 * var(--line-height-md) + 2 * var(--space-2));
+	max-height: 20rem;
+	padding: var(--space-2);
+	resize: none;
+	field-sizing: content;
+}
+
+@supports not (field-sizing: content) {
+	.field-box [data-part='textarea'] {
+		resize: vertical;
+	}
+}
+
+.field-root > [data-part='helper-text'],
+.field-root > [data-part='error-text'] {
+	display: block;
+	font-size: var(--font-size-sm);
+	line-height: var(--line-height-sm);
+}
+
+.field-root > [data-part='helper-text'] {
+	color: var(--color-text-hint);
+}
+
+.field-root > [data-part='error-text'] {
+	color: var(--color-danger);
+}
+
+/* ------------------------------------------------------ the right-hand end */
+
+.field-box:has([data-part='visibility-trigger']),
+.field-box:has([data-scope='select'][data-part='indicator']),
+.field-box:has([data-scope='date-picker'][data-part='trigger']) {
+	--field-end: calc(var(--space-1) + var(--field-slot) + var(--space-1));
+}
+
+.field-box:has([data-scope][data-part='clear-trigger']) {
+	--field-end: calc(var(--space-1) + 2 * var(--field-slot) + var(--space-1));
+}
+
+/* The buttons sit on the control's line, at the bottom of the box under
+   its label. */
+.field-box [data-part='visibility-trigger'],
+.field-box [data-part='clear-trigger'],
+.field-box [data-scope='date-picker'][data-part='trigger'] {
+	position: absolute;
+	right: var(--space-1);
+	bottom: calc((var(--field-height) - var(--field-slot)) / 2);
+	z-index: 2;
+	display: grid;
+	place-items: center;
+	width: var(--field-slot);
+	height: var(--field-slot);
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--color-text-hint);
+	cursor: pointer;
+	transition:
+		background-color var(--speed-fast),
+		color var(--speed-fast);
+}
+
+.field-box [data-part='visibility-trigger']:hover,
+.field-box [data-part='clear-trigger']:hover,
+.field-box [data-scope='date-picker'][data-part='trigger']:hover,
+.field-box [data-scope='date-picker'][data-part='trigger'][data-state='open'] {
+	background: var(--color-secondary);
+	color: var(--color-text);
+}
+
+.field-box [data-part='visibility-trigger']:focus-visible,
+.field-box [data-part='clear-trigger']:focus-visible,
+.field-box [data-scope='date-picker'][data-part='trigger']:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: -2px;
+}
+
+.field-box [data-part='clear-trigger'] {
+	right: calc(var(--space-1) + var(--field-slot));
+}
+
+/* --------------------------------------------------------------- password */
+
+.field-box [data-scope='password-input'][data-part='control'] {
+	display: block;
+}
+
+/* ------------------------------------------------------------------ select */
+
+/* The buttons are placed against the box, not the control. */
+.field-box [data-scope='select'][data-part='control'],
+.field-box [data-scope='date-picker'][data-part='control'] {
+	position: static;
+	display: block;
+}
+
+.field-box [data-scope='select'][data-part='trigger'] {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	text-align: left;
+	cursor: pointer;
+}
+
+.field-box [data-part='value-text'] {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.field-box
+	[data-scope='select'][data-part='trigger'][data-placeholder-shown]
+	[data-part='value-text'] {
+	color: var(--color-placeholder);
+}
+
+.field-box [data-scope='select'][data-part='indicator'] {
+	position: absolute;
+	right: calc(var(--space-1) + (var(--field-slot) - 16px) / 2);
+	bottom: calc((var(--field-height) - 16px) / 2);
+	z-index: 2;
+	display: flex;
+	color: var(--color-text-hint);
+	pointer-events: none;
+	transition: transform var(--speed);
+}
+
+.field-box [data-scope='select'][data-part='indicator'][data-state='open'] {
+	transform: rotate(180deg);
+}
+
+.field-box [data-scope='select'][data-part='trigger'][data-readonly] {
+	color: var(--color-text-hint);
+	cursor: default;
+}
+
+.field-box [data-scope='select'][data-part='indicator'][data-readonly] {
+	display: none;
+}
+
+/* ------------------------------------------------------------- date picker */
+
+.field-box [data-scope='date-picker'][data-part='input'] {
+	font-variant-numeric: tabular-nums;
+}
+
+.field-box [data-scope='date-picker'][data-part='trigger'][data-readonly],
+.field-box [data-scope='date-picker'][data-part='trigger'][data-disabled] {
+	display: none;
+}
+
+/* ---------------------------------------------------------------- compact */
+
+/* A filter in a toolbar is a control's height, its label a quiet prefix
+   inside the border ("Kind  Every kind"): the box is bordered, its control
+   is not. */
+/* stylelint-disable-next-line no-duplicate-selectors -- the compact box, after the default one */
+.field-box[data-compact] {
+	--field-height: var(--control-height);
+
+	flex-direction: row;
+	align-items: center;
+	gap: 0;
+	height: var(--control-height);
+	border: var(--av-border-width) solid var(--color-input-border);
+	border-radius: var(--radius-control);
+	background: var(--color-field);
+	transition:
+		background-color var(--speed-fast),
+		border-color var(--speed-fast),
+		box-shadow var(--speed-fast);
+}
+
+.field-box[data-compact]:hover {
+	border-color: var(--color-input-border-hover);
+	background: var(--color-field-hover);
+}
+
+.field-box[data-compact]:focus-within,
+.field-box[data-compact][data-open] {
+	border-color: var(--color-focus);
+	box-shadow: inset 0 0 0 var(--av-border-width) var(--color-focus);
+}
+
+.field-box[data-compact] > [data-part='label'] {
+	flex: none;
+	max-width: 45%;
+	padding-left: var(--space-2);
+	font-size: var(--font-size-md);
+	font-weight: var(--font-weight-medium);
+	line-height: var(--line-height-md);
+}
+
+.field-box[data-compact] [data-part='input'],
+.field-box[data-compact] [data-scope='select'][data-part='trigger'],
+.field-box[data-compact] [data-part='input']:focus,
+.field-box[data-compact] [data-scope='select'][data-part='trigger']:focus-visible,
+.field-box[data-compact][data-open] [data-scope='select'][data-part='trigger'] {
+	height: 100%;
+	padding: 0 var(--field-end) 0 var(--space-2);
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	font-size: var(--font-size-md);
+}
+
+.field-box[data-compact] [data-scope='select'][data-part='control'],
+.field-box[data-compact] [data-scope='date-picker'][data-part='control'] {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+}
+
+.field-box[data-compact] [data-part='input'] {
+	flex: 1;
+	min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.field-box [data-part='input'],
+	.field-box [data-part='textarea'],
+	.field-box [data-scope='select'][data-part='trigger'],
+	.field-box [data-scope='select'][data-part='indicator'],
+	.field-box[data-compact] {
+		transition: none;
+	}
+}
+
+/* Scrollbars, styled once for the whole app.
+
+   Firefox and Safari 18 take the two standard properties; Chrome and older
+   Safari take the -webkit- pseudo-elements. Both are listed, and both read
+   the same tokens, so the bars follow the theme with nothing per-component
+   to remember. */
+
+* {
+	scrollbar-width: thin;
+	scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+::-webkit-scrollbar {
+	width: var(--scrollbar-size);
+	height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+	background: transparent;
+}
+
+/* The border is transparent and the background stops at the padding box, so
+   the thumb is a 6px pill inside a 10px lane: compact, but still an easy
+   target. */
+::-webkit-scrollbar-thumb {
+	border: 2px solid transparent;
+	border-radius: var(--radius-round);
+	background: var(--scrollbar-thumb);
+	background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--scrollbar-thumb-hover);
+	background-clip: padding-box;
+}
+
+/* Ark UI ships no styles: every part it renders carries data-scope and
+   data-part, and those attributes are what we style, so component markup
+   stays free of presentational class names. Text fields, text areas and
+   selects are in fields.css. */
+
+/* Popovers: a menu, a select's list, and a date picker's calendar. One
+   sheet — a hairline border, the menus' corners, a shadow — on the popover
+   surface (tokens.css). */
+
+[data-scope='menu'][data-part='content'],
+[data-scope='select'][data-part='content'],
+[data-scope='date-picker'][data-part='content'] {
+	padding: var(--nudge-4);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-popover);
+	background: var(--color-surface);
+	box-shadow: var(--shadow-md);
+}
+
+[data-scope='menu'][data-part='content']:focus-visible,
+[data-scope='select'][data-part='content']:focus-visible,
+[data-scope='date-picker'][data-part='content']:focus-visible {
+	outline: none;
+}
+
+/* A menu opens from the sticky header (10), below a dialog (40, 50). */
+[data-scope='menu'][data-part='content'] {
+	z-index: 30;
+	min-width: 12rem;
+}
+
+/* A row in anything that pops up — a menu's actions and choices, a
+   select's options — is one row: 36px at least, an icon in the hint colour
+   before the words, a quiet fill under the pointer or the arrow keys. A row
+   given a palette (data-palette="danger", say) takes its colours from it. */
+[data-scope='menu'][data-part='item'],
+[data-scope='menu'][data-part='trigger-item'],
+[data-scope='menu'][data-part='option-item'],
+[data-scope='select'][data-part='item'] {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: 36px;
+	padding: var(--nudge-8) var(--space-2);
+	border-radius: var(--radius-lg);
+	color: var(--palette-fg, var(--color-text));
+	font-size: var(--font-size-md);
+	font-weight: var(--font-weight-regular);
+	line-height: var(--line-height-md);
+	text-decoration: none;
+	cursor: pointer;
+	user-select: none;
+	transition:
+		background-color var(--speed-fast),
+		color var(--speed-fast);
+}
+
+[data-scope='menu'][data-part='item'] > i,
+[data-scope='menu'][data-part='option-item'] > i,
+[data-scope='select'][data-part='item'] > i {
+	flex: none;
+	color: var(--palette-fg, var(--color-text-hint));
+}
+
+[data-scope='menu'][data-part='item'][data-highlighted],
+[data-scope='menu'][data-part='trigger-item'][data-highlighted],
+[data-scope='menu'][data-part='option-item'][data-highlighted],
+[data-scope='select'][data-part='item'][data-highlighted] {
+	background: var(--palette-subtle, var(--color-secondary));
+	outline: none;
+}
+
+/* A row waiting on something — signing out — is still there, just not
+   answering yet. */
+[data-scope='menu'][data-part='item'][data-disabled] {
+	opacity: 0.6;
+	cursor: default;
+}
+
+/* The submenu is open: its trigger stays marked while the pointer is over
+   the rows it opened, so the trail back is visible. */
+[data-scope='menu'][data-part='trigger-item'][data-state='open'] {
+	background: var(--color-secondary);
+}
+
+[data-scope='menu'][data-part='item-group-label'] {
+	font: var(--font-heading-xs);
+	padding: var(--nudge-8) var(--space-2) var(--nudge-4);
+	color: var(--color-text-hint);
+	letter-spacing: 0.02em;
+}
+
+/* Runs the width of the menu, through its padding, so groups read as
+   sections of one card rather than cards of their own. */
+[data-scope='menu'][data-part='separator'] {
+	height: 1px;
+	margin: var(--nudge-4) calc(-1 * var(--nudge-4));
+	border: none;
+	background: var(--color-border);
+}
+
+/* Tooltips, shown by IconButton and by a folded sidebar. */
+
+[data-scope='tooltip'][data-part='content'] {
+	font: var(--font-body-sm);
+
+	/* Named on the content, not the positioner: Zag writes the positioner's
+	   z-index inline, copied from the content's. Above everything else a
+	   tooltip can be opened from, a dialog and an open select included. */
+	z-index: 80;
+	padding: var(--space-1) var(--nudge-9);
+	border-radius: var(--radius-lg);
+	background: var(--tooltip-surface);
+	color: var(--tooltip-text);
+	box-shadow: var(--shadow-md);
+	white-space: nowrap;
+}
+
+/* A screen without a pointer has nothing to hover: a tooltip there only
+   opens on a tap and stays over what the tap was for — the menu the button
+   opened, the page it went to. Every control that has one carries its name
+   for assistive technology already, so nothing is lost. */
+@media (hover: none) {
+	[data-scope='tooltip'][data-part='content'] {
+		display: none;
+	}
+}
+
+[data-scope='tooltip'][data-part='content'][data-state='open'] {
+	animation: tooltip-in var(--speed) ease-out;
+}
+
+@keyframes tooltip-in {
+	from {
+		opacity: 0;
+		transform: translateY(-2px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-scope='tooltip'][data-part='content'][data-state='open'] {
+		animation: none;
+	}
+}
+
+/* Checkbox, as AVTOTET's: a 20px box on the input fill
+   with a 1.5px border, filled with the accent when on. Positioned, so
+   the native input Ark hides absolutely inside it stays inside it. */
+[data-scope='checkbox'][data-part='root'] {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	cursor: pointer;
+}
+
+[data-scope='checkbox'][data-part='control'] {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 20px;
+	height: 20px;
+	border: 1.5px solid var(--av-line-strong);
+	border-radius: var(--radius-check);
+	background: var(--av-field);
+	color: var(--av-on-accent);
+	transition:
+		border-color 0.2s ease-in-out,
+		background-color 0.2s ease-in-out;
+}
+
+[data-scope='checkbox'][data-part='root']:not([data-disabled]):hover [data-part='control'] {
+	background: var(--av-field-hover);
+}
+
+[data-scope='checkbox'][data-part='control'][data-state='checked'],
+[data-scope='checkbox'][data-part='control'][data-state='indeterminate'] {
+	border-color: var(--av-accent);
+	background: var(--av-accent);
+}
+
+[data-scope='checkbox'][data-part='root']:not([data-disabled]):hover
+	[data-part='control'][data-state='checked'],
+[data-scope='checkbox'][data-part='root']:not([data-disabled]):hover
+	[data-part='control'][data-state='indeterminate'] {
+	border-color: var(--av-accent-hover);
+	background: var(--av-accent-hover);
+}
+
+[data-scope='checkbox'][data-part='control'][data-invalid] {
+	border-color: var(--av-danger);
+}
+
+/* The indicator carries the hidden attribute when the box is off, so it must
+   not be given a display of its own. */
+[data-scope='checkbox'][data-part='indicator'] {
+	line-height: 0;
+}
+
+[data-scope='checkbox'][data-part='root']:is([data-disabled], :has(input:disabled)) {
+	color: var(--av-text-disabled);
+	cursor: not-allowed;
+}
+
+[data-scope='checkbox'][data-part='root']:is([data-disabled], :has(input:disabled))
+	[data-part='control'] {
+	border-color: var(--av-disabled);
+	background: var(--av-disabled);
+	color: var(--av-text-disabled);
+}
+
+[data-scope='checkbox'][data-part='label'] {
+	font-size: var(--font-size-md);
+}
+
+[data-scope='checkbox'][data-part='root']:has(:focus-visible) [data-part='control'] {
+	outline: var(--av-border-width-focus) solid var(--av-focus);
+	outline-offset: var(--av-border-width-focus);
+}
+
+/* Switch, as AVTOTET's toggle: a 44 by 26 track, grey
+   off and the accent on, with a white thumb. Only the switch itself is
+   pressed (components/ui/switch.ts); the words beside it are for reading. */
+[data-scope='switch'][data-part='root'] {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-3);
+	padding: var(--space-1) 0;
+	cursor: default;
+}
+
+[data-scope='switch'][data-part='control'] {
+	flex: none;
+	display: flex;
+	align-items: center;
+	box-sizing: content-box;
+	width: 40px;
+	height: 22px;
+	padding: var(--nudge-2);
+	border-radius: var(--radius-round);
+	background: var(--av-neutral-hover);
+	cursor: pointer;
+	transition: background-color 0.15s cubic-bezier(0.4, 1, 0.6, 1);
+}
+
+[data-scope='switch'][data-part='control']:hover {
+	background: var(--av-line-strong);
+}
+
+[data-scope='switch'][data-part='control'][data-state='checked'] {
+	background: var(--av-accent);
+}
+
+[data-scope='switch'][data-part='control'][data-state='checked']:hover {
+	background: var(--av-accent-hover);
+}
+
+[data-scope='switch'][data-part='thumb'] {
+	width: 22px;
+	height: 22px;
+	border-radius: var(--radius-round);
+	background: var(--av-on-accent);
+	box-shadow: var(--av-shadow-raised);
+	transition: transform 0.15s cubic-bezier(0.4, 1, 0.6, 1);
+}
+
+[data-scope='switch'][data-part='thumb'][data-state='checked'] {
+	transform: translateX(18px);
+}
+
+[data-scope='switch'][data-part='root']:is([data-disabled], :has(input:disabled))
+	[data-part='control'] {
+	background: var(--av-disabled);
+	cursor: not-allowed;
+}
+
+[data-scope='switch'][data-part='root']:is([data-disabled], :has(input:disabled))
+	[data-part='thumb'] {
+	background: var(--av-text-disabled);
+}
+
+[data-scope='switch'][data-part='label'] {
+	color: var(--color-text);
+	font-size: var(--font-size-md);
+}
+
+[data-scope='switch'][data-part='root'][data-focus-visible] [data-part='control'] {
+	outline: var(--av-border-width-focus) solid var(--av-focus);
+	outline-offset: var(--av-border-width-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-scope='switch'][data-part='control'],
+	[data-scope='switch'][data-part='thumb'] {
+		transition: none;
+	}
+}
+
+/* Dialog: a card over a dimmed page by default; .fullscreen (FullscreenDialog)
+   is a full-window sheet for long forms; .drawer a column from the right. */
+
+[data-scope='dialog'][data-part='backdrop'] {
+	position: fixed;
+	inset: 0;
+	z-index: 40;
+	background: var(--color-overlay);
+}
+
+[data-scope='dialog'][data-part='backdrop'][data-state='open'] {
+	animation: dialog-backdrop-in var(--speed-slow);
+}
+
+[data-scope='dialog'][data-part='backdrop'][data-state='closed'] {
+	animation: dialog-backdrop-out var(--speed-slow) forwards;
+}
+
+[data-scope='dialog'][data-part='positioner'] {
+	position: fixed;
+	inset: 0;
+	z-index: 50;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--space-4);
+	overflow-y: auto;
+}
+
+[data-scope='dialog'][data-part='content'] {
+	display: flex;
+	flex-direction: column;
+	width: min(var(--dialog-width, 40rem), 100%);
+
+	/* In the middle while it fits, and scrolled from its top when it does
+	   not, rather than cut off above the window. */
+	margin: auto;
+	max-height: calc(100dvh - 2 * var(--space-4));
+	overflow: hidden;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-surface);
+	background: var(--color-surface);
+	box-shadow: var(--shadow-md);
+
+	/* Reaching the end of a long form does not then scroll the page behind. */
+	overscroll-behavior: none;
+}
+
+[data-scope='dialog'][data-part='content'][data-state='open'] {
+	animation: dialog-card-in var(--speed) ease-out;
+}
+
+/* Leaving has its own keyframes rather than the same ones reversed, and it
+   has to. Ark keeps a closing dialog in the page until its exit animation
+   ends, and it decides there is one to wait for by watching the animation
+   *name* change. Reversing the arriving one leaves the name as it was, so
+   the dialog is taken out of the page in the frame it was told to close. */
+[data-scope='dialog'][data-part='content'][data-state='closed'] {
+	animation: dialog-card-out var(--speed) ease-in forwards;
+}
+
+/* The full-window sheet. */
+.fullscreen[data-scope='dialog'][data-part='positioner'] {
+	align-items: stretch;
+	justify-content: stretch;
+	padding: var(--space-2);
+
+	/* Clip, not hidden: a box with overflow: hidden can still be scrolled
+	   from script, and a browser does exactly that to bring a focused field
+	   into view — which slid the whole sheet off the screen when a box inside
+	   it was ticked. A clipped box cannot be scrolled at all. */
+	overflow: clip;
+}
+
+.fullscreen[data-scope='dialog'][data-part='content'] {
+	width: 100%;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+}
+
+.fullscreen[data-scope='dialog'][data-part='content'][data-state='open'] {
+	animation: dialog-sheet-in var(--speed-slow) ease-out;
+}
+
+.fullscreen[data-scope='dialog'][data-part='content'][data-state='closed'] {
+	animation: dialog-sheet-out var(--speed-slow) ease-in forwards;
+}
+
+/* On a phone a card nearly fills the width, and the sheet takes the window:
+   there is no page to see around it. */
+@media (max-width: 40rem) {
+	[data-scope='dialog'][data-part='positioner'] {
+		padding: var(--space-2);
+	}
+
+	[data-scope='dialog'][data-part='content'] {
+		max-height: calc(100dvh - 2 * var(--space-2));
+	}
+
+	.fullscreen[data-scope='dialog'][data-part='positioner'] {
+		padding: 0;
+	}
+
+	.fullscreen[data-scope='dialog'][data-part='content'] {
+		border: none;
+		border-radius: 0;
+	}
+}
+
+/* A closing dialog takes no clicks: one closed in a background tab never runs
+   its exit animation, and its backdrop would swallow every click. */
+[data-scope='dialog'][data-part='backdrop'][data-state='closed'],
+[data-scope='dialog'][data-part='positioner']:has([data-state='closed']),
+[data-scope='dialog'][data-part='content'][data-state='closed'] {
+	pointer-events: none;
+}
+
+[data-scope='dialog'][data-part='content']:focus-visible {
+	outline: none;
+}
+
+[data-scope='dialog'][data-part='title'] {
+	font: var(--font-heading-lg);
+	margin: 0;
+}
+
+[data-scope='dialog'][data-part='description'] {
+	margin-top: var(--space-1);
+	color: var(--color-text-hint);
+	font-size: var(--font-size-md);
+}
+
+@keyframes dialog-backdrop-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes dialog-backdrop-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes dialog-card-in {
+	from {
+		opacity: 0;
+		transform: scale(0.98) translateY(-4px);
+	}
+}
+
+@keyframes dialog-card-out {
+	to {
+		opacity: 0;
+		transform: scale(0.98) translateY(-4px);
+	}
+}
+
+@keyframes dialog-sheet-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px) scale(0.995);
+	}
+}
+
+@keyframes dialog-sheet-out {
+	to {
+		opacity: 0;
+		transform: translateY(12px) scale(0.995);
+	}
+}
+
+/* A dialog that moves is a nicety; one that appears is the same dialog.
+
+   The duration is shortened rather than the animation removed: Ark waits for
+   the exit animation to end before taking the dialog out of the page, and an
+   animation that never runs is one that never ends. */
+@media (prefers-reduced-motion: reduce) {
+	/* As specific as the rules that set the animations, and after them. */
+	[data-scope='dialog'][data-part][data-state],
+	.fullscreen[data-scope='dialog'][data-part][data-state] {
+		animation-duration: 1ms;
+	}
+}
+
+/* Select. Closed, it is a field like any other — see fields.css. Open, it
+   is a list on its own sheet: a hairline border, the menus' corners, rows
+   that light up under the pointer or the arrow keys, and the chosen one in
+   the brand colour with a tick. */
+
+[data-scope='select'][data-part='content'] {
+	/* It is portalled to the end of the document, so it has to name the layer
+	   it sits on: above the dialog (50) it is nearly always opened from. Zag
+	   copies this value onto the positioner that wraps it — the positioner's
+	   own z-index is written inline and cannot be styled from here. */
+	z-index: 70;
+	max-height: 320px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+[data-scope='select'][data-part='content'][data-state='open'] {
+	animation: select-in var(--speed) ease-out;
+}
+
+@keyframes select-in {
+	from {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-scope='select'][data-part='content'][data-state='open'] {
+		animation: none;
+	}
+}
+
+[data-scope='select'][data-part='list'] {
+	display: flex;
+	flex-direction: column;
+	gap: var(--nudge-2);
+}
+
+[data-scope='select'][data-part='list']:focus-visible {
+	outline: none;
+}
+
+/* A select's row is the shared popover row (above), with the label and
+   its description stacked, and the tick at the far end.
+
+   The chosen row: a light wash of the brand colour, and its words, icon
+   and tick in the brand colour itself. Under the pointer it keeps the wash,
+   so the chosen row never looks like just another highlighted one. */
+[data-scope='select'][data-part='item'][data-state='checked'] {
+	background: var(--color-brand-subtle);
+	color: var(--color-brand);
+}
+
+[data-scope='select'][data-part='item'][data-state='checked'] > i {
+	color: var(--color-brand);
+}
+
+[data-scope='select'][data-part='item'][data-state='checked'] [data-part='item-text'] {
+	font-weight: var(--font-weight-semibold);
+}
+
+[data-scope='select'][data-part='item'][data-disabled] {
+	color: var(--color-text-disabled);
+	cursor: not-allowed;
+}
+
+[data-scope='select'][data-part='item'][data-disabled][data-highlighted] {
+	background: transparent;
+}
+
+/* Stands in for the icon an option does not have, so its label starts where
+   the others do. */
+[data-scope='select'][data-part='item'] [data-part='item-gutter'] {
+	flex: none;
+	width: 1rem;
+}
+
+[data-scope='select'][data-part='item'] [data-part='item-body'] {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	flex-direction: column;
+	gap: var(--nudge-1);
+}
+
+[data-scope='select'][data-part='item-text'] {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+[data-scope='select'][data-part='item'] [data-part='item-description'] {
+	color: var(--color-text-hint);
+	font-weight: var(--font-weight-regular);
+	font-size: var(--font-size-sm);
+	line-height: var(--line-height-sm);
+}
+
+/* The tick marks what is already chosen. Ark hides it with the hidden
+   attribute on every other row, so it must not be given a display of its own
+   — that would show a tick against all of them. */
+[data-scope='select'][data-part='item-indicator'] {
+	flex: none;
+	margin-left: auto;
+	color: var(--color-brand);
+	line-height: 0;
+}
+
+[data-scope='select'][data-part='list'] [data-part='empty'] {
+	margin: 0;
+	padding: var(--nudge-12);
+	color: var(--color-text-hint);
+	font-size: var(--font-size-md);
+	text-align: center;
+}
+
+/* Date picker. Closed, it is a field like any other — see fields.css. Open,
+   it is a calendar on the popovers' sheet: a row to move by, then a grid of
+   days, or of months or years once the title has been pressed. The chosen
+   day is filled in the brand colour, as a select's chosen row is washed in
+   it; today is marked with the brand colour's text, so it is findable
+   without looking chosen. */
+
+[data-scope='date-picker'][data-part='content'] {
+	/* Above the dialog (50) it is often opened from, as a select's list is. */
+	z-index: 70;
+	width: 18rem;
+	padding: var(--space-2);
+}
+
+/* Back, the title, forward: the title is a button too, and steps out to the
+   months, then the years. */
+[data-scope='date-picker'][data-part='view-control'] {
+	display: flex;
+	align-items: center;
+	gap: var(--nudge-2);
+	margin-bottom: var(--space-1);
+}
+
+[data-scope='date-picker'][data-part='prev-trigger'],
+[data-scope='date-picker'][data-part='next-trigger'],
+[data-scope='date-picker'][data-part='view-trigger'] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 32px;
+	border: none;
+	border-radius: var(--radius-lg);
+	background: transparent;
+	color: var(--color-text);
+	font: inherit;
+	cursor: pointer;
+	transition: background-color var(--speed-fast);
+}
+
+[data-scope='date-picker'][data-part='prev-trigger'],
+[data-scope='date-picker'][data-part='next-trigger'] {
+	flex: none;
+	width: 32px;
+	color: var(--color-text-hint);
+}
+
+[data-scope='date-picker'][data-part='view-trigger'] {
+	flex: 1;
+	font-size: var(--font-size-md);
+	font-weight: var(--font-weight-semibold);
+}
+
+[data-scope='date-picker'][data-part='prev-trigger']:hover:not(:disabled),
+[data-scope='date-picker'][data-part='next-trigger']:hover:not(:disabled),
+[data-scope='date-picker'][data-part='view-trigger']:hover {
+	background: var(--color-secondary);
+	color: var(--color-text);
+}
+
+[data-scope='date-picker'][data-part='prev-trigger']:disabled,
+[data-scope='date-picker'][data-part='next-trigger']:disabled {
+	color: var(--color-text-disabled);
+	cursor: not-allowed;
+}
+
+[data-scope='date-picker'][data-part='table'] {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+}
+
+/* The weekdays: one quiet letter over each column. */
+[data-scope='date-picker'][data-part='table-header'] {
+	height: 28px;
+	padding: 0;
+	color: var(--color-text-hint);
+	font-size: var(--font-size-sm);
+	font-weight: var(--font-weight-semibold);
+	text-align: center;
+}
+
+/* Ark renders the cell as a bare td, without its data-part, so it is found
+   through the table. */
+[data-scope='date-picker'][data-part='table'] td {
+	padding: var(--nudge-1);
+	text-align: center;
+}
+
+/* A day, a month or a year: a quiet cell that fills under the pointer and
+   the arrow keys, like a popover's row. */
+[data-scope='date-picker'][data-part='table-cell-trigger'] {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: 100%;
+	height: 34px;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--color-text);
+	font: inherit;
+	font-size: var(--font-size-md);
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+	transition:
+		background-color var(--speed-fast),
+		color var(--speed-fast);
+}
+
+[data-scope='date-picker'][data-part='table-cell-trigger'][data-view='month'],
+[data-scope='date-picker'][data-part='table-cell-trigger'][data-view='year'] {
+	height: 44px;
+}
+
+[data-scope='date-picker'][data-part='table-cell-trigger']:hover,
+[data-scope='date-picker'][data-part='table-cell-trigger'][data-focus] {
+	background: var(--color-secondary);
+}
+
+[data-scope='date-picker'][data-part='table-cell-trigger']:focus-visible {
+	outline: 2px solid var(--color-info);
+	outline-offset: -2px;
+}
+
+/* Days of the months either side fill out the weeks, quieter. */
+[data-scope='date-picker'][data-part='table-cell-trigger'][data-outside-range] {
+	color: var(--color-text-disabled);
+}
+
+[data-scope='date-picker'][data-part='table-cell-trigger'][data-today] {
+	color: var(--color-brand);
+	font-weight: var(--font-weight-semibold);
+}
+
+[data-scope='date-picker'][data-part='table-cell-trigger'][data-selected] {
+	background: var(--color-brand);
+	color: var(--color-brand-text);
+	font-weight: var(--font-weight-semibold);
+}
+
+[data-scope='date-picker'][data-part='table-cell-trigger'][data-selected]:hover {
+	background: var(--color-brand-hover);
+}
+
+/* Not to be chosen: a day of a month either side, or one past the first
+   or last day that may be. Only the second is struck through — it is the
+   one somebody might try for. */
+[data-scope='date-picker'][data-part='table-cell-trigger'][data-disabled] {
+	background: transparent;
+	color: var(--color-text-disabled);
+	cursor: default;
+}
+
+[data-scope='date-picker'][data-part='table-cell-trigger'][data-disabled]:not(
+		[data-outside-range]
+	) {
+	text-decoration: line-through;
+	cursor: not-allowed;
+}
+
+/* Toasts, the same look over each app's own engine: .toast holds
+   .toast-glyph, .toast-message (.toast-title, .toast-description) and
+   .toast-close. */
+
+.toast {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-2);
+	width: max-content;
+	max-width: min(26rem, calc(100vw - 2 * var(--space-4)));
+	min-height: 44px;
+	padding: var(--nudge-8) var(--nudge-8) var(--nudge-8) var(--nudge-12);
+	border-radius: var(--radius-box);
+	background: var(--toast-surface);
+	color: var(--toast-text);
+	box-shadow: var(--shadow-toast);
+}
+
+.toast-glyph {
+	display: inline-flex;
+	flex: none;
+	margin-top: var(--nudge-4);
+	color: var(--toast-icon);
+	font-size: var(--font-size-lg);
+}
+
+.toast-message {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--nudge-2);
+	min-width: 0;
+	margin: 0;
+	padding-top: var(--nudge-4);
+	overflow-wrap: anywhere;
+}
+
+.toast-title {
+	font: var(--font-heading-sm);
+}
+
+.toast-description {
+	color: var(--toast-hint);
+	font-size: var(--font-size-md);
+	line-height: 1.45;
+}
+
+.toast-close {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border: none;
+	border-radius: var(--radius-round);
+	background: color-mix(in srgb, var(--toast-text), transparent 90%);
+	color: var(--toast-text);
+	font-size: var(--font-size-md);
+	cursor: pointer;
+	transition: background-color var(--speed-fast);
+}
+
+.toast-close:hover {
+	background: color-mix(in srgb, var(--toast-text), transparent 80%);
+}
+
+.toast-close:focus-visible {
+	outline: 2px solid var(--toast-icon);
+	outline-offset: 1px;
+}
+
+/* A drawer: a column from the right edge, the window's height, over the page. */
+.drawer[data-scope='dialog'][data-part='positioner'] {
+	align-items: stretch;
+	justify-content: flex-end;
+	padding: var(--space-2);
+	overflow: clip;
+}
+
+.drawer[data-scope='dialog'][data-part='content'] {
+	display: flex;
+	flex-direction: column;
+	width: min(36rem, 100%);
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+}
+
+.drawer[data-scope='dialog'][data-part='content'][data-state='open'] {
+	animation: drawer-in var(--speed-slow) ease-out;
+}
+
+.drawer[data-scope='dialog'][data-part='content'][data-state='closed'] {
+	animation: drawer-out var(--speed-slow) ease-in forwards;
+}
+
+@keyframes drawer-in {
+	from {
+		opacity: 0;
+		transform: translateX(var(--space-5));
+	}
+}
+
+@keyframes drawer-out {
+	to {
+		opacity: 0;
+		transform: translateX(var(--space-5));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.drawer[data-scope='dialog'][data-part='content'][data-state] {
+		animation-duration: 1ms;
+	}
+}
+
+/* Nothing that cannot be changed offers to be: no text cursor, no caret, no pointer. A field is
+   disabled on its own or by a disabled fieldset around a whole form (a panel page the
+   administrator may only read), which sets no data-disabled, so :disabled is matched too.
+   Last in the sheet, so it wins over every hover and pointer above. */
+.field-box :is(input, textarea):disabled,
+.field-box [data-scope='select'][data-part='trigger']:disabled,
+.field-box [data-scope='date-picker'][data-part='trigger']:disabled {
+	border-color: var(--av-disabled);
+	background: var(--av-disabled);
+	color: var(--color-text-disabled);
+	cursor: not-allowed;
+}
+
+.field-root[data-disabled] :is(label, [data-part='label']),
+.field-box:has(:is(input, textarea, [data-part='trigger']):disabled)
+	:is(label, [data-part='label']) {
+	cursor: not-allowed;
+}
+
+:is(input, textarea):is(:disabled, [readonly]) {
+	caret-color: transparent;
+}
+
+:is(input, textarea)[readonly],
+.field-root[data-readonly] :is([data-part='input'], [data-part='textarea'], label),
+.field-box [data-scope='date-picker'][data-part='trigger'][data-readonly] {
+	cursor: default;
+}

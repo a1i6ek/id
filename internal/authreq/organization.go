@@ -35,7 +35,7 @@ func publicOrganization(organization *model.Organization) PublicOrganization {
 
 // PathOrganizationLogo serves the organisation's app logo to anyone: the
 // sign-in pages show it before anybody signs in.
-const PathOrganizationLogo = "/api/v1/account/organization/logo"
+const PathOrganizationLogo = "/api/v1/auth/organization/logo"
 
 func logoURL(organization *model.Organization) string {
 	if organization.LogoVersion == "" {

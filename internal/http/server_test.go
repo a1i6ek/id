@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -19,93 +20,132 @@ func init() {
 	gin.SetMode(gin.TestMode)
 }
 
-// testEngine builds the real public router, with its logging discarded.
+// testEngine builds the real auth router, with its logging discarded.
 func testEngine() *gin.Engine {
-	cfg := config.Config{Addr: ":0", AccountURL: "http://localhost:5173"}
-	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-
-	r, err := newPublic(cfg, nil, nil, log, &services.Provider{}, nil)
+	r, err := newAuth(testConfig("http://localhost:5173", "http://localhost:5174", "http://localhost:5175"), nil, nil, discard(), &services.Provider{}, nil)
 	if err != nil {
 		panic(err)
 	}
-
 	return r
 }
 
-// testAdminEngine builds the real admin router.
-func testAdminEngine() *gin.Engine {
-	cfg := config.Config{AdminURL: "http://localhost:5173"}
-
-	r, err := newAdmin(cfg, nil, nil, slog.New(slog.NewTextHandler(io.Discard, nil)), &services.Provider{}, nil)
+func testMyEngine(cfg config.Config) *gin.Engine {
+	r, err := newMy(cfg, discard(), &services.Provider{}, nil)
 	if err != nil {
 		panic(err)
 	}
-
 	return r
 }
 
-// A path exists on one router only, so no route can get the other site's
-// cookies, origin or limits.
-func TestRoutersKeepTheirRoutesApart(t *testing.T) {
-	public, admin := testEngine(), testAdminEngine()
-
-	for _, path := range []string{"/api/v1/admin/me", "/api/v1/admin/setup", "/api/v1/admin/users"} {
-		if w := do(public, http.MethodGet, path, nil); w.Code != http.StatusNotFound {
-			t.Errorf("public GET %s = %d, want 404", path, w.Code)
-		}
+func testAdminEngine(cfg config.Config) *gin.Engine {
+	r, err := newAdmin(cfg, nil, nil, discard(), &services.Provider{}, nil)
+	if err != nil {
+		panic(err)
 	}
-
-	for _, path := range []string{"/.well-known/openid-configuration", "/oauth2/authorize", "/api/v1/account/me"} {
-		if w := do(admin, http.MethodGet, path, nil); w.Code != http.StatusNotFound {
-			t.Errorf("admin GET %s = %d, want 404", path, w.Code)
-		}
-	}
-
-	for _, route := range admin.Routes() {
-		if !anyPrefix([]string{adminPrefix}, route.Path) {
-			t.Errorf("%s %s is on the admin router, but New never sends it there", route.Method, route.Path)
-		}
-	}
+	return r
 }
 
-// testHandler builds the server's whole handler, as New does, with its two
-// sites at addresses of their own.
-func testHandler(t *testing.T, issuer, adminURL string) http.Handler {
+func testConfig(issuer, myURL, adminURL string) config.Config {
+	return config.Config{Issuer: issuer, SignInURL: issuer, MyURL: myURL, AdminURL: adminURL}
+}
+
+func discard() *slog.Logger {
+	return slog.New(slog.NewTextHandler(io.Discard, nil))
+}
+
+// sites builds the three sites as New does, each with an address of its own.
+func sites(t *testing.T, issuer, myURL, adminURL string) Handlers {
 	t.Helper()
 
-	cfg := config.Config{Issuer: issuer, AccountURL: issuer, AdminURL: adminURL}
-	h, err := New(cfg, nil, nil, slog.New(slog.NewTextHandler(io.Discard, nil)), &services.Provider{}, nil)
+	h, err := New(testConfig(issuer, myURL, adminURL), nil, nil, discard(), &services.Provider{}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	return h
 }
 
-// adminPath is a path only the admin router has. It answers 401 without a
-// session, so a 404 says a request did not get there.
-const adminPath = "/api/v1/admin/me"
+// Each site has its own paths, and only those: no route can be reached on
+// another site's listener, with its cookies, origin and limits (ADR 0030).
+func TestEachSiteServesItsOwnPathsOnly(t *testing.T) {
+	h := sites(t, "http://auth.test", "http://my.test", "http://admin.test")
+	auth, my, admin := h.Auth.(*gin.Engine), h.My.(*gin.Engine), h.Admin.(*gin.Engine)
 
-func TestOneHandlerServesBothAPIs(t *testing.T) {
-	h := testHandler(t, "http://id.test", "http://admin.test")
+	shared := []string{"/healthz", "/readyz"}
+	for _, site := range []struct {
+		name   string
+		router *gin.Engine
+		owns   func(path string) bool
+	}{
+		{"auth", auth, func(path string) bool {
+			return !anyPrefix([]string{"/api/v1/my", "/api/v1/admin"}, path)
+		}},
+		{"my", my, func(path string) bool { return anyPrefix([]string{"/api/v1/my"}, path) }},
+		{"admin", admin, func(path string) bool { return anyPrefix([]string{"/api/v1/admin"}, path) }},
+	} {
+		for _, route := range site.router.Routes() {
+			if !site.owns(route.Path) && !slices.Contains(shared, route.Path) {
+				t.Errorf("%s %s is on the %s site, which does not own it", route.Method, route.Path, site.name)
+			}
+		}
+	}
 
-	// The admin API asks for a session, which a path with no route does not.
-	for path, want := range map[string]int{"/healthz": http.StatusOK, adminPath: http.StatusUnauthorized} {
-		if w := do(h, http.MethodGet, path, nil); w.Code != want {
-			t.Errorf("GET %s = %d, want %d", path, w.Code, want)
+	for _, tt := range []struct {
+		site string
+		h    http.Handler
+		path string
+	}{
+		{"auth", h.Auth, "/api/v1/admin/me"},
+		{"auth", h.Auth, "/api/v1/admin/setup"},
+		{"auth", h.Auth, "/api/v1/my/me"},
+		{"my", h.My, "/api/v1/admin/me"},
+		{"my", h.My, "/api/v1/auth/me"},
+		{"my", h.My, "/.well-known/openid-configuration"},
+		{"my", h.My, "/oauth2/authorize"},
+		{"admin", h.Admin, "/api/v1/my/me"},
+		{"admin", h.Admin, "/api/v1/auth/login-options"},
+		{"admin", h.Admin, "/oauth2/authorize"},
+	} {
+		if w := do(tt.h, http.MethodGet, tt.path, nil); w.Code != http.StatusNotFound {
+			t.Errorf("%s GET %s = %d, want 404", tt.site, tt.path, w.Code)
 		}
 	}
 }
 
-// Sharing a port, each site still takes changes from its own origin only.
-func TestEachSiteTakesChangesFromItsOwnOriginOnly(t *testing.T) {
-	h := testHandler(t, "http://id.test", "http://admin.test")
+// The My API reads no cookie: without a token it refuses, whatever else
+// the request carries.
+func TestTheMyAPITakesOnlyABearerToken(t *testing.T) {
+	my := testMyEngine(testConfig("http://auth.test", "http://my.test", "http://admin.test"))
 
-	for _, tt := range []struct{ name, path, origin string }{
-		{"the sign-in pages' origin on the admin API", "/api/v1/admin/auth/login", "http://id.test"},
-		{"the admin panel's origin on the account API", "/api/v1/account/login", "http://admin.test"},
+	for name, headers := range map[string]map[string]string{
+		"nothing":            nil,
+		"the session cookie": {"Cookie": "id_session=abc"},
+		"another scheme":     {"Authorization": "Basic YTpi"},
+	} {
+		w := do(my, http.MethodGet, "/api/v1/my/me", headers)
+		if w.Code != http.StatusUnauthorized || !strings.Contains(w.Body.String(), `"my_token_refused"`) {
+			t.Errorf("%s: GET /api/v1/my/me = %d %s, want 401 my_token_refused", name, w.Code, w.Body)
+		}
+		if got := w.Header().Get("WWW-Authenticate"); !strings.HasPrefix(got, "Bearer ") {
+			t.Errorf("%s: WWW-Authenticate = %q, want a Bearer challenge", name, got)
+		}
+	}
+}
+
+// Each site takes changes from its own origin only.
+func TestEachSiteTakesChangesFromItsOwnOriginOnly(t *testing.T) {
+	h := sites(t, "http://auth.test", "http://my.test", "http://admin.test")
+
+	for _, tt := range []struct {
+		name, path, origin string
+		site               http.Handler
+	}{
+		{"the sign-in pages' origin on the admin API", "/api/v1/admin/auth/login", "http://auth.test", h.Admin},
+		{"the account app's origin on the admin API", "/api/v1/admin/auth/login", "http://my.test", h.Admin},
+		{"the admin panel's origin on the sign-in API", "/api/v1/auth/login", "http://admin.test", h.Auth},
+		{"the account app's origin on the sign-in API", "/api/v1/auth/login", "http://my.test", h.Auth},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			w := do(h, http.MethodPost, tt.path, map[string]string{"Origin": tt.origin})
+			w := do(tt.site, http.MethodPost, tt.path, map[string]string{"Origin": tt.origin})
 			if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), `"cross_origin"`) {
 				t.Errorf("POST %s from %s = %d %s, want 403 cross_origin", tt.path, tt.origin, w.Code, w.Body)
 			}
@@ -113,43 +153,52 @@ func TestEachSiteTakesChangesFromItsOwnOriginOnly(t *testing.T) {
 	}
 }
 
-// Sharing a port, each site's HSTS still follows its own address.
+// Each site's HSTS follows its own address.
 func TestEachSiteHasItsOwnHSTS(t *testing.T) {
 	for _, tt := range []struct {
-		issuer, adminURL  string
-		onPublic, onAdmin bool
+		issuer, myURL, adminURL string
+		onAuth, onMy, onAdmin   bool
 	}{
-		{"http://id.test", "https://admin.test", false, true},
-		{"https://id.test", "http://admin.test", true, false},
+		{"http://auth.test", "https://my.test", "https://admin.test", false, true, true},
+		{"https://auth.test", "http://my.test", "http://admin.test", true, false, false},
 	} {
-		h := testHandler(t, tt.issuer, tt.adminURL)
+		h := sites(t, tt.issuer, tt.myURL, tt.adminURL)
 
-		for path, want := range map[string]bool{"/healthz": tt.onPublic, adminPath: tt.onAdmin} {
-			got := do(h, http.MethodGet, path, nil).Header().Get("Strict-Transport-Security") != ""
-			if got != want {
-				t.Errorf("issuer %s, admin panel %s: HSTS on %s = %v, want %v", tt.issuer, tt.adminURL, path, got, want)
+		for name, check := range map[string]struct {
+			site http.Handler
+			want bool
+		}{"auth": {h.Auth, tt.onAuth}, "my": {h.My, tt.onMy}, "admin": {h.Admin, tt.onAdmin}} {
+			got := do(check.site, http.MethodGet, "/healthz", nil).Header().Get("Strict-Transport-Security") != ""
+			if got != check.want {
+				t.Errorf("issuer %s, my %s, admin %s: HSTS on %s = %v, want %v", tt.issuer, tt.myURL, tt.adminURL, name, got, check.want)
 			}
 		}
 	}
 }
 
-// The id app passes on whatever starts with its paths, and the API decodes an
-// escaped slash the app did not: no such path may climb to the admin API.
-func TestNoPathOfTheIDAppReachesTheAdminAPI(t *testing.T) {
-	h := testHandler(t, "http://id.test", "http://admin.test")
+// An app passes on whatever starts with its paths, and the API decodes an
+// escaped slash the app did not: no such path climbs to another API.
+func TestNoEscapedPathClimbsToAnotherAPI(t *testing.T) {
+	h := sites(t, "http://auth.test", "http://my.test", "http://admin.test")
 
 	for _, path := range []string{
-		"/api/v1/account/..%2fadmin/me",
-		"/api/v1/account/..%2Fadmin%2Fme",
-		"/api/v1/account/%2e%2e%2fadmin/me",
-		"/api/v1/account/..%5cadmin/me",
+		"/api/v1/auth/..%2fadmin/me",
+		"/api/v1/auth/..%2Fmy%2Fme",
+		"/api/v1/auth/%2e%2e%2fadmin/me",
+		"/api/v1/auth/..%5cadmin/me",
 		"/oauth2/..%2fapi/v1/admin/me",
-		"/.well-known/..%2fapi%2fv1%2fadmin%2fme",
+		"/.well-known/..%2fapi%2fv1%2fmy%2fme",
 		"//api/v1/admin/me",
+		"//api/v1/my/me",
 		"/api/v1/administrators",
 	} {
-		if w := do(h, http.MethodGet, path, nil); w.Code != http.StatusNotFound {
-			t.Errorf("GET %s = %d, want 404", path, w.Code)
+		if w := do(h.Auth, http.MethodGet, path, nil); w.Code != http.StatusNotFound {
+			t.Errorf("auth GET %s = %d, want 404", path, w.Code)
+		}
+	}
+	for _, path := range []string{"/api/v1/my/..%2fadmin/me", "/api/v1/my/%2e%2e%2fauth/me"} {
+		if w := do(h.My, http.MethodGet, path, nil); w.Code != http.StatusNotFound && w.Code != http.StatusUnauthorized {
+			t.Errorf("my GET %s = %d, want 404 or the token's 401", path, w.Code)
 		}
 	}
 }
@@ -184,12 +233,12 @@ func TestRoutes(t *testing.T) {
 		{
 			name: "unknown path", method: http.MethodGet, path: "/nope",
 			wantCode: http.StatusNotFound, wantType: "application/problem+json",
-			wantBody: map[string]any{"code": "not_found", "detail": "There is nothing here.", "title": "Not Found", "status": float64(404), "type": "/problems/not_found"},
+			wantBody: map[string]any{"code": "not_found", "detail": "There is nothing here.", "title": "Not Found", "status": float64(404), "type": "http://localhost:5173/problems/not_found"},
 		},
 		{
 			name: "unknown path under the api group", method: http.MethodGet, path: "/api/v1/nope",
 			wantCode: http.StatusNotFound, wantType: "application/problem+json",
-			wantBody: map[string]any{"code": "not_found", "detail": "There is nothing here.", "title": "Not Found", "status": float64(404), "type": "/problems/not_found"},
+			wantBody: map[string]any{"code": "not_found", "detail": "There is nothing here.", "title": "Not Found", "status": float64(404), "type": "http://localhost:5173/problems/not_found"},
 		},
 	}
 
@@ -257,7 +306,7 @@ func TestForwardedForIsNotTrustedByDefault(t *testing.T) {
 func TestNewRefusesABadTrustedProxy(t *testing.T) {
 	cfg := config.Config{TrustedProxies: []string{"not an address"}}
 
-	if _, err := newPublic(cfg, nil, nil, slog.New(slog.NewTextHandler(io.Discard, nil)), &services.Provider{}, nil); err == nil {
+	if _, err := newAuth(cfg, nil, nil, discard(), &services.Provider{}, nil); err == nil {
 		t.Error("New() accepted a trusted proxy that is not an address")
 	}
 }

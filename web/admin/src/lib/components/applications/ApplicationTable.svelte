@@ -12,7 +12,7 @@
 	} from '#lib/components/ui/index.js';
 	import { formatDateTime, formatRelative } from '#lib/utils/format.js';
 	import ApplicationMark from './ApplicationMark.svelte';
-	import { ADMIN_CLI, profiles } from './applications';
+	import { BUILT_IN, profiles } from './applications';
 
 	type Props = {
 		empty?: string;
@@ -51,7 +51,7 @@
 	{emptyAction}
 	{onOpen}
 	label={(application) => `Open ${application.name}`}
-	canSelect={(application) => application.client_id !== ADMIN_CLI}
+	canSelect={(application) => !BUILT_IN.has(application.client_id)}
 	{selected}
 	{onSelect}
 >
@@ -60,7 +60,7 @@
 			<span class="identity">
 				<ApplicationMark {application} />
 				<CellText title={application.name} detail={application.description || undefined}>
-					{#if application.client_id === ADMIN_CLI}
+					{#if BUILT_IN.has(application.client_id)}
 						<Badge>Built-in</Badge>
 					{/if}
 				</CellText>

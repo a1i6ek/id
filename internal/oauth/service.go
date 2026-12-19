@@ -29,11 +29,11 @@ const (
 )
 
 type Service struct {
-	store      *store.Store
-	keys       *signing.KeySet
-	log        *slog.Logger
-	issuer     string
-	accountURL string
+	store     *store.Store
+	keys      *signing.KeySet
+	log       *slog.Logger
+	issuer    string
+	signInURL string
 
 	sealer *jose.Sealer
 
@@ -62,7 +62,7 @@ func New(cfg config.Config, st *store.Store, sealer *jose.Sealer, keys *signing.
 		keys:          keys,
 		log:           log,
 		issuer:        cfg.Issuer,
-		accountURL:    cfg.AccountURL,
+		signInURL:     cfg.SignInURL,
 		sealer:        sealer,
 		requirePushed: cfg.RequirePushedRequests,
 		outbound:      outbound.NewFederationClient(clientKeysTimeout, outbound.OnLoopback(cfg.Issuer)),

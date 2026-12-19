@@ -7,6 +7,7 @@ package apitypes
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -17,7 +18,8 @@ import (
 // The apps whose types answers are held to.
 const (
 	Admin = "admin"
-	ID    = "id"
+	Auth  = "auth"
+	My    = "my"
 )
 
 // Match fails the test when the app's type `name` and the JSON that `value`
@@ -43,16 +45,35 @@ func Match(t *testing.T, app, name string, value any, serverOnly ...string) {
 	}
 }
 
-// read is the app's types.ts. Tests run in their package's folder, and every
-// one that asks is in internal/http/<subject>.
+// read is the app's types.ts. Tests run in their package's folder, which may
+// be at any depth, so the repository's root is found by its go.mod.
 func read(t *testing.T, app string) string {
 	t.Helper()
 
-	source, err := os.ReadFile("../../../web/" + app + "/src/lib/api/types.ts")
+	source, err := os.ReadFile(filepath.Join(repoRoot(t), "web", app, "src", "lib", "api", "types.ts"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	return string(source)
+}
+
+func repoRoot(t *testing.T) string {
+	t.Helper()
+
+	dir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return dir
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			t.Fatal("no go.mod above the test's folder")
+		}
+		dir = parent
+	}
 }
 
 // field is one of a type's own: one tab in, as Prettier writes it, where

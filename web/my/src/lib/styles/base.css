@@ -1,0 +1,149 @@
+/* Element defaults. Anything that needs a class belongs in a component. */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	background-color: var(--color-body);
+	color-scheme: var(--color-scheme);
+}
+
+html {
+	min-height: 100dvh;
+}
+
+/* Text: the system faces (themes.css), the headings, links, code, the
+   focus ring and icons. */
+body {
+	display: flow-root;
+	min-height: 100dvh;
+	color: var(--color-text);
+	font-family: var(--font-family-sans);
+	font-size: var(--font-size-md);
+	line-height: var(--line-height-body);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Emphasis is semibold, the heaviest text weight shipped. */
+b,
+strong {
+	font-weight: var(--font-weight-semibold);
+}
+
+/* The theme change is animated as one cross-fade of the whole page rather */
+
+/* than per-element transitions, which would each start at a slightly */
+
+/* different moment and read as a smear. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 260ms;
+	animation-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+	}
+}
+
+/* A number is typed, not stepped: no spinner buttons in any number field. */
+input[type='number'] {
+	appearance: textfield;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+	margin: 0;
+	appearance: none;
+}
+
+/* Native controls can keep a platform shadow when their colours are themed. */
+
+/* Dark surfaces are flat, so the reset follows both ways the dark palette can */
+
+/* be chosen. */
+:root[data-theme='dark'] :where(button, input, select, textarea) {
+	box-shadow: none;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) :where(button, input, select, textarea) {
+		box-shadow: none;
+	}
+}
+
+::selection {
+	background: var(--selection);
+}
+
+h1,
+h2,
+h3 {
+	font: var(--font-heading-sm);
+	margin: 0;
+	letter-spacing: -0.01em;
+}
+
+h1 {
+	font: var(--font-heading-lg);
+}
+
+h2 {
+	font: var(--font-heading-md);
+}
+
+p {
+	margin: 0;
+}
+
+a {
+	color: var(--color-link);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 2px;
+}
+
+code,
+kbd,
+samp,
+pre {
+	font-family: var(--font-family-mono);
+	font-size: var(--font-size-md);
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 1px;
+}
+
+/* A Remix Icon glyph is as wide and tall as its font size, sits on the text
+   baseline and never shrinks inside a flex row. Each app sets --icon-size
+   (16px in the panel, 18px on the sign-in pages); one that differs says its
+   own with style:font-size. */
+[class^='ri-'],
+[class*=' ri-'] {
+	display: inline-block;
+	flex: none;
+	font-size: var(--icon-size, var(--icon-md));
+	line-height: 1;
+	vertical-align: -0.125em;
+}
+
+/* Said to a screen reader, drawn nowhere: a table column's name over a column
+   of buttons, a chart's numbers as a list. */
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	white-space: nowrap;
+	clip-path: inset(50%);
+}

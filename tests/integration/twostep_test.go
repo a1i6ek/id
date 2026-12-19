@@ -305,7 +305,7 @@ func newVirtualKey(t *testing.T) *virtualKey {
 	id := make([]byte, 32)
 	_, _ = rand.Read(id)
 
-	return &virtualKey{key: key, id: id, origin: testAccountURL}
+	return &virtualKey{key: key, id: id, origin: testSignInURL}
 }
 
 var b64 = base64.RawURLEncoding
@@ -557,7 +557,7 @@ func TestLiveTwoStepAfterASocialSignIn(t *testing.T) {
 	b, start := provider.register(t, f.s, f.super, nil)
 
 	landed := through(t, b, start)
-	if !strings.HasPrefix(landed.String(), testAccountURL+"/second-factor") {
+	if !strings.HasPrefix(landed.String(), testSignInURL+"/second-factor") {
 		t.Fatalf("the provider's callback led to %s, want the second-factor page", landed)
 	}
 	if status := b.account(http.MethodGet, "/me", nil, nil); status == http.StatusOK {

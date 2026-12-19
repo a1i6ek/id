@@ -23,16 +23,17 @@ updates it.
 | Application credentials: client secrets, redirect URIs, introspector list | Postgres                                                                           | Impersonate an application; send codes and tokens to an attacker.               |
 | Federation settings: social and SSO providers, SAML metadata              | Postgres, secrets sealed                                                           | Sign in as anyone at a domain the connection holds.                             |
 | Personal data: names, addresses, the activity log                         | Postgres (`users`, `user_fields`, `audit_logs`) and its backups (`make db-backup`) | Privacy breach; account enumeration.                                            |
-| Availability of sign-in                                                   | Both apps, the API and Postgres (Redis is optional)                                | Nobody signs in to any application that depends on the server.                  |
+| Availability of sign-in                                                   | The apps, the API and Postgres (Redis is optional)                                 | Nobody signs in to any application that depends on the server.                  |
 
 ## Trust boundaries
 
 ```
- Browser ──(1)──▶ Infrastructure (TLS, routing) ──(2)──▶ web/id, web/admin (SvelteKit)
+ Browser ──(1)──▶ Infrastructure (TLS, routing) ──(2)──▶ web/auth, web/my, web/admin (SvelteKit)
                                                               │
-                                                             (3) API_PATHS only, X-Forwarded-For set by the app
+                                                             (3) API_PATHS only, X-Forwarded-For set by the app;
+                                                                 web/my adds the session's token
                                                               ▼
- Client apps, APIs ──(1)──▶ … ──▶ web/id ──────────────▶ API :8080 (every API, never published)
+ Client apps, APIs ──(1)──▶ … ──▶ web/auth ─────────────▶ API :8080 auth · :8081 my · :8082 admin (never published)
                                                               │
                                                              (4)
                                                               ▼
@@ -114,13 +115,15 @@ browser; denial of service by volume, which is the infrastructure's to absorb.
 | A session or token living on after the user ends it                              | A4       | "An access token ends with what it was issued in" — revocations read from Postgres, never a cache.                                          |
 | Script injection stealing what a page shows                                      | A2, A8   | Content Security Policy without `unsafe-inline`; "An uploaded picture is what its bytes are" (no SVG logos).                                |
 
-### The API's one port
+### A listener per API (ADR 0030)
 
-| Threat                                                                         | Attacker | Answered by                                                                                                                                              |
-| ------------------------------------------------------------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Reaching the admin API through the sign-in site, by its path or an escaped one | A1       | `web/id` does not pass `/api/v1/admin` on; no escaped path climbs to it (`TestNoPathOfTheIDAppReachesTheAdminAPI`).                                      |
-| One site's origin used to change something through the other's API             | A2, A5   | A router each, with its own CSRF origin and cookies (`TestEachSiteTakesChangesFromItsOwnOriginOnly`).                                                    |
-| Reaching the API's port directly                                               | A1       | Loopback by default; the compose stack publishes only the apps. An operator who publishes it exposes the admin API, which then rests on its own sign-in. |
+| Threat                                                                           | Attacker | Answered by                                                                                                                                                          |
+| -------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reaching the admin or My API through another site, by its path or an escaped one | A1       | Each path is served on one listener only, and each app passes on its own (`TestEachSiteServesItsOwnPathsOnly`, `TestNoEscapedPathClimbsToAnotherAPI`).               |
+| One site's origin used to change something through another's API                 | A2, A5   | A router each, with its own CSRF origin and cookies (`TestEachSiteTakesChangesFromItsOwnOriginOnly`); web/my checks its own origin before adding the token.          |
+| Another site riding the account app's session                                    | A2       | Its cookie is `__Host-`, sealed (AES-GCM, bound to its name) and `SameSite=Lax`; changes need its own `Origin` and JSON; the token never reaches the browser.        |
+| An account app token outliving its session                                       | A4       | `MyCaller` reads the session its `sid` names on every call; ended, it refuses (`TestLiveTheAccountAppsTokenHoldsToItsSession`).                                      |
+| Reaching an API's port directly                                                  | A1       | Loopback by default; the compose stack publishes only the apps. An operator who publishes the admin port exposes the admin API, which then rests on its own sign-in. |
 
 ### Authorization and tokens
 

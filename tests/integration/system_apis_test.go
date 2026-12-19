@@ -250,20 +250,20 @@ func TestLiveAdminCLIChangesTheOrganization(t *testing.T) {
 	}
 }
 
-func TestLiveAccountAPIWithAUserToken(t *testing.T) {
+func TestLiveMyAPIWithAnApplicationsToken(t *testing.T) {
 	t.Parallel()
 
 	f := newOAuthFixture(t)
-	account := f.s.root + "/api/v1/account"
+	account := f.s.my + "/api/v1/my"
 
-	apiID, scopes := f.systemAPI(model.SystemAccountAPI)
-	f.allow(f.appID, apiID, scopes, model.ScopeAccountRead, model.ScopeAccountWrite)
+	apiID, scopes := f.systemAPI(model.SystemMyAPI)
+	f.allow(f.appID, apiID, scopes, model.ScopeMyRead, model.ScopeMyWrite)
 
 	signIn := func(scope string) string {
 		t.Helper()
 		b := f.s.browser()
 		verifier, challenge := pkce(t)
-		back := f.signInWith(b, challenge, url.Values{"resource": {brand.AccountAPIIdentifier}, "scope": {scope}})
+		back := f.signInWith(b, challenge, url.Values{"resource": {brand.MyAPIIdentifier}, "scope": {scope}})
 		tokens := f.exchange(back.Query().Get("code"), verifier)
 		if tokens.status != http.StatusOK {
 			t.Fatalf("sign in for the account API = %d %v", tokens.status, tokens.body)
@@ -275,34 +275,34 @@ func TestLiveAccountAPIWithAUserToken(t *testing.T) {
 	status, me := f.bearer(http.MethodGet, account+"/me", reader, nil)
 	user, _ := me["user"].(map[string]any)
 	if status != http.StatusOK || user["email"] != adaEmail {
-		t.Fatalf("GET /me with an account.read token = %d %v", status, me)
+		t.Fatalf("GET /me with a my.read token = %d %v", status, me)
 	}
 
-	if status, body := f.bearer(http.MethodPatch, account+"/me", reader, map[string]any{"first_name": "Augusta"}); status != http.StatusForbidden || body["code"] != "account_scope_missing" {
-		t.Errorf("PATCH /me with account.read alone = %d %v, want 403 account_scope_missing", status, body)
+	if status, body := f.bearer(http.MethodPatch, account+"/me", reader, map[string]any{"first_name": "Augusta"}); status != http.StatusForbidden || body["code"] != "my_scope_missing" {
+		t.Errorf("PATCH /me with my.read alone = %d %v, want 403 my_scope_missing", status, body)
 	}
 
-	writer := signIn("openid " + model.ScopeAccountWrite)
+	writer := signIn("openid " + model.ScopeMyWrite)
 	if status, body := f.bearer(http.MethodPatch, account+"/me", writer, map[string]any{"first_name": "Augusta", "last_name": "Lovelace"}); status != http.StatusOK {
-		t.Errorf("PATCH /me with account.write = %d %v", status, body)
+		t.Errorf("PATCH /me with my.write = %d %v", status, body)
 	}
 
-	// Even with account.write and the password, a token may not move the
+	// Even with my.write and the password, a token may not move the
 	// account to another address: that and a password reset are the account.
 	f.super.must(http.StatusOK, http.MethodPatch, "/login-flows/"+defaultFlow(t, f.super), map[string]any{"allow_email_change": true}, nil)
 	if status, body := f.bearer(http.MethodPost, account+"/email", writer, map[string]any{
 		"email": "someone.else@example.com", "current_password": adaPassword,
 	}); status != http.StatusForbidden || body["code"] != "email_change_not_offered" {
-		t.Errorf("POST /email with an account.write token = %d %v, want 403 email_change_not_offered", status, body)
+		t.Errorf("POST /email with a my.write token = %d %v, want 403 email_change_not_offered", status, body)
 	}
 
 	// Nor may a token accept terms, allow an application or start a step-up
 	// for its user: those pages answer only to the person's own browser.
 	for _, path := range []string{"/consent", "/agreements", "/device", "/step-up"} {
-		if status, body := f.bearer(http.MethodPost, account+path, writer, map[string]any{
+		if status, body := f.bearer(http.MethodPost, f.s.root+"/api/v1/auth"+path, writer, map[string]any{
 			"request": "any", "user_code": "BCDF-GHJK", "yes": true,
 		}); status != http.StatusForbidden || body["code"] != "browser_session_required" {
-			t.Errorf("POST %s with an account.write token = %d %v, want 403 browser_session_required", path, status, body)
+			t.Errorf("POST %s with a my.write token = %d %v, want 403 browser_session_required", path, status, body)
 		}
 	}
 
@@ -310,8 +310,8 @@ func TestLiveAccountAPIWithAUserToken(t *testing.T) {
 	b := f.s.browser()
 	verifier, challenge := pkce(t)
 	orders := f.exchange(f.signIn(b, challenge).Query().Get("code"), verifier)
-	if status, body := f.bearer(http.MethodGet, account+"/me", orders.str("access_token"), nil); status != http.StatusUnauthorized || body["code"] != "account_token_refused" {
-		t.Errorf("GET /me with an orders API token = %d %v, want 401 account_token_refused", status, body)
+	if status, body := f.bearer(http.MethodGet, account+"/me", orders.str("access_token"), nil); status != http.StatusUnauthorized || body["code"] != "my_token_refused" {
+		t.Errorf("GET /me with an orders API token = %d %v, want 401 my_token_refused", status, body)
 	}
 }
 
@@ -335,20 +335,20 @@ func (f *oauthFixture) giveKey(appID, clientID string) {
 // A person may close their own account, from an application with
 // account.write or from their own browser, and only with their password:
 // everything they were signed in to ends with it.
-func TestLiveAccountAPIDeletesTheAccount(t *testing.T) {
+func TestLiveMyAPIDeletesTheAccount(t *testing.T) {
 	t.Parallel()
 
 	f := newOAuthFixture(t)
-	account := f.s.root + "/api/v1/account"
+	account := f.s.my + "/api/v1/my"
 
-	apiID, scopes := f.systemAPI(model.SystemAccountAPI)
-	f.allow(f.appID, apiID, scopes, model.ScopeAccountRead, model.ScopeAccountWrite)
+	apiID, scopes := f.systemAPI(model.SystemMyAPI)
+	f.allow(f.appID, apiID, scopes, model.ScopeMyRead, model.ScopeMyWrite)
 	f.super.must(http.StatusOK, http.MethodPatch, "/apis/"+apiID, map[string]any{"name": "Account API", "allow_offline_access": true}, nil)
 
 	signIn := func(scope string) tokenResult {
 		t.Helper()
 		verifier, challenge := pkce(t)
-		back := f.signInWith(f.s.browser(), challenge, url.Values{"resource": {brand.AccountAPIIdentifier}, "scope": {scope}})
+		back := f.signInWith(f.s.browser(), challenge, url.Values{"resource": {brand.MyAPIIdentifier}, "scope": {scope}})
 		tokens := f.exchange(back.Query().Get("code"), verifier)
 		if tokens.status != http.StatusOK {
 			t.Fatalf("sign in for the account API = %d %v", tokens.status, tokens.body)
@@ -357,11 +357,11 @@ func TestLiveAccountAPIDeletesTheAccount(t *testing.T) {
 	}
 
 	reader := signIn("openid").str("access_token")
-	if status, body := f.bearer(http.MethodDelete, account+"/me", reader, map[string]any{"current_password": adaPassword}); status != http.StatusForbidden || body["code"] != "account_scope_missing" {
-		t.Errorf("DELETE /me with account.read alone = %d %v, want 403 account_scope_missing", status, body)
+	if status, body := f.bearer(http.MethodDelete, account+"/me", reader, map[string]any{"current_password": adaPassword}); status != http.StatusForbidden || body["code"] != "my_scope_missing" {
+		t.Errorf("DELETE /me with my.read alone = %d %v, want 403 my_scope_missing", status, body)
 	}
 
-	writer := signIn("openid offline_access " + model.ScopeAccountWrite)
+	writer := signIn("openid offline_access " + model.ScopeMyWrite)
 	access, refresh := writer.str("access_token"), writer.str("refresh_token")
 	if refresh == "" {
 		t.Fatalf("no refresh token for the account API: %v", writer.body)

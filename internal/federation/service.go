@@ -19,10 +19,10 @@ import (
 )
 
 type Service struct {
-	store      *store.Store
-	log        *slog.Logger
-	issuer     string
-	accountURL string
+	store     *store.Store
+	log       *slog.Logger
+	issuer    string
+	signInURL string
 
 	sealer   *jose.Sealer
 	social   *http.Client
@@ -40,17 +40,17 @@ type Service struct {
 
 func New(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog.Logger, requests *authreq.Service, protocol *oauth.Service, signIn *signin.Service) *Service {
 	return &Service{
-		store:      st,
-		log:        log,
-		issuer:     cfg.Issuer,
-		accountURL: cfg.AccountURL,
-		sealer:     sealer,
-		social:     outbound.NewFederationClient(socialTimeout, outbound.OnLoopback(cfg.Issuer)),
-		ssoCache:   newSSOCache(),
-		lookupTXT:  lookupTXT,
-		authreq:    requests,
-		oauth:      protocol,
-		signin:     signIn,
-		now:        time.Now,
+		store:     st,
+		log:       log,
+		issuer:    cfg.Issuer,
+		signInURL: cfg.SignInURL,
+		sealer:    sealer,
+		social:    outbound.NewFederationClient(socialTimeout, outbound.OnLoopback(cfg.Issuer)),
+		ssoCache:  newSSOCache(),
+		lookupTXT: lookupTXT,
+		authreq:   requests,
+		oauth:     protocol,
+		signin:    signIn,
+		now:       time.Now,
 	}
 }

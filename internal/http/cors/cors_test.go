@@ -45,7 +45,7 @@ func send(r *gin.Engine, method, origin string) *httptest.ResponseRecorder {
 func TestCORSTellsEveryOriginNothingOutsideTheProviderEndpoints(t *testing.T) {
 	origins := []string{
 		panelOrigin,
-		"http://localhost:5174",
+		"http://localhost:5175",
 		"https://localhost:5173",
 		"http://localhost:5173.evil.test",
 		"http://evil.test",

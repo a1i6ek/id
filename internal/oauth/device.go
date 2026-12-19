@@ -108,7 +108,7 @@ func (s *Service) StartDevice(ctx context.Context, client ClientAuth, scope, aud
 			return nil, err
 		}
 
-		verify := s.accountURL + authreq.PageDevice
+		verify := s.signInURL + authreq.PageDevice
 		return &DeviceStart{
 			DeviceCode:              deviceCode,
 			UserCode:                userCode,
@@ -363,7 +363,7 @@ func (s *Service) userCodeHash(code string) string {
 
 // ErrStepUpRequired asks a signed-in person to pass a second factor in their
 // session (or set one up) before allowing a device for an application whose
-// flow requires one: POST /api/v1/account/step-up starts it.
+// flow requires one: POST /api/v1/auth/step-up starts it.
 var ErrStepUpRequired = authreq.NewProblem("step_up_required")
 
 // sessionMeetsFlowOf says whether the session meets the application's flow,

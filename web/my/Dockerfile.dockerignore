@@ -1,0 +1,8 @@
+*
+!i18n
+!web/my
+web/my/node_modules
+web/my/build
+web/my/.svelte-kit
+web/my/.env
+web/my/.env.*

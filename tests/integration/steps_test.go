@@ -39,7 +39,7 @@ func allowUnverifiedAddresses(t *testing.T, super *client) {
 func page(t *testing.T, at *url.URL, path string) string {
 	t.Helper()
 
-	if !strings.HasPrefix(at.String(), testAccountURL+path+"?") {
+	if !strings.HasPrefix(at.String(), testSignInURL+path+"?") {
 		t.Fatalf("the browser went to %s, want %s", at, path)
 	}
 

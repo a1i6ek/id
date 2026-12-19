@@ -177,7 +177,7 @@ func (s *Service) HoldStepUp(ctx context.Context, request string, session *Sessi
 		return "", err
 	}
 	if !has && !session.User.IsEmailVerified {
-		return authreq.WithQuery(s.accountURL+authreq.PageLogin, url.Values{"request": {request}}), nil
+		return authreq.WithQuery(s.signInURL+authreq.PageLogin, url.Values{"request": {request}}), nil
 	}
 
 	handle, err := s.WaitForStepUp(ctx, session, request, nil, nil)
@@ -186,7 +186,7 @@ func (s *Service) HoldStepUp(ctx context.Context, request string, session *Sessi
 	}
 	*held = handle
 
-	return authreq.WithQuery(s.accountURL+authreq.PageSecondFactor, url.Values{"request": {request}}), nil
+	return authreq.WithQuery(s.signInURL+authreq.PageSecondFactor, url.Values{"request": {request}}), nil
 }
 
 // denyLeftDevice denies the device a step-up that was left was started to
@@ -257,13 +257,13 @@ func (s *Service) LeaveSignIn(ctx context.Context, handle string, current *Sessi
 		if err := s.denyLeftDevice(ctx, pending, client); err != nil {
 			return "", err
 		}
-		return s.accountURL + "/", nil
+		return s.signInURL + "/", nil
 	}
 
 	// A request that has run out has nobody waiting for its answer.
 	req, err := s.authreq.Pending(ctx, pending.Request)
 	if errors.Is(err, authreq.ErrRequestExpired) {
-		return s.accountURL + "/", nil
+		return s.signInURL + "/", nil
 	}
 	if err != nil {
 		return "", err

@@ -50,7 +50,7 @@ func TestLivePushedAuthorizationRequests(t *testing.T) {
 
 	b := f.s.browser()
 	login := b.visit(authorize)
-	if !strings.HasPrefix(login.String(), testAccountURL+"/login?") {
+	if !strings.HasPrefix(login.String(), testSignInURL+"/login?") {
 		t.Fatalf("the pushed request led to %s, want the sign-in page", login)
 	}
 	var out struct {
@@ -67,7 +67,7 @@ func TestLivePushedAuthorizationRequests(t *testing.T) {
 		t.Fatalf("exchanging the code = %d %v", tokens.status, tokens.body)
 	}
 
-	if again := f.s.browser().visit(authorize); !strings.HasPrefix(again.String(), testAccountURL+"/error") {
+	if again := f.s.browser().visit(authorize); !strings.HasPrefix(again.String(), testSignInURL+"/error") {
 		t.Errorf("a request_uri used twice led to %s, want the error page", again)
 	}
 
@@ -75,7 +75,7 @@ func TestLivePushedAuthorizationRequests(t *testing.T) {
 	_, challenge = pkce(t)
 	theirs := push(url.Values{"code_challenge": {challenge}}).str("request_uri")
 	stranger := f.s.root + "/oauth2/authorize?" + url.Values{"client_id": {"someone-else"}, "request_uri": {theirs}}.Encode()
-	if at := f.s.browser().visit(stranger); !strings.HasPrefix(at.String(), testAccountURL+"/error") {
+	if at := f.s.browser().visit(stranger); !strings.HasPrefix(at.String(), testSignInURL+"/error") {
 		t.Errorf("another client's request_uri led to %s, want the error page", at)
 	}
 
@@ -95,7 +95,7 @@ func TestLivePushedAuthorizationRequests(t *testing.T) {
 		"require_pushed_authorization_requests": true,
 	}, nil)
 	_, challenge = pkce(t)
-	if at := f.s.browser().visit(f.authorizeURL(challenge, nil)); !strings.HasPrefix(at.String(), testAccountURL+"/error") {
+	if at := f.s.browser().visit(f.authorizeURL(challenge, nil)); !strings.HasPrefix(at.String(), testSignInURL+"/error") {
 		t.Errorf("a request not pushed, where pushing is required, led to %s", at)
 	}
 }
@@ -117,7 +117,7 @@ func TestLiveDeviceAuthorization(t *testing.T) {
 	start := func() (deviceCode, userCode string) {
 		t.Helper()
 		started := f.token("/oauth2/device_authorization", tvID, "", url.Values{"scope": {"openid email offline_access"}})
-		if started.status != http.StatusOK || started.str("verification_uri") != testAccountURL+"/device" {
+		if started.status != http.StatusOK || started.str("verification_uri") != testSignInURL+"/device" {
 			t.Fatalf("starting a device = %d %v", started.status, started.body)
 		}
 		return started.str("device_code"), started.str("user_code")
@@ -367,7 +367,7 @@ func TestLiveARepeatedParameterIsRefused(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			landed := f.s.browser().visit(f.authorizeURL(challenge, extra))
-			if !strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+			if !strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 				t.Errorf("a repeated parameter led to %s, want the error page", landed)
 			}
 		})
@@ -401,7 +401,7 @@ func TestLiveTheServerMayRequirePushedRequests(t *testing.T) {
 
 	_, challenge := pkce(t)
 	refused := f.s.browser().visit(f.authorizeURL(challenge, nil))
-	if !strings.HasPrefix(refused.String(), testAccountURL+"/error?") {
+	if !strings.HasPrefix(refused.String(), testSignInURL+"/error?") {
 		t.Errorf("a request not pushed went to %s, want the error page", refused)
 	}
 
@@ -412,7 +412,7 @@ func TestLiveTheServerMayRequirePushedRequests(t *testing.T) {
 	login := f.s.browser().visit(f.s.root + "/oauth2/authorize?" + url.Values{
 		"client_id": {f.clientID}, "request_uri": {pushed.str("request_uri")},
 	}.Encode())
-	if !strings.HasPrefix(login.String(), testAccountURL+"/login?") {
+	if !strings.HasPrefix(login.String(), testSignInURL+"/login?") {
 		t.Errorf("a pushed request went to %s, want the sign-in page", login)
 	}
 }

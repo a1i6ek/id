@@ -12,7 +12,7 @@ web apps), Java 25 + Maven Wrapper for the Spring example.
 ```sh
 cp .env.example .env.local    # fill in the database DSN and a ID_SECRET_KEY
 make migrate-up               # schema
-make dev                      # API on :8080, apps on http://localhost:5173 and :5174
+make dev                      # API on :8080, apps on http://localhost:5173 and :5175
 ```
 
 `scripts/start.sh` overrides the issuer and app URLs to the local addresses

@@ -30,15 +30,25 @@ func (s *Store) LoginFlow(ctx context.Context, id uuid.UUID) (*model.LoginFlow, 
 }
 
 func (s *Store) DefaultLoginFlow(ctx context.Context) (*model.LoginFlow, error) {
-	var flow model.LoginFlow
-	if s.cache.Get(ctx, cache.LoginFlows, "default", &flow) {
-		return &flow, nil
+	flow, err := cached(ctx, s, cache.LoginFlows, "default", func() (model.LoginFlow, error) {
+		loaded, err := s.loadDefaultLoginFlow(ctx)
+		if err != nil {
+			return model.LoginFlow{}, err
+		}
+		return *loaded, nil
+	})
+	if err != nil {
+		return nil, err
 	}
+	return &flow, nil
+}
 
+// loadDefaultLoginFlow reads the default flow, creating it on first use.
+func (s *Store) loadDefaultLoginFlow(ctx context.Context) (*model.LoginFlow, error) {
+	var flow model.LoginFlow
 	err := translate(s.db.WithContext(ctx).Order("created_at").First(&flow, "is_default = ?", true).Error)
 	switch {
 	case err == nil:
-		s.cache.Set(ctx, cache.LoginFlows, "default", flow)
 		return &flow, nil
 	case !errors.Is(err, ErrNotFound):
 		return nil, err

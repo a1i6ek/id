@@ -410,9 +410,9 @@ func TestLiveOverview(t *testing.T) {
 	var got overviewBody
 	super.must(http.StatusOK, http.MethodGet, "/overview", nil, &got)
 
-	// Two applications: the test's, and admin-cli, which every installation
-	// starts with.
-	if got.Counts["applications"] != 2 || got.Counts["enabled_applications"] != 2 || got.Counts["user_roles"] != 1 || got.Counts["admins"] != 1 {
+	// Three applications: the test's, and admin-cli and the account app,
+	// which every installation starts with.
+	if got.Counts["applications"] != 3 || got.Counts["enabled_applications"] != 3 || got.Counts["user_roles"] != 1 || got.Counts["admins"] != 1 {
 		t.Errorf("counts = %v", got.Counts)
 	}
 	if got.Counts["active_sessions"] != 1 {
@@ -581,7 +581,7 @@ func TestLiveOrganizationSaveIgnoresAStaleCache(t *testing.T) {
 	stale := model.DefaultOrganization()
 	stale.ID = uuid.New()
 	stale.Name = "stale"
-	s.cache.Cache.Set(context.Background(), cache.Organization, "settings", stale)
+	plant(s.cache.Cache, cache.Organization, stale)
 
 	var answer struct {
 		Organization struct {
@@ -660,7 +660,7 @@ func TestLiveOTPSaveIgnoresAStaleCache(t *testing.T) {
 
 	stale := model.DefaultOTPSettings()
 	stale.ID = uuid.New()
-	s.cache.Cache.Set(context.Background(), cache.OTPSettings, "settings", stale)
+	plant(s.cache.Cache, cache.OTPSettings, stale)
 
 	super.must(http.StatusOK, http.MethodPatch, "/otp", map[string]any{"resend_seconds": 90}, nil)
 
@@ -803,7 +803,7 @@ func TestLiveOrganizationSettings(t *testing.T) {
 			TermsURL     string `json:"terms_url"`
 		} `json:"organization"`
 	}
-	getJSON(t, s.root+"/api/v1/account/organization", &public)
+	getJSON(t, s.root+"/api/v1/auth/organization", &public)
 
 	if got := public.Organization; got.Name != "Acme Inc" || got.SupportEmail != "support@acme.example.com" {
 		t.Errorf("the sign-in pages are told %+v, want the saved name and address", got)
@@ -851,4 +851,13 @@ func TestLiveReadyFollowsTheDatabase(t *testing.T) {
 	if status := raw(t, http.MethodGet, s.root+"/readyz", "", nil); status != http.StatusServiceUnavailable {
 		t.Errorf("readyz with the database gone = %d, want 503", status)
 	}
+}
+
+// plant writes value as the group's cached settings at its current
+// generation, as a stale copy from another process would sit there.
+func plant(c *cache.Cache, group string, value any) {
+	ctx := context.Background()
+	var ignored json.RawMessage
+	generation, _ := c.GetAt(ctx, group, "settings", &ignored)
+	c.SetAt(ctx, group, "settings", value, generation)
 }

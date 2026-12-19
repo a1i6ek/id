@@ -24,11 +24,11 @@ import (
 )
 
 type Service struct {
-	store      *store.Store
-	mail       mail.Sender
-	phone      phone.Sender
-	log        *slog.Logger
-	accountURL string
+	store     *store.Store
+	mail      mail.Sender
+	phone     phone.Sender
+	log       *slog.Logger
+	signInURL string
 
 	sealer   *jose.Sealer
 	webauthn *webauthn.WebAuthn
@@ -48,7 +48,7 @@ type Service struct {
 }
 
 func New(cfg config.Config, st *store.Store, sealer *jose.Sealer, mailer mail.Sender, log *slog.Logger, requests *authreq.Service) (*Service, error) {
-	passkeys, err := passkey.RelyingParty(cfg.AccountURL, cfg.PasskeyRPID)
+	passkeys, err := passkey.RelyingParty(cfg.PasskeyRPID, cfg.SignInURL, cfg.MyURL)
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +58,7 @@ func New(cfg config.Config, st *store.Store, sealer *jose.Sealer, mailer mail.Se
 		mail:         mailer,
 		phone:        phoneSender(cfg, st, sealer, log),
 		log:          log,
-		accountURL:   cfg.AccountURL,
+		signInURL:    cfg.SignInURL,
 		sealer:       sealer,
 		webauthn:     passkeys,
 		pwnedURL:     cfg.PwnedPasswordsURL,

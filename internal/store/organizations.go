@@ -11,19 +11,17 @@ import (
 )
 
 func (s *Store) Organization(ctx context.Context) (*model.Organization, error) {
-	var organization model.Organization
-	if s.cache.Get(ctx, cache.Organization, "settings", &organization) {
-		return &organization, nil
-	}
-
-	loaded, err := s.loadOrganization(ctx)
+	organization, err := cached(ctx, s, cache.Organization, "settings", func() (model.Organization, error) {
+		loaded, err := s.loadOrganization(ctx)
+		if err != nil {
+			return model.Organization{}, err
+		}
+		return *loaded, nil
+	})
 	if err != nil {
 		return nil, err
 	}
-
-	s.cache.Set(ctx, cache.Organization, "settings", *loaded)
-
-	return loaded, nil
+	return &organization, nil
 }
 
 // loadOrganization reads the database, creating the row on first use.

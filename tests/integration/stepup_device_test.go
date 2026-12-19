@@ -260,7 +260,7 @@ func TestLiveNotNowAnswersTheApplication(t *testing.T) {
 	userCode, poll := f.requiringDevice(t, vault)
 	_, otherPoll := f.requiringDevice(t, vault)
 	grace.account(http.MethodPost, "/step-up", map[string]any{"user_code": userCode}, nil)
-	if status := grace.account(http.MethodPost, "/login/second-factor/leave", nil, &left); status != http.StatusOK || left.RedirectTo != testAccountURL+"/" {
+	if status := grace.account(http.MethodPost, "/login/second-factor/leave", nil, &left); status != http.StatusOK || left.RedirectTo != testSignInURL+"/" {
 		t.Errorf("leaving a device's step-up = %d %s, want the account page", status, left.RedirectTo)
 	}
 

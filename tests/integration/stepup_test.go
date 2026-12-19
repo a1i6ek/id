@@ -282,8 +282,8 @@ func TestLiveARequiredSecondFactorIsAskedAtSignIn(t *testing.T) {
 			Handle string `json:"handle"`
 		} `json:"code"`
 	}
-	owner.account(http.MethodPost, "/login/email", map[string]any{
-		"request": login.Query().Get("request"), "email": adaEmail,
+	owner.account(http.MethodPost, "/login/start", map[string]any{
+		"request": login.Query().Get("request"), "identifier": adaEmail,
 	}, &held)
 	if held.Code == nil {
 		t.Fatal("the shop's sign-in did not wait for an emailed code")

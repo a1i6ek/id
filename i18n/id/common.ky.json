@@ -15,6 +15,7 @@
     "label": "Укуктук маалымат"
   },
   "field": {
+    "identifier": "Телефон номери же email",
     "email": "Электрондук почта",
     "password": "Сырсөз",
     "new_password": "Жаңы сырсөз",

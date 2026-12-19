@@ -41,7 +41,10 @@ func writeEnv(t *testing.T, contents string) {
 
 func TestLoadReadsEnvFile(t *testing.T) {
 	writeEnv(t, `
-ID_ADDR=:9000
+ID_AUTH_ADDR=:9000
+ID_MY_ADDR=:9001
+ID_ADMIN_ADDR=:9002
+ID_MY_URL=https://my.example.com
 ID_DB_DSN=postgres://user:pw@localhost:5432/mydb
 ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
 ID_ISSUER=https://auth.example.com/
@@ -67,8 +70,11 @@ ID_TRUSTED_PROXIES=10.0.0.1, 192.168.0.0/16
 		t.Errorf("Issuer = %q, want it without the trailing slash", cfg.Issuer)
 	}
 
-	if cfg.Addr != ":9000" {
-		t.Errorf("Addr = %q, want :9000", cfg.Addr)
+	if cfg.AuthAddr != ":9000" || cfg.MyAddr != ":9001" || cfg.AdminAddr != ":9002" {
+		t.Errorf("addresses = %q, %q, %q, want :9000, :9001, :9002", cfg.AuthAddr, cfg.MyAddr, cfg.AdminAddr)
+	}
+	if cfg.PasskeyRPID != "example.com" {
+		t.Errorf("PasskeyRPID = %q, want the domain the sign-in pages and the account share", cfg.PasskeyRPID)
 	}
 	if cfg.DB.DSN != "postgres://user:pw@localhost:5432/mydb" {
 		t.Errorf("DSN = %q", cfg.DB.DSN)
@@ -89,10 +95,10 @@ func TestLoadUsesDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// The listener serves the admin API, so nothing beyond this machine
-	// reaches it by default.
-	if cfg.Addr != "127.0.0.1:8080" {
-		t.Errorf("Addr = %q, want the default 127.0.0.1:8080", cfg.Addr)
+	// The listeners serve the APIs to the apps' servers alone, so nothing
+	// beyond this machine reaches them by default.
+	if cfg.AuthAddr != "127.0.0.1:8080" || cfg.MyAddr != "127.0.0.1:8081" || cfg.AdminAddr != "127.0.0.1:8082" {
+		t.Errorf("addresses = %q, %q, %q, want the loopback defaults", cfg.AuthAddr, cfg.MyAddr, cfg.AdminAddr)
 	}
 	if cfg.DB.Driver != "postgres" {
 		t.Errorf("Driver = %q, want the default postgres", cfg.DB.Driver)
@@ -106,8 +112,8 @@ func TestLoadUsesDefaults(t *testing.T) {
 	if !cfg.DB.Migrate {
 		t.Error("Migrate = false, want the default true")
 	}
-	if cfg.Issuer != "http://localhost:8080" || cfg.AccountURL != cfg.Issuer || cfg.AdminURL != "http://localhost:8081" {
-		t.Errorf("Issuer, AccountURL, AdminURL = %q, %q, %q, want the local defaults", cfg.Issuer, cfg.AccountURL, cfg.AdminURL)
+	if cfg.Issuer != "http://localhost:8080" || cfg.SignInURL != cfg.Issuer || cfg.MyURL != "http://localhost:5174" || cfg.AdminURL != "http://localhost:5175" {
+		t.Errorf("Issuer, SignInURL, MyURL, AdminURL = %q, %q, %q, %q, want the local defaults", cfg.Issuer, cfg.SignInURL, cfg.MyURL, cfg.AdminURL)
 	}
 	if cfg.RateLimit != 20 {
 		t.Errorf("RateLimit = %d, want 20", cfg.RateLimit)
@@ -278,13 +284,14 @@ func TestLoadRefusesLimitsThatCannotWork(t *testing.T) {
 		// not: a weak old key is exactly what an installation moves away from.
 		{name: "older secret keys", env: base + "ID_OLD_SECRET_KEYS=old-key-one, a-weak-one\n"},
 		{name: "the current key among the older ones", env: base + "ID_OLD_SECRET_KEYS=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n", wantErr: true},
-		// Passkeys are bound to the sign-in pages' host or a domain above it.
-		{name: "passkeys on the sign-in host", env: base + "ID_ISSUER=https://id.example.com\nID_PASSKEY_RP_ID=id.example.com\n"},
-		{name: "passkeys on the domain above it", env: base + "ID_ISSUER=https://id.example.com\nID_PASSKEY_RP_ID=Example.com\n"},
-		{name: "passkeys on an unrelated domain", env: base + "ID_ISSUER=https://id.example.com\nID_PASSKEY_RP_ID=example.org\n", wantErr: true},
-		{name: "passkeys on a sibling host", env: base + "ID_ISSUER=https://id.example.com\nID_PASSKEY_RP_ID=app.example.com\n", wantErr: true},
-		{name: "passkeys on a public suffix", env: base + "ID_ISSUER=https://id.example.co.uk\nID_PASSKEY_RP_ID=co.uk\n", wantErr: true},
-		{name: "passkeys on a top-level domain", env: base + "ID_ISSUER=https://id.example.com\nID_PASSKEY_RP_ID=com\n", wantErr: true},
+		// Passkeys are bound to a domain the sign-in pages and the account
+		// are both at or under.
+		{name: "passkeys on the one host both are on", env: base + "ID_ISSUER=https://id.example.com\nID_MY_URL=https://id.example.com:8443\nID_PASSKEY_RP_ID=id.example.com\n"},
+		{name: "passkeys on the domain above both", env: base + "ID_ISSUER=https://id.example.com\nID_MY_URL=https://my.example.com\nID_PASSKEY_RP_ID=Example.com\n"},
+		{name: "passkeys on an unrelated domain", env: base + "ID_ISSUER=https://id.example.com\nID_MY_URL=https://my.example.com\nID_PASSKEY_RP_ID=example.org\n", wantErr: true},
+		{name: "passkeys on a sibling host", env: base + "ID_ISSUER=https://id.example.com\nID_MY_URL=https://my.example.com\nID_PASSKEY_RP_ID=app.example.com\n", wantErr: true},
+		{name: "passkeys on a public suffix", env: base + "ID_ISSUER=https://id.example.co.uk\nID_MY_URL=https://my.example.co.uk\nID_PASSKEY_RP_ID=co.uk\n", wantErr: true},
+		{name: "passkeys on a top-level domain", env: base + "ID_ISSUER=https://id.example.com\nID_MY_URL=https://my.example.com\nID_PASSKEY_RP_ID=com\n", wantErr: true},
 	}
 
 	for _, tt := range tests {
@@ -301,16 +308,16 @@ func TestLoadRefusesLimitsThatCannotWork(t *testing.T) {
 // The environment has to win over .env, or a container could not change a
 // single setting without rewriting the file.
 func TestEnvironmentOverridesEnvFile(t *testing.T) {
-	writeEnv(t, "ID_ADDR=:8080\nID_DB_DSN=postgres://u:p@localhost:5432/from_file\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n")
-	t.Setenv("ID_ADDR", ":7777")
+	writeEnv(t, "ID_AUTH_ADDR=:8080\nID_DB_DSN=postgres://u:p@localhost:5432/from_file\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n")
+	t.Setenv("ID_AUTH_ADDR", ":7777")
 
 	cfg, err := Load()
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if cfg.Addr != ":7777" {
-		t.Errorf("Addr = %q, want :7777 from the environment", cfg.Addr)
+	if cfg.AuthAddr != ":7777" {
+		t.Errorf("AuthAddr = %q, want :7777 from the environment", cfg.AuthAddr)
 	}
 }
 
@@ -329,12 +336,13 @@ func TestLoadFailsWithoutSecretKey(t *testing.T) {
 }
 
 // Deployed on https, the session cookies are Secure without being told, and
-// the account app defaults to the issuer's origin.
+// the sign-in pages default to the issuer's origin.
 func TestLoadDerivesFromPublicURLs(t *testing.T) {
 	writeEnv(t, `
 ID_DB_DSN=postgres://u:p@localhost:5432/db
 ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
 ID_ISSUER=https://id.mywebsite.com
+ID_MY_URL=https://my.mywebsite.com
 ID_ADMIN_URL=https://admin-id.mywebsite.com
 `)
 
@@ -343,8 +351,8 @@ ID_ADMIN_URL=https://admin-id.mywebsite.com
 		t.Fatal(err)
 	}
 
-	if cfg.AccountURL != "https://id.mywebsite.com" {
-		t.Errorf("AccountURL = %q, want the issuer", cfg.AccountURL)
+	if cfg.SignInURL != "https://id.mywebsite.com" {
+		t.Errorf("SignInURL = %q, want the issuer", cfg.SignInURL)
 	}
 	if !cfg.SecureUserCookies || !cfg.SecureAdminCookies {
 		t.Error("cookies are not secure on https")
@@ -361,7 +369,7 @@ func TestLoadKeepsCookiesPlainOnHTTP(t *testing.T) {
 ID_DB_DSN=postgres://u:p@localhost:5432/db
 ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
 ID_ISSUER=http://localhost:5173
-ID_ADMIN_URL=http://localhost:5174
+ID_ADMIN_URL=http://localhost:5175
 `)
 
 	cfg, err := Load()
@@ -374,15 +382,18 @@ ID_ADMIN_URL=http://localhost:5174
 	}
 }
 
-// An installation that still sets the admin API's old address starts, and is
-// told that the address does nothing.
-func TestLoadSaysTheAdminAddressIsIgnored(t *testing.T) {
+// An installation that still sets the single listener or the account URL of
+// before ADR 0030 starts, and is told those do nothing.
+func TestLoadSaysTheSettingsBeforeTheSplitAreIgnored(t *testing.T) {
 	for _, tt := range []struct {
 		name, env string
 		want      int
 	}{
-		{"set", "ID_ADMIN_ADDR=:8081\n", 1},
-		{"empty", "ID_ADMIN_ADDR=\n", 0},
+		{"the single listener", "ID_ADDR=:8080\n", 1},
+		{"the account URL", "ID_ACCOUNT_URL=http://localhost:5173\n", 1},
+		{"the sign-in URL", "ID_SIGNIN_URL=http://localhost:5173\n", 1},
+		{"both", "ID_ADDR=:8080\nID_ACCOUNT_URL=http://localhost:5173\n", 2},
+		{"empty", "ID_ADDR=\n", 0},
 		{"not set", "", 0},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -399,8 +410,63 @@ func TestLoadSaysTheAdminAddressIsIgnored(t *testing.T) {
 	}
 }
 
+// Each API needs a listener of its own: two on one address would answer one
+// API's routes where only the other's should be.
+func TestLoadRefusesAnAPIWithoutAListenerOfItsOwn(t *testing.T) {
+	for _, tt := range []struct{ name, env string }{
+		{"auth and my on one address", "ID_AUTH_ADDR=127.0.0.1:9000\nID_MY_ADDR=127.0.0.1:9000\n"},
+		{"my and admin on one address", "ID_MY_ADDR=127.0.0.1:9001\nID_ADMIN_ADDR=127.0.0.1:9001\n"},
+		{"metrics on the admin API's address", "ID_METRICS_ADDR=127.0.0.1:8082\n"},
+		{"no address for the admin API", "ID_ADMIN_ADDR=\n"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			writeEnv(t, "ID_DB_DSN=postgres://u:p@localhost:5432/db\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"+tt.env)
+
+			if _, err := Load(); err == nil {
+				t.Error("Load() accepted it")
+			}
+		})
+	}
+}
+
+// Passkeys are bound to one domain, and made on the account and used on the
+// sign-in pages: both have to be under it.
+func TestLoadBindsPasskeysToTheDomainBothSitesShare(t *testing.T) {
+	const base = "ID_DB_DSN=postgres://u:p@localhost:5432/db\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
+
+	for _, tt := range []struct {
+		name, env, want string
+	}{
+		{"two hosts under one domain", "ID_ISSUER=https://auth.avtotet.com\nID_MY_URL=https://my.avtotet.com\n", "avtotet.com"},
+		{"the account under the sign-in host", "ID_ISSUER=https://avtotet.com\nID_MY_URL=https://my.avtotet.com\n", "avtotet.com"},
+		{"set, and above both", "ID_ISSUER=https://auth.id.avtotet.com\nID_MY_URL=https://my.id.avtotet.com\nID_PASSKEY_RP_ID=avtotet.com\n", "avtotet.com"},
+		{"two domains", "ID_ISSUER=https://auth.avtotet.com\nID_MY_URL=https://my.example.com\n", ""},
+		{"only a public suffix in common", "ID_ISSUER=https://a.co.uk\nID_MY_URL=https://b.co.uk\n", ""},
+		{"set to the sign-in host alone", "ID_ISSUER=https://auth.avtotet.com\nID_MY_URL=https://my.avtotet.com\nID_PASSKEY_RP_ID=auth.avtotet.com\n", ""},
+		{"no account address beside a public issuer", "ID_ISSUER=https://auth.avtotet.com\n", ""},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			writeEnv(t, base+tt.env)
+
+			cfg, err := Load()
+			if tt.want == "" {
+				if err == nil {
+					t.Errorf("Load() accepted it, with PasskeyRPID %q", cfg.PasskeyRPID)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.PasskeyRPID != tt.want {
+				t.Errorf("PasskeyRPID = %q, want %q", cfg.PasskeyRPID, tt.want)
+			}
+		})
+	}
+}
+
 func TestLoadFailsWithoutDSN(t *testing.T) {
-	writeEnv(t, "ID_ADDR=:8080\n")
+	writeEnv(t, "ID_AUTH_ADDR=:8080\n")
 
 	if _, err := Load(); err == nil {
 		t.Fatal("want an error when ID_DB_DSN is missing, got none")
@@ -419,8 +485,8 @@ func TestLoadWithoutEnvFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Addr != "127.0.0.1:8080" {
-		t.Errorf("Addr = %q, want the default 127.0.0.1:8080", cfg.Addr)
+	if cfg.AuthAddr != "127.0.0.1:8080" {
+		t.Errorf("AuthAddr = %q, want the default 127.0.0.1:8080", cfg.AuthAddr)
 	}
 }
 
@@ -494,7 +560,7 @@ func TestLoadRedis(t *testing.T) {
 func TestLoadRefusesInsecureProductionSettings(t *testing.T) {
 	const base = "ID_DB_DSN=postgres://localhost/x\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
 	const escape = "ID_ALLOW_INSECURE_HTTP=true\n"
-	const httpsSite = "ID_ISSUER=https://id.example.com\nID_ADMIN_URL=https://admin.example.com\n"
+	const httpsSite = "ID_ISSUER=https://id.example.com\nID_MY_URL=https://my.example.com\nID_ADMIN_URL=https://admin.example.com\n"
 
 	tests := []struct {
 		name         string
@@ -504,18 +570,19 @@ func TestLoadRefusesInsecureProductionSettings(t *testing.T) {
 	}{
 		{name: "https everywhere", env: base + httpsSite},
 		{name: "an http issuer on a public host", env: base + "ID_ISSUER=http://id.example.com\n", wantErr: "ID_ISSUER"},
-		{name: "an http account URL on a public host", env: base + httpsSite + "ID_ACCOUNT_URL=http://account.example.com\n", wantErr: "ID_ACCOUNT_URL"},
+		{name: "an http account URL on a public host", env: base + httpsSite + "ID_MY_URL=http://my.example.com\n", wantErr: "ID_MY_URL"},
+		{name: "no account URL beside a public issuer", env: base + "ID_ISSUER=https://id.example.com\nID_ADMIN_URL=https://admin.example.com\n", wantErr: "ID_MY_URL"},
 		{name: "an http admin URL on a private address", env: base + "ID_ADMIN_URL=http://10.0.0.5:8081\n", wantErr: "ID_ADMIN_URL"},
-		{name: "localhost", env: base + "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=http://localhost:5174\n"},
+		{name: "localhost", env: base + "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=http://localhost:5175\n"},
 		{name: "a name under .localhost", env: base + "ID_ISSUER=http://id.example.localhost\nID_ADMIN_URL=http://admin.example.localhost\n"},
 		{name: "localhost in capitals", env: base + "ID_ISSUER=http://LOCALHOST:5173\n"},
 		{name: "127.0.0.1", env: base + "ID_ISSUER=http://127.0.0.1:5173\n"},
 		{name: "anywhere in 127.0.0.0/8", env: base + "ID_ISSUER=http://127.8.9.10\n"},
-		{name: "::1", env: base + "ID_ISSUER=http://[::1]:5173\nID_ADMIN_URL=http://[::1]:5174\n"},
+		{name: "::1", env: base + "ID_ISSUER=http://[::1]:5173\nID_ADMIN_URL=http://[::1]:5175\n"},
 		{name: "a name that only starts like localhost", env: base + "ID_ISSUER=http://localhost.example.com\n", wantErr: "ID_ISSUER"},
 		{
 			name:         "the escape, for a test setup on a public host",
-			env:          base + escape + "ID_ISSUER=http://id.test\nID_ADMIN_URL=http://admin.test\n",
+			env:          base + escape + "ID_ISSUER=http://id.example.test\nID_MY_URL=http://my.example.test\nID_ADMIN_URL=http://admin.example.test\n",
 			wantInsecure: 3,
 		},
 		{name: "secure cookies turned on over http", env: base + "ID_SECURE_COOKIES=true\n"},
@@ -634,13 +701,13 @@ MODE=dev
 		urls    string
 		refused string
 	}{
-		{"localhost", "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=http://localhost:5174", ""},
+		{"localhost", "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=http://localhost:5175", ""},
 		{"loopback addresses", "ID_ISSUER=http://127.0.0.1:3000\nID_ADMIN_URL=http://[::1]:3001", ""},
 		{"a .localhost name", "ID_ISSUER=https://id.localhost\nID_ADMIN_URL=https://admin.localhost", ""},
-		{"a public issuer", "ID_ISSUER=https://id.example.com\nID_ADMIN_URL=http://localhost:5174", "ID_ISSUER"},
-		{"a public account page", "ID_ISSUER=http://localhost:5173\nID_ACCOUNT_URL=https://id.example.com\nID_ADMIN_URL=http://localhost:5174", "ID_ACCOUNT_URL"},
+		{"a public issuer", "ID_ISSUER=https://id.example.com\nID_ADMIN_URL=http://localhost:5175", "ID_ISSUER"},
+		{"a public account app", "ID_ISSUER=http://localhost:5173\nID_MY_URL=https://my.example.com\nID_ADMIN_URL=http://localhost:5175", "ID_MY_URL"},
 		{"a public admin panel", "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=https://admin.example.com", "ID_ADMIN_URL"},
-		{"plain http let through elsewhere", "ID_ISSUER=http://10.0.0.5:3000\nID_ADMIN_URL=http://localhost:5174\nID_ALLOW_INSECURE_HTTP=true", "ID_ISSUER"},
+		{"plain http let through elsewhere", "ID_ISSUER=http://10.0.0.5:3000\nID_ADMIN_URL=http://localhost:5175\nID_ALLOW_INSECURE_HTTP=true", "ID_ISSUER"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

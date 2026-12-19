@@ -65,7 +65,7 @@ func TestStoppingGoesInOrder(t *testing.T) {
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
-	err = runInOrder(ctx, log, server, []func(context.Context){worker},
+	err = runInOrder(ctx, log, []*http.Server{server}, []func(context.Context){worker},
 		func() { note("closed") })
 	if err != nil {
 		t.Fatal(err)

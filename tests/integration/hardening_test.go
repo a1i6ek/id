@@ -29,18 +29,18 @@ func raw(t *testing.T, method, url, body string, headers map[string]string) int 
 	return res.StatusCode
 }
 
-// The provider, the account API and the admin API all answer on one address.
-func TestLiveOneAddressServesEveryAPI(t *testing.T) {
+// Each API answers on its own address (ADR 0030).
+func TestLiveEachAddressServesItsAPI(t *testing.T) {
 	t.Parallel()
 
 	s := newLiveServer(t)
 	s.superAdmin()
 
 	login := `{"username":"root@example.com","password":"root-password-1"}`
-	if status := raw(t, http.MethodPost, s.root+"/api/v1/admin/auth/login", login, map[string]string{"Content-Type": "application/json"}); status != http.StatusOK {
+	if status := raw(t, http.MethodPost, s.admin+"/api/v1/admin/auth/login", login, map[string]string{"Content-Type": "application/json"}); status != http.StatusOK {
 		t.Errorf("admin login = %d, want 200", status)
 	}
-	for _, path := range []string{"/.well-known/openid-configuration", "/api/v1/account/organization", "/readyz"} {
+	for _, path := range []string{"/.well-known/openid-configuration", "/api/v1/auth/organization", "/readyz"} {
 		if status := raw(t, http.MethodGet, s.root+path, "", nil); status != http.StatusOK {
 			t.Errorf("GET %s = %d, want 200", path, status)
 		}
@@ -64,15 +64,15 @@ func TestLiveCookieAPIsRefuseOtherOrigins(t *testing.T) {
 		headers map[string]string
 		want    int
 	}{
-		{"sibling subdomain, account API", s.root + "/api/v1/account/login", login,
+		{"sibling subdomain, sign-in API", s.root + "/api/v1/auth/login", login,
 			map[string]string{"Content-Type": "application/json", "Origin": "https://blog.mywebsite.com"}, http.StatusForbidden},
-		{"form posting text/plain, account API", s.root + "/api/v1/account/login", login,
-			map[string]string{"Content-Type": "text/plain", "Origin": testAccountURL}, http.StatusUnsupportedMediaType},
-		{"the id app itself", s.root + "/api/v1/account/login", login,
-			map[string]string{"Content-Type": "application/json", "Origin": testAccountURL}, http.StatusUnauthorized},
-		{"the id app's origin on the admin API", s.root + "/api/v1/admin/auth/login", `{"username":"root@example.com","password":"root-password-1"}`,
-			map[string]string{"Content-Type": "application/json", "Origin": testAccountURL}, http.StatusForbidden},
-		{"the admin panel itself", s.root + "/api/v1/admin/auth/login", `{"username":"root@example.com","password":"root-password-1"}`,
+		{"form posting text/plain, sign-in API", s.root + "/api/v1/auth/login", login,
+			map[string]string{"Content-Type": "text/plain", "Origin": testSignInURL}, http.StatusUnsupportedMediaType},
+		{"the sign-in pages themselves", s.root + "/api/v1/auth/login", login,
+			map[string]string{"Content-Type": "application/json", "Origin": testSignInURL}, http.StatusUnauthorized},
+		{"the sign-in pages' origin on the admin API", s.admin + "/api/v1/admin/auth/login", `{"username":"root@example.com","password":"root-password-1"}`,
+			map[string]string{"Content-Type": "application/json", "Origin": testSignInURL}, http.StatusForbidden},
+		{"the admin panel itself", s.admin + "/api/v1/admin/auth/login", `{"username":"root@example.com","password":"root-password-1"}`,
 			map[string]string{"Content-Type": "application/json", "Origin": "http://admin.test"}, http.StatusOK},
 	}
 
@@ -109,7 +109,7 @@ func TestLiveTokenEndpointHasItsOwnRateLimit(t *testing.T) {
 
 	// Spending that budget did not spend the sign-in pages': they count apart.
 	signIn := `{"email":"nobody@example.com","password":"guess-password"}`
-	if status := raw(t, http.MethodPost, s.root+"/api/v1/account/login", signIn, map[string]string{"Content-Type": "application/json"}); status != http.StatusUnauthorized {
+	if status := raw(t, http.MethodPost, s.root+"/api/v1/auth/login", signIn, map[string]string{"Content-Type": "application/json"}); status != http.StatusUnauthorized {
 		t.Errorf("signing in after the token endpoint's limit = %d, want 401", status)
 	}
 }
@@ -124,12 +124,12 @@ func TestLiveSignInIsRateLimited(t *testing.T) {
 	json := map[string]string{"Content-Type": "application/json"}
 
 	for i, email := range []string{"a@example.com", "b@example.com", "c@example.com"} {
-		if status := raw(t, http.MethodPost, s.root+"/api/v1/account/login", body(email), json); status != http.StatusUnauthorized {
+		if status := raw(t, http.MethodPost, s.root+"/api/v1/auth/login", body(email), json); status != http.StatusUnauthorized {
 			t.Fatalf("attempt %d = %d, want 401 inside the limit", i+1, status)
 		}
 	}
 
-	if status := raw(t, http.MethodPost, s.root+"/api/v1/account/login", body("d@example.com"), json); status != http.StatusTooManyRequests {
+	if status := raw(t, http.MethodPost, s.root+"/api/v1/auth/login", body("d@example.com"), json); status != http.StatusTooManyRequests {
 		t.Errorf("fourth attempt = %d, want 429", status)
 	}
 
@@ -148,7 +148,7 @@ func TestLiveProviderCallbacksAreRateLimited(t *testing.T) {
 	s := newLiveServerLimited(t, 1)
 
 	json := map[string]string{"Content-Type": "application/json"}
-	if status := raw(t, http.MethodPost, s.root+"/api/v1/account/login", `{"email":"a@example.com","password":"guess-password"}`, json); status != http.StatusUnauthorized {
+	if status := raw(t, http.MethodPost, s.root+"/api/v1/auth/login", `{"email":"a@example.com","password":"guess-password"}`, json); status != http.StatusUnauthorized {
 		t.Fatalf("the one attempt allowed = %d, want 401", status)
 	}
 

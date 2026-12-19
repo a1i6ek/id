@@ -15,7 +15,11 @@ import (
 // forget what they change.
 const TTL = time.Hour
 
-func (c *Cache) Get(ctx context.Context, group, entry string, dst any) bool {
+// get and set read and write a group's entry at its current generation.
+// Unexported: a value loaded before a concurrent Forget and set after it
+// would land in the new generation, stale; callers use GetAt and SetAt
+// (store.cached), which write back into the generation they read.
+func (c *Cache) get(ctx context.Context, group, entry string, dst any) bool {
 	if c == nil || !c.available() || !c.settle(ctx) {
 		return false
 	}
@@ -43,7 +47,7 @@ func (c *Cache) Get(ctx context.Context, group, entry string, dst any) bool {
 	return json.Unmarshal(raw, dst) == nil
 }
 
-func (c *Cache) Set(ctx context.Context, group, entry string, value any) {
+func (c *Cache) set(ctx context.Context, group, entry string, value any) {
 	if c == nil || !c.available() || !c.settle(ctx) {
 		return
 	}

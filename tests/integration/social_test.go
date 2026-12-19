@@ -189,10 +189,10 @@ func TestLiveSocialSignInLinksAVerifiedAddress(t *testing.T) {
 	b := f.s.browser()
 	landed := f.signInThere(t, b, f.s.root+"/oauth2/social/"+f.slug+"/start")
 
-	if strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Fatalf("the sign-in failed: %s", landed.Query().Get("error_description"))
 	}
-	if !strings.HasPrefix(landed.String(), testAccountURL) {
+	if !strings.HasPrefix(landed.String(), testSignInURL) {
 		t.Errorf("the callback landed on %s, want the account app", landed)
 	}
 
@@ -253,7 +253,7 @@ func TestLiveSocialSignInRefusesAnUnverifiedAddress(t *testing.T) {
 	b := f.s.browser()
 	landed := f.signInThere(t, b, f.s.root+"/oauth2/social/"+f.slug+"/start")
 
-	if !strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if !strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Fatalf("the callback landed on %s, want the error page", landed)
 	}
 	if got := landed.Query().Get("error_description"); !strings.Contains(got, "Sign in to it as you usually do") {
@@ -301,7 +301,7 @@ func TestLiveSocialSignInHonoursLinkingBeingOff(t *testing.T) {
 
 	landed := f.signInThere(t, f.s.browser(), f.s.root+"/oauth2/social/"+f.slug+"/start")
 
-	if !strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if !strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Errorf("the callback landed on %s, want the error page", landed)
 	}
 }
@@ -316,17 +316,17 @@ func TestLiveSocialDisabledProviderIsNotAWayIn(t *testing.T) {
 	b := f.s.browser()
 	landed := b.visit(f.s.root + "/oauth2/social/" + f.slug + "/start")
 
-	if !strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if !strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Errorf("a disabled provider led to %s, want the error page", landed)
 	}
 
 	unknown := b.visit(f.s.root + "/oauth2/social/nobody/start")
-	if !strings.HasPrefix(unknown.String(), testAccountURL+"/error") {
+	if !strings.HasPrefix(unknown.String(), testSignInURL+"/error") {
 		t.Errorf("an unknown provider led to %s, want the error page", unknown)
 	}
 
 	// The sign-in pages are told about neither.
-	res, err := http.Get(f.s.root + "/api/v1/account/social-providers")
+	res, err := http.Get(f.s.root + "/api/v1/auth/social-providers")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -367,18 +367,18 @@ func TestLiveSocialCallbackIsSingleUse(t *testing.T) {
 		"email":   f.email, "password": f.password,
 	}, &result)
 
-	if landed := b.visit(result.RedirectTo); strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if landed := b.visit(result.RedirectTo); strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Fatalf("the first time through failed: %s", landed.Query().Get("error_description"))
 	}
 
 	replayed := b.visit(result.RedirectTo)
-	if !strings.HasPrefix(replayed.String(), testAccountURL+"/error") {
+	if !strings.HasPrefix(replayed.String(), testSignInURL+"/error") {
 		t.Errorf("the same answer was accepted twice: %s", replayed)
 	}
 
 	// A made-up state is refused too.
 	forged := b.visit(f.s.root + "/oauth2/social/" + f.slug + "/callback?code=whatever&state=made-up")
-	if !strings.HasPrefix(forged.String(), testAccountURL+"/error") {
+	if !strings.HasPrefix(forged.String(), testSignInURL+"/error") {
 		t.Errorf("a made-up state was accepted: %s", forged)
 	}
 }
@@ -711,7 +711,7 @@ func TestLiveSocialSignInCreatesAnAccount(t *testing.T) {
 	b, start := provider.register(t, s, super, nil)
 	landed := through(t, b, start)
 
-	if strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Fatalf("the sign-in failed: %s", landed.Query().Get("error_description"))
 	}
 
@@ -771,7 +771,7 @@ func TestLiveSocialSignInWithRegistrationOff(t *testing.T) {
 
 	landed := through(t, b, start)
 
-	if !strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if !strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Fatalf("an account was made anyway: %s", landed)
 	}
 	if got := landed.Query().Get("error_description"); !strings.Contains(got, "new accounts") {
@@ -796,7 +796,7 @@ func TestLiveSocialSignInReadsWhatTheProviderGives(t *testing.T) {
 	})
 	b, start := provider.register(t, s, super, nil)
 
-	if landed := through(t, b, start); strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if landed := through(t, b, start); strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Fatalf("the sign-in failed: %s", landed.Query().Get("error_description"))
 	}
 
@@ -836,7 +836,7 @@ func TestLiveSocialTokenAuthentication(t *testing.T) {
 			})
 			b, start := provider.register(t, s, super, map[string]any{"token_auth": method})
 
-			if landed := through(t, b, start); strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+			if landed := through(t, b, start); strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 				t.Fatalf("the sign-in failed: %s", landed.Query().Get("error_description"))
 			}
 

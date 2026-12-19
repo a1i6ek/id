@@ -159,6 +159,8 @@ type browser struct {
 	t    *testing.T
 	s    *liveServer
 	http *http.Client
+	// my is the account app's token for the browser's session, once asked.
+	my *myGrant
 }
 
 func (s *liveServer) browser() *browser {
@@ -201,24 +203,11 @@ func (b *browser) visit(target string) *url.URL {
 func (b *browser) account(method, path string, body any, out any) int {
 	b.t.Helper()
 
-	encoded, _ := json.Marshal(body)
-	req, err := http.NewRequest(method, b.s.root+"/api/v1/account"+path, bytes.NewReader(encoded))
-	if err != nil {
-		b.t.Fatal(err)
-	}
-	req.Header.Set("Content-Type", "application/json")
-
-	res, err := b.http.Do(req)
-	if err != nil {
-		b.t.Fatal(err)
-	}
-	defer res.Body.Close()
-
+	status, _, raw := b.send(method, path, body, nil)
 	if out != nil {
-		_ = json.NewDecoder(res.Body).Decode(out)
+		_ = json.Unmarshal(raw, out)
 	}
-
-	return res.StatusCode
+	return status
 }
 
 // pkce is a verifier and its S256 challenge.
@@ -257,7 +246,7 @@ func (f *oauthFixture) signInWith(b *browser, challenge string, extra url.Values
 	f.s.t.Helper()
 
 	login := b.visit(f.authorizeURL(challenge, extra))
-	if !strings.HasPrefix(login.String(), testAccountURL+"/login?") {
+	if !strings.HasPrefix(login.String(), testSignInURL+"/login?") {
 		f.s.t.Fatalf("authorize sent the browser to %s, want the sign-in page", login)
 	}
 	handle := login.Query().Get("request")
@@ -554,7 +543,7 @@ func TestLiveOAuthAuthorizationCodeFlow(t *testing.T) {
 	}
 
 	// prompt=login asks again even so.
-	if again := b.visit(f.authorizeURL(challenge, url.Values{"prompt": {"login"}})); !strings.HasPrefix(again.String(), testAccountURL) {
+	if again := b.visit(f.authorizeURL(challenge, url.Values{"prompt": {"login"}})); !strings.HasPrefix(again.String(), testSignInURL) {
 		t.Errorf("prompt=login went to %s, want the sign-in page", again)
 	}
 
@@ -574,7 +563,7 @@ func TestLiveOAuthAuthorizationCodeFlow(t *testing.T) {
 	}
 
 	// A logout naming a URI the application did not register goes nowhere.
-	if bad := b.visit(f.s.root + "/oauth2/logout?" + url.Values{"client_id": {f.clientID}, "post_logout_redirect_uri": {"https://evil.example.com"}}.Encode()); !strings.HasPrefix(bad.String(), testAccountURL+"/error") {
+	if bad := b.visit(f.s.root + "/oauth2/logout?" + url.Values{"client_id": {f.clientID}, "post_logout_redirect_uri": {"https://evil.example.com"}}.Encode()); !strings.HasPrefix(bad.String(), testSignInURL+"/error") {
 		t.Errorf("unregistered post-logout URI went to %s", bad)
 	}
 }
@@ -699,7 +688,7 @@ func TestLiveOAuthLogoutLeavesOtherPeoplesSessionsAlone(t *testing.T) {
 
 	// A hint this server never signed is refused, and the reader stays in.
 	refused := b.visit(f.s.root + "/oauth2/logout?" + url.Values{"id_token_hint": {"not.a.token"}}.Encode())
-	if !strings.HasPrefix(refused.String(), testAccountURL+"/error") {
+	if !strings.HasPrefix(refused.String(), testSignInURL+"/error") {
 		t.Errorf("a made-up hint led to %s, want the error page", refused)
 	}
 	if !signedIn() {
@@ -763,9 +752,9 @@ func TestLiveALogoutHintNamesWhoIsSignedOut(t *testing.T) {
 		want      string // where the browser lands
 		signedOut bool
 	}{
-		{name: "somebody else, no ID token", hint: "grace@example.com", want: testAccountURL + "/logged-out?", signedOut: false},
+		{name: "somebody else, no ID token", hint: "grace@example.com", want: testSignInURL + "/logged-out?", signedOut: false},
 		{name: "somebody else, with an ID token", hint: "grace@example.com", withToken: true, want: shopLoggedIn, signedOut: false},
-		{name: "the reader, by email in another case, no ID token", hint: "ADA@example.com", want: testAccountURL + "/logout?", signedOut: false},
+		{name: "the reader, by email in another case, no ID token", hint: "ADA@example.com", want: testSignInURL + "/logout?", signedOut: false},
 		{name: "the reader, with an ID token", hint: adaEmail, withToken: true, want: shopLoggedIn, signedOut: true},
 	}
 	for _, tt := range tests {
@@ -787,7 +776,7 @@ func TestLiveALogoutHintNamesWhoIsSignedOut(t *testing.T) {
 			if !strings.HasPrefix(landed.String(), tt.want) {
 				t.Errorf("landed on %s, want %s…", landed, tt.want)
 			}
-			if strings.HasPrefix(landed.String(), testAccountURL) && landed.Query().Get("ui_locales") != "de en" {
+			if strings.HasPrefix(landed.String(), testSignInURL) && landed.Query().Get("ui_locales") != "de en" {
 				t.Errorf("the page was not given ui_locales: %s", landed)
 			}
 			if signedIn := b.account(http.MethodGet, "/me", nil, nil) == http.StatusOK; signedIn == tt.signedOut {
@@ -796,7 +785,7 @@ func TestLiveALogoutHintNamesWhoIsSignedOut(t *testing.T) {
 
 			// Confirmed, the reader goes on to the signed-out page in the
 			// same languages.
-			if strings.HasPrefix(landed.String(), testAccountURL+"/logout?") {
+			if strings.HasPrefix(landed.String(), testSignInURL+"/logout?") {
 				var answer struct {
 					Location string `json:"location"`
 				}
@@ -833,7 +822,7 @@ func TestLiveOAuthLogoutWithoutAHintAsksFirst(t *testing.T) {
 		"a link":        b.visit(f.s.root + "/oauth2/logout?" + logout.Encode()),
 		"a posted form": b.post(t, f.s.root+"/oauth2/logout", logout).landed,
 	} {
-		if !strings.HasPrefix(landed.String(), testAccountURL+"/logout?") {
+		if !strings.HasPrefix(landed.String(), testSignInURL+"/logout?") {
 			t.Errorf("%s led to %s, want the confirmation page", name, landed)
 		}
 		for key, want := range logout {
@@ -854,7 +843,7 @@ func TestLiveOAuthLogoutWithoutAHintAsksFirst(t *testing.T) {
 	b.account(http.MethodPost, "/logout", map[string]string{
 		"client_id": f.clientID, "post_logout_redirect_uri": "https://evil.example.com",
 	}, &answer)
-	if !strings.HasPrefix(answer.Location, testAccountURL+"/error") {
+	if !strings.HasPrefix(answer.Location, testSignInURL+"/error") {
 		t.Errorf("an unregistered address confirmed led to %s", answer.Location)
 	}
 	if !signedIn() {
@@ -886,7 +875,7 @@ func TestLiveOAuthRefusesUntrustedRequests(t *testing.T) {
 
 	// A redirect URI the application did not register never gets the error.
 	evil := b.visit(f.authorizeURL(challenge, url.Values{"redirect_uri": {"https://evil.example.com/callback"}}))
-	if !strings.HasPrefix(evil.String(), testAccountURL+"/error?") {
+	if !strings.HasPrefix(evil.String(), testSignInURL+"/error?") {
 		t.Errorf("unregistered redirect_uri went to %s", evil)
 	}
 
@@ -938,7 +927,7 @@ func TestLiveOAuthRefusesUntrustedRequests(t *testing.T) {
 
 	// A body far larger than anything this server takes is refused outright,
 	// rather than read into memory first.
-	huge, err := http.NewRequest(http.MethodPost, f.s.root+"/api/v1/account/login", strings.NewReader(strings.Repeat("a", 2<<20)))
+	huge, err := http.NewRequest(http.MethodPost, f.s.root+"/api/v1/auth/login", strings.NewReader(strings.Repeat("a", 2<<20)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1092,7 +1081,7 @@ func TestLiveAccountSignsInWithAnAwkwardUserAgent(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	req, err := http.NewRequest(http.MethodPost, f.s.root+"/api/v1/account/login", bytes.NewReader(body))
+	req, err := http.NewRequest(http.MethodPost, f.s.root+"/api/v1/auth/login", bytes.NewReader(body))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1363,6 +1352,12 @@ func TestLiveAccountManagement(t *testing.T) {
 	if status := laptop.account(http.MethodPost, "/password", map[string]string{"current_password": adaPassword, "new_password": "ada-changed-password"}, nil); status != http.StatusOK {
 		t.Fatalf("change password = %d", status)
 	}
+	// Every token ends with the password, the account app's too; the
+	// laptop's session goes on, so the app signs in again without a page.
+	if status := laptop.account(http.MethodGet, "/me", nil, nil); status != http.StatusUnauthorized {
+		t.Errorf("the account app's token after changing the password = %d, want 401", status)
+	}
+	laptop.my = nil
 	if status := laptop.account(http.MethodGet, "/me", nil, nil); status != http.StatusOK {
 		t.Errorf("the laptop after changing the password = %d, want still signed in", status)
 	}
@@ -1517,8 +1512,8 @@ func TestLiveTheSignInPageShowsTheRequest(t *testing.T) {
 		login := b.visit(f.authorizeURL(challenge, url.Values{"scope": {"openid  profile email"}}))
 
 		wantOrder := "response_type=code&client_id="
-		if !strings.HasPrefix(login.String(), testAccountURL+"/login?"+wantOrder) {
-			t.Fatalf("the sign-in page is %s, want %s/login?%s…", login, testAccountURL, wantOrder)
+		if !strings.HasPrefix(login.String(), testSignInURL+"/login?"+wantOrder) {
+			t.Fatalf("the sign-in page is %s, want %s/login?%s…", login, testSignInURL, wantOrder)
 		}
 
 		query := login.Query()

@@ -16,10 +16,11 @@ import (
 // brands are the apps' brand files, and the cookies each one names that the
 // server reads back: the admin panel's session, the sign-in pages' user
 // session (under both names, plain http's and https's __Host- one) and
-// language.
+// language. The account app's cookies are its own: the server reads none.
 var brands = map[string][]string{
 	"web/admin/src/lib/brand.ts": {AdminSessionCookie, HostPrefix + AdminSessionCookie},
-	"web/id/src/lib/brand.ts":    {UserSessionCookie, HostPrefix + UserSessionCookie, LanguageCookie},
+	"web/auth/src/lib/brand.ts":  {UserSessionCookie, HostPrefix + UserSessionCookie, LanguageCookie},
+	"web/my/src/lib/brand.ts":    {},
 }
 
 // The slug becomes cookie, Redis, URN, Postgres and environment names.
@@ -61,8 +62,8 @@ func TestTheAppsBuildTheSameNames(t *testing.T) {
 // that draws it inline.
 var logoApps = map[string]string{
 	"web/admin": "src/lib/components/ui/BrandLogo.svelte",
-	"web/id":    "src/lib/components/layout/BrandLogo.svelte",
-	"web/docs":  "src/lib/components/BrandLogo.svelte",
+	"web/auth":  "src/lib/components/layout/BrandLogo.svelte",
+	"web/my":    "src/lib/components/layout/BrandLogo.svelte",
 }
 
 // Every app ships the same logo and favicon, and draws the logo from its own

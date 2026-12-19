@@ -1,22 +1,24 @@
 # Deploying ID on a server
 
-One Linux machine. Docker runs the API and the two apps
+One Linux machine. Docker runs the API and the three apps
 (`docker-compose.yml`); Postgres, Redis, nginx and Prometheus are the
 server's own, installed and run however you like.
 
 ```
-internet ─▶ nginx (TLS) ─▶ 127.0.0.1:3000  id-app    ─┐
-                       └─▶ 127.0.0.1:3001  admin-app ─┴▶ id-server:8080
-                                                              │
-          Postgres, Redis on the host (host.docker.internal) ◀┘
+internet ─▶ nginx (TLS) ─▶ 127.0.0.1:3000  auth-app  ─▶ id-server:8080 (auth) ─┐
+                       ├─▶ 127.0.0.1:3002  my-app    ─▶ id-server:8081 (my)   ├─┐
+                       └─▶ 127.0.0.1:3001  admin-app ─▶ id-server:8082 (admin)┘ │
+                                                                                  │
+          Postgres, Redis on the host (host.docker.internal) ◀────────────────────┘
           Prometheus scrapes 127.0.0.1:9464
 ```
 
-- **A network of their own.** The three containers share the `id` network
+- **A network of their own.** The four containers share the `id` network
   (172.30.0.0/24). The apps and the metrics are published on the host's
   loopback alone, so `docker ps` lists them; nginx reaches the apps there.
-- **The API is published nowhere.** Port 8080 carries the admin API and must
-  never be reachable from outside (ADR 0016): only the two apps reach it,
+- **The API is published nowhere.** Each API has its own port (ADR 0030):
+  8080 the provider and the sign-in pages' API, 8081 the My API, 8082 the
+  admin API. None may be reachable from outside: only each one's app reaches it,
   over the network. The compose file fixes it whatever `.env.prod` says.
 - **The API believes only the apps** about who is calling
   (`ID_TRUSTED_PROXIES`, fixed to their two addresses), and the apps believe
@@ -32,8 +34,9 @@ internet ─▶ nginx (TLS) ─▶ 127.0.0.1:3000  id-app    ─┐
 - Docker Engine with the Compose plugin, and git.
 - PostgreSQL 14+ and, optionally, Redis 6.2+, both reachable from the
   containers (below).
-- nginx, with certificates for two names: the sign-in pages (the issuer,
-  such as `id.example.com`) and the panel (`admin.example.com`).
+- nginx, with certificates for three names: the sign-in pages (the issuer,
+  such as `auth.example.com`), the account (`my.example.com`) and the panel
+  (`admin.example.com`).
 - A firewall that lets in 22, 80 and 443 only:
   `sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable`
   (behind Cloudflare, 80 and 443 from its ranges alone: below).
@@ -95,8 +98,10 @@ every address is on the machine itself.
 
 | Setting                                 | To                                                                                             |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `ID_ISSUER`                             | `https://id.example.com`                                                                       |
+| `ID_ISSUER`                             | `https://auth.example.com` — the one address integrations name                                 |
+| `ID_MY_URL`                             | `https://my.example.com`                                                                       |
 | `ID_ADMIN_URL`                          | `https://admin.example.com`                                                                    |
+| `ID_MY_CLIENT_SECRET`, `MY_SESSION_KEY` | `openssl rand -base64 32` each: the account app's client secret, and its session cookie's key  |
 | `ID_SECRET_KEY`                         | `openssl rand -base64 32` — back it up, keep it forever                                        |
 | `ID_DB_DSN`, `ID_DB_MIGRATE_DSN`        | as above                                                                                       |
 | `ID_REDIS_HOST`, `ID_REDIS_PASSWORD`    | your Redis, or an empty host for none                                                          |
@@ -105,7 +110,7 @@ every address is on the machine itself.
 
 `ID_SECRET_KEY` unlocks the signing keys and every sealed secret: without
 it every token and session is lost. The addresses are built into the apps,
-so after changing `ID_ISSUER` or `ID_ADMIN_URL` rebuild
+so after changing `ID_ISSUER`, `ID_MY_URL` or `ID_ADMIN_URL` rebuild
 (`docker compose up -d --build`).
 
 Then open `https://admin.example.com/new-super-admin` and make the first
@@ -127,9 +132,9 @@ the activity log and the rate limit know the caller. Never set
 server {
     listen 443 ssl;
     http2 on;
-    server_name id.example.com;            # admin.example.com: port 3001
-    ssl_certificate     /etc/letsencrypt/live/id.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/id.example.com/privkey.pem;
+    server_name auth.example.com;          # my.example.com: 3002, admin.example.com: 3001
+    ssl_certificate     /etc/letsencrypt/live/auth.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/auth.example.com/privkey.pem;
     client_max_body_size 1m;
 
     location / {
@@ -141,7 +146,7 @@ server {
 }
 ```
 
-WhatsApp's webhook is `https://id.example.com/webhooks/whatsapp`; its verify
+WhatsApp's webhook is `https://auth.example.com/webhooks/whatsapp`; its verify
 token and app secret are on the admin panel's Phone page.
 
 An app opened at `127.0.0.1:3000` directly, past nginx, answers 500: no
@@ -191,7 +196,7 @@ while the apps are built for https.
   `/.well-known/*`, `/api/*` and `/webhooks/whatsapp`, or Bot Fight Mode off.
 - No Cache Everything rule: pages are `no-store`, which Cloudflare respects.
 
-Both names proxied (orange cloud). Universal SSL covers one level only, so
+Every name proxied (orange cloud). Universal SSL covers one level only, so
 name the panel `admin-id.example.com`, not `admin.id.example.com`.
 Cloudflare Access in front of the panel's name keeps its sign-in page to
 your team.
@@ -203,6 +208,22 @@ git pull
 make db-backup               # first, always
 make docker-up               # rebuilds what changed, migrates the database on start
 ```
+
+### From a version with one port and `web/id`
+
+- **Three listeners** (ADR 0030): `ID_ADDR` is replaced by `ID_AUTH_ADDR`
+  (8080), `ID_MY_ADDR` (8081) and `ID_ADMIN_ADDR` (8082); the server warns
+  while `ID_ADDR` is set. A proxy or firewall rule naming 8080 for the
+  admin API now names 8082.
+- **The account moved** to its own site (ADR 0031): `ID_ACCOUNT_URL` is gone;
+  set `ID_MY_URL`, `ID_MY_CLIENT_SECRET` and `MY_SESSION_KEY`, add an nginx
+  block for it (port 3002) and a certificate. The sign-in pages' image is
+  `auth-app` (was `id-app`).
+- **The Account API is the My API:** `urn:<slug>:my-api`, scopes `my.read`
+  and `my.write`, under `/api/v1/my` with a bearer token only. The database
+  is renamed on start (changelog 2).
+- **One sign-in field** (ADR 0032): an app calling `/api/v1/native/email` or
+  `/api/v1/native/phone` moves to `/api/v1/native/login/start`.
 
 ### From Auth: `compose.yaml` and `AUTH_` settings
 
@@ -220,7 +241,7 @@ pg_restore -d "postgres://id:…@localhost:5432/id" --no-owner --no-acl auth.dum
 Then write `.env.prod` from `compose.env`. Every setting is renamed from `AUTH_`
 to `ID_` (`sed 's/^AUTH_/ID_/'`); `PUBLIC_URL` is `ID_ISSUER` and
 `ADMIN_URL` is `ID_ADMIN_URL`. Keep the secret key exactly. Point nginx at
-3000 and 3001, with `X-Real-IP`.
+3000, 3001 and 3002, with `X-Real-IP`.
 
 What the rename changes for those already using it:
 
@@ -299,10 +320,16 @@ Restoring is in the comment at the top of `scripts/db-backup.sh`.
 
 ## Checking it
 
+Before deploying a change, `make stack-test` builds the images and runs
+them on this machine as the server will, with a throwaway configuration and
+database (never `.env.prod`), checking that each site reaches its own API and
+that an administrator's session works end to end. CI runs it on every pull
+request.
+
 ```sh
 make docker-ps                         # every container healthy, with its address
 make docker-logs service=id-server           # the API's log
-curl -sI https://id.example.com/.well-known/openid-configuration   # 200, with HSTS
+curl -sI https://auth.example.com/.well-known/openid-configuration   # 200, with HSTS
 ```
 
 Prometheus scrapes `127.0.0.1:9464/metrics` (`ID_METRICS_ADDR`), on this

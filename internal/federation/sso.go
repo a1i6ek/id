@@ -308,7 +308,7 @@ func (s *Service) takeSSOLogin(ctx context.Context, slug, state, binding string)
 
 func (s *Service) SSOErrorPage(err error) string {
 	if errors.Is(err, authreq.ErrAccountBlocked) {
-		return s.accountURL + authreq.PageBlocked
+		return s.signInURL + authreq.PageBlocked
 	}
 
 	reason := ErrSSOUpstream
@@ -326,7 +326,7 @@ func (s *Service) SSOErrorPage(err error) string {
 		description = reason.Code
 	}
 
-	return authreq.WithQuery(s.accountURL+authreq.PageError, url.Values{
+	return authreq.WithQuery(s.signInURL+authreq.PageError, url.Values{
 		"error":             {ssoErrorCode},
 		"reason":            {reason.Code},
 		"error_description": {description},

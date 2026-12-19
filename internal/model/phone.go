@@ -84,7 +84,9 @@ type PhoneCode struct {
 
 	CodeHash string `gorm:"size:64;not null"`
 
-	Phone string `gorm:"size:20;not null"`
+	// Indexed with SentAt: every start asks for this number's codes sent
+	// within the resend wait.
+	Phone string `gorm:"size:20;not null;index:idx_phone_codes_phone,priority:1"`
 
 	Channel PhoneChannel `gorm:"type:varchar(16);not null;check:chk_phone_codes_channel,channel IN ('telegram','whatsapp')"`
 
@@ -94,7 +96,7 @@ type PhoneCode struct {
 	// compared.
 	Attempts int `gorm:"not null"`
 
-	SentAt time.Time `gorm:"not null"`
+	SentAt time.Time `gorm:"not null;index:idx_phone_codes_phone,priority:2"`
 
 	ExpiresAt time.Time `gorm:"not null;index"`
 	UsedAt    *time.Time

@@ -32,7 +32,7 @@ func (b *browser) signInFrom(address, email, password string) (int, string) {
 	b.t.Helper()
 
 	body, _ := json.Marshal(map[string]string{"email": email, "password": password})
-	req, err := http.NewRequest(http.MethodPost, b.s.root+"/api/v1/account/login", bytes.NewReader(body))
+	req, err := http.NewRequest(http.MethodPost, b.s.root+"/api/v1/auth/login", bytes.NewReader(body))
 	if err != nil {
 		b.t.Fatal(err)
 	}

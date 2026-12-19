@@ -1,0 +1,8 @@
+*
+!i18n
+!web/auth
+web/auth/node_modules
+web/auth/build
+web/auth/.svelte-kit
+web/auth/.env
+web/auth/.env.*

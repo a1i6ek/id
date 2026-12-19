@@ -36,8 +36,9 @@ type App struct {
 	shared   *cache.Redis
 	store    *store.Store
 	provider *services.Provider
-	server   *http.Server
-	metrics  *http.Server
+	// servers are the three APIs' listeners (ADR 0030): auth, my, admin.
+	servers []*http.Server
+	metrics *http.Server
 }
 
 // New connects to the database and Redis, makes sure the rows a fresh
@@ -130,11 +131,15 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 		return nil, err
 	}
 
-	handler, err := api.New(cfg, a.store, sealer, log, a.provider, a.shared)
+	sites, err := api.New(cfg, a.store, sealer, log, a.provider, a.shared)
 	if err != nil {
 		return nil, err
 	}
-	a.server = newServer(cfg.Addr, handler)
+	a.servers = []*http.Server{
+		newServer(cfg.AuthAddr, sites.Auth),
+		newServer(cfg.MyAddr, sites.My),
+		newServer(cfg.AdminAddr, sites.Admin),
+	}
 	a.metrics = newMetricsServer(cfg.MetricsAddr)
 
 	return a, nil
@@ -160,7 +165,7 @@ func seed(ctx context.Context, log *slog.Logger, cfg config.Config, st *store.St
 	if err := st.EnsureOTPSettings(ctx); err != nil {
 		return err
 	}
-	return st.EnsureSystemAPIs(ctx)
+	return st.EnsureSystemAPIs(ctx, store.MyApplication{URL: cfg.MyURL, Secret: cfg.MyClientSecret})
 }
 
 // seedOrganization gives the organisation the details configured
@@ -325,21 +330,21 @@ func (a *App) Run(ctx context.Context) error {
 			}
 		})
 	}
-	return runInOrder(ctx, a.log, a.server, workers, a.close)
+	return runInOrder(ctx, a.log, a.servers, workers, a.close)
 }
 
-// runInOrder runs the server and workers, and stops them in order, each
-// within shutdownGrace: the server, so no request starts anything new; the
+// runInOrder runs the servers and workers, and stops them in order, each
+// within shutdownGrace: the servers, so no request starts anything new; the
 // workers, the back-channel sender among them, which finishes its posts
 // under way; and last closeAll, the database and Redis they all used.
-func runInOrder(ctx context.Context, log *slog.Logger, server *http.Server, workers []func(context.Context), closeAll func()) error {
+func runInOrder(ctx context.Context, log *slog.Logger, servers []*http.Server, workers []func(context.Context), closeAll func()) error {
 	working, stopWorkers := context.WithCancel(context.Background())
 	var running sync.WaitGroup
 	for _, work := range workers {
 		running.Go(func() { work(working) })
 	}
 
-	err := serve(ctx, log, server)
+	err := serve(ctx, log, servers...)
 
 	stopWorkers()
 	stopped, cancel := context.WithTimeout(context.Background(), shutdownGrace)

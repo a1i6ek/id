@@ -269,12 +269,12 @@ func TestLiveReplicasShareTheRateLimit(t *testing.T) {
 	json := map[string]string{"Content-Type": "application/json"}
 
 	for i := range 3 {
-		if status := raw(t, http.MethodPost, nodes[i%2].root+"/api/v1/account/login", body, json); status != http.StatusUnauthorized {
+		if status := raw(t, http.MethodPost, nodes[i%2].root+"/api/v1/auth/login", body, json); status != http.StatusUnauthorized {
 			t.Fatalf("attempt %d = %d, want 401 inside the limit", i+1, status)
 		}
 	}
 	for i, node := range nodes {
-		if status := raw(t, http.MethodPost, node.root+"/api/v1/account/login", body, json); status != http.StatusTooManyRequests {
+		if status := raw(t, http.MethodPost, node.root+"/api/v1/auth/login", body, json); status != http.StatusTooManyRequests {
 			t.Errorf("instance %d past the shared limit = %d, want 429", i+1, status)
 		}
 	}

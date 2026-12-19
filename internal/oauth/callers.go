@@ -52,21 +52,29 @@ func (s *Service) AdminCaller(ctx context.Context, token string) (*AdminCaller, 
 	return &AdminCaller{Application: app, Permissions: permissions}, nil
 }
 
-type AccountCaller struct {
+// MyCaller is who calls the My API: the person, and the application acting
+// for them with the scopes it may use there.
+type MyCaller struct {
 	Session  *signin.Session
 	ClientID string
 	Scopes   []string
 }
 
-func (s *Service) AccountCaller(ctx context.Context, token string) (*AccountCaller, error) {
-	claims, app, err := s.caller(ctx, token, brand.AccountAPIIdentifier)
+// MyCaller checks a token presented to the My API (the account API). It must
+// be for a user, from an application allowed the My API. The account app's
+// own tokens (model.MyClientID) act as the person in their browser, so they
+// are held to the session that signed in: one that has ended, or is someone
+// else's, refuses them at once. Another application's token is the person
+// only through that application: never the browser (Session.InBrowser).
+func (s *Service) MyCaller(ctx context.Context, token string) (*MyCaller, error) {
+	claims, app, err := s.caller(ctx, token, brand.MyAPIIdentifier)
 	if err != nil {
 		return nil, err
 	}
 
 	// Access and scopes are rechecked on every call, so revoking them applies
 	// at once.
-	audience, err := s.store.AudienceFor(ctx, app.ID, brand.AccountAPIIdentifier)
+	audience, err := s.store.AudienceFor(ctx, app.ID, brand.MyAPIIdentifier)
 	if err != nil {
 		return nil, err
 	}
@@ -92,14 +100,45 @@ func (s *Service) AccountCaller(ctx context.Context, token string) (*AccountCall
 		return nil, ErrTokenRefused
 	}
 
+	current := &signin.Session{User: user}
+	if app.ClientID == model.MyClientID {
+		record, err := s.liveSession(ctx, claims.Session, user.ID)
+		if err != nil {
+			return nil, err
+		}
+		current.Record = *record
+	}
+
 	scopes := []string{}
 	for scope := range strings.FieldsSeq(claims.Scope) {
-		if (scope == model.ScopeAccountRead || scope == model.ScopeAccountWrite) && slices.Contains(audience.Allowed, scope) {
+		if (scope == model.ScopeMyRead || scope == model.ScopeMyWrite) && slices.Contains(audience.Allowed, scope) {
 			scopes = append(scopes, scope)
 		}
 	}
 
-	return &AccountCaller{Session: &signin.Session{User: user}, ClientID: claims.ClientID, Scopes: scopes}, nil
+	return &MyCaller{Session: current, ClientID: claims.ClientID, Scopes: scopes}, nil
+}
+
+// liveSession is the session a token names (sid), read from the database
+// like every session: it must still be going, and the token's user's.
+func (s *Service) liveSession(ctx context.Context, sid string, user uuid.UUID) (*model.UserSession, error) {
+	id, err := uuid.Parse(sid)
+	if err != nil {
+		return nil, ErrTokenRefused
+	}
+
+	record, err := s.store.UserSession(ctx, id)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, ErrTokenRefused
+	}
+	if err != nil {
+		return nil, err
+	}
+	if record.UserID != user || !record.Active(s.now()) {
+		return nil, ErrTokenRefused
+	}
+
+	return record, nil
 }
 
 func (s *Service) caller(ctx context.Context, token string, audience string) (*accessClaims, *model.Application, error) {

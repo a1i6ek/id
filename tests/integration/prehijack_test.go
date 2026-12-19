@@ -239,7 +239,7 @@ func TestLiveSocialSignInLeavesAnUnverifiedAddressOffTheAccount(t *testing.T) {
 	b, start := provider.register(t, s, super, nil)
 
 	landed := through(t, b, start)
-	if strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Fatalf("the sign-in failed: %s", landed.Query().Get("error_description"))
 	}
 
@@ -277,7 +277,7 @@ func TestLiveAStrangersSocialLinkDiesWithTheOwnersReset(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if landed := through(t, b, start); strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if landed := through(t, b, start); strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Fatalf("the planted link did not sign in before the reset, so it proves nothing: %s", landed)
 	}
 
@@ -290,7 +290,7 @@ func TestLiveAStrangersSocialLinkDiesWithTheOwnersReset(t *testing.T) {
 	}
 
 	again := f.s.browser()
-	if landed := through(t, again, start); !strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if landed := through(t, again, start); !strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Fatalf("the stranger's social sign-in after the owner's reset landed at %s, want refused", landed)
 	}
 	if status := again.account(http.MethodGet, "/me", nil, nil); status == http.StatusOK {
@@ -305,7 +305,7 @@ func (m *mailbox) waitFor(t *testing.T, to, page string) mail.Message {
 	for deadline := time.Now().Add(3 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
 		m.mu.Lock()
 		for _, msg := range m.messages {
-			if strings.EqualFold(msg.To, to) && strings.Contains(msg.Body, testAccountURL+page) {
+			if strings.EqualFold(msg.To, to) && strings.Contains(msg.Body, testSignInURL+page) {
 				m.mu.Unlock()
 				return msg
 			}

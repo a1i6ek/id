@@ -25,18 +25,33 @@ type Config struct {
 	// it never reaches a server.
 	Mode Mode
 
-	// Addr is the server's one listener, for the provider, the account API
-	// and the admin API. Only the apps' servers should reach it: keep it on an
-	// internal interface (ADR 0016).
-	Addr string
+	// AuthAddr, MyAddr and AdminAddr are the three APIs' listeners (ADR
+	// 0030): the provider and the sign-in pages' API, the account API that
+	// my.<domain> calls, and the admin API. Each is reached only by its own
+	// app's server: keep them on an internal interface.
+	AuthAddr  string
+	MyAddr    string
+	AdminAddr string
 
 	// MetricsAddr serves Prometheus's /metrics, apart from the API; empty
 	// serves none. Only the scraper should reach it.
 	MetricsAddr string
 
+	// Issuer names the tokens and is where the provider's endpoints are.
 	Issuer string
 
-	AccountURL string
+	// SignInURL is where the provider sends browsers to sign in: the auth
+	// app, always the issuer's site.
+	SignInURL string
+
+	// MyURL is the account app (my.<domain>): the built-in my application's
+	// redirects, and the only origin the account API takes changes from.
+	MyURL string
+
+	// MyClientSecret is the built-in my application's secret, which the my
+	// app's server signs in with; empty leaves the account app unable to sign
+	// anybody in.
+	MyClientSecret string
 
 	// PasskeyRPID is the WebAuthn relying party ID users' passkeys are bound
 	// to (ID_PASSKEY_RP_ID): the sign-in pages' host, or a parent domain of
@@ -291,7 +306,9 @@ func Load() (Config, error) {
 	// The listener serves the admin API too, so it stays on loopback unless
 	// an installation says otherwise; the container image overrides it.
 	v.SetDefault(modeSetting, string(Production))
-	v.SetDefault(env("ADDR"), "127.0.0.1:8080")
+	v.SetDefault(env("AUTH_ADDR"), "127.0.0.1:8080")
+	v.SetDefault(env("MY_ADDR"), "127.0.0.1:8081")
+	v.SetDefault(env("ADMIN_ADDR"), "127.0.0.1:8082")
 	v.SetDefault(env("TRUSTED_PROXIES"), "")
 	v.SetDefault(env("RATE_LIMIT"), 20)
 	v.SetDefault(env("LOG_LEVEL"), "info")
@@ -299,7 +316,7 @@ func Load() (Config, error) {
 	v.SetDefault(env("KEY_ROTATION_DAYS"), 90)
 	v.SetDefault(env("AUDIT_RETENTION_DAYS"), 365)
 	v.SetDefault(env("ISSUER"), "http://localhost:8080")
-	v.SetDefault(env("ADMIN_URL"), "http://localhost:8081")
+	v.SetDefault(env("ADMIN_URL"), "http://localhost:5175")
 	v.SetDefault(env("SMTP_PORT"), 587)
 	v.SetDefault(env("SMTP_FROM"), "no-reply@localhost")
 	v.SetDefault(env("WHATSAPP_TEMPLATE_LANGUAGE"), "en")
@@ -316,21 +333,28 @@ func Load() (Config, error) {
 	v.SetDefault(env("REDIS_PREFIX"), brand.RedisPrefix)
 
 	issuer := strings.TrimRight(v.GetString(env("ISSUER")), "/")
-	accountURL := strings.TrimRight(v.GetString(env("ACCOUNT_URL")), "/")
-	if accountURL == "" {
-		accountURL = issuer
-	}
+	// The sign-in pages are the issuer's own site: its session cookie is
+	// what /oauth2/authorize reads, so they can be nowhere else (ADR 0031).
+	signInURL := issuer
 	adminURL := strings.TrimRight(v.GetString(env("ADMIN_URL")), "/")
+	myURL := strings.TrimRight(v.GetString(env("MY_URL")), "/")
+	if myURL == "" {
+		myURL = defaultMyURL(issuer)
+	}
 
 	cfg := Config{
 		Mode:                  Mode(strings.ToLower(strings.TrimSpace(v.GetString(modeSetting)))),
-		Addr:                  v.GetString(env("ADDR")),
+		AuthAddr:              strings.TrimSpace(v.GetString(env("AUTH_ADDR"))),
+		MyAddr:                strings.TrimSpace(v.GetString(env("MY_ADDR"))),
+		AdminAddr:             strings.TrimSpace(v.GetString(env("ADMIN_ADDR"))),
 		MetricsAddr:           strings.TrimSpace(v.GetString(env("METRICS_ADDR"))),
 		Issuer:                issuer,
-		AccountURL:            accountURL,
+		SignInURL:             signInURL,
+		MyURL:                 myURL,
+		MyClientSecret:        v.GetString(env("MY_CLIENT_SECRET")),
 		PasskeyRPID:           strings.ToLower(strings.TrimSpace(v.GetString(env("PASSKEY_RP_ID")))),
 		AdminURL:              adminURL,
-		SecureUserCookies:     strings.HasPrefix(accountURL, "https://"),
+		SecureUserCookies:     strings.HasPrefix(signInURL, "https://"),
 		SecureAdminCookies:    strings.HasPrefix(adminURL, "https://"),
 		AdminMFARequired:      v.GetString(env("ADMIN_MFA")) == "required",
 		KeyRotation:           time.Duration(v.GetInt(env("KEY_ROTATION_DAYS"))) * 24 * time.Hour,
@@ -395,7 +419,7 @@ func Load() (Config, error) {
 		// from an https site is one anybody on the path can read.
 		if !secure && (cfg.SecureUserCookies || cfg.SecureAdminCookies) {
 			return Config{}, fmt.Errorf("%s=false cannot be used while %s or %s is https: it only turns Secure on, never off",
-				env("SECURE_COOKIES"), env("ACCOUNT_URL"), env("ADMIN_URL"))
+				env("SECURE_COOKIES"), env("ISSUER"), env("ADMIN_URL"))
 		}
 		cfg.SecureUserCookies = secure
 		cfg.SecureAdminCookies = secure
@@ -419,15 +443,16 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("%s must be at least %d characters; make one with: openssl rand -base64 32", env("SECRET_KEY"), minSecretKeyLength)
 	}
 
-	// In this order, so the account URL, which is the issuer's unless set,
-	// is not blamed for the issuer.
 	urls := []struct{ name, value string }{
 		{env("ISSUER"), cfg.Issuer},
-		{env("ACCOUNT_URL"), cfg.AccountURL},
+		{env("MY_URL"), cfg.MyURL},
 		{env("ADMIN_URL"), cfg.AdminURL},
 	}
 	for _, setting := range urls {
 		name, value := setting.name, setting.value
+		if value == "" && name == env("MY_URL") {
+			continue
+		}
 		parsed, err := url.Parse(value)
 		if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
 			return Config{}, fmt.Errorf("%s must be an http or https URL, got %q", name, value)
@@ -447,12 +472,19 @@ func Load() (Config, error) {
 	// person signing in is the one at the keyboard.
 	if cfg.Development() {
 		for _, setting := range urls {
+			if setting.value == "" {
+				continue
+			}
 			parsed, _ := url.Parse(setting.value)
 			if !loopback(parsed.Hostname()) {
 				return Config{}, fmt.Errorf("%s=%s signs in with fixed codes, so it runs only on this machine, but %s is %q",
 					modeSetting, Development, setting.name, setting.value)
 			}
 		}
+	}
+
+	if cfg.MyURL == "" {
+		return Config{}, errors.New(env("MY_URL") + " is not set: the account app's address, such as https://my.example.com")
 	}
 
 	if err := cfg.checkPasskeyRPID(); err != nil {
@@ -490,13 +522,25 @@ func Load() (Config, error) {
 		}
 	}
 
-	if cfg.Addr == "" {
-		return Config{}, errors.New(env("ADDR") + " must not be empty")
+	if err := cfg.checkListeners(); err != nil {
+		return Config{}, err
 	}
 
-	// Someone who still sets it may think the admin API is kept apart by it.
-	if v.GetString(env("ADMIN_ADDR")) != "" {
-		cfg.Ignored = append(cfg.Ignored, env("ADMIN_ADDR")+": the admin API is served on "+env("ADDR"))
+	// The single listener and the account URL before ADR 0030: someone who
+	// still sets them may think they decide something.
+	for _, old := range []struct{ name, now string }{
+		{env("ACCOUNT_URL"), env("ISSUER") + " (the sign-in pages) and " + env("MY_URL") + " (the account)"},
+		{env("SIGNIN_URL"), env("ISSUER") + ": the sign-in pages are the issuer's site"},
+		{env("ADDR"), env("AUTH_ADDR") + ", " + env("MY_ADDR") + " and " + env("ADMIN_ADDR")},
+	} {
+		if v.GetString(old.name) != "" {
+			cfg.Ignored = append(cfg.Ignored, old.name+": replaced by "+old.now)
+		}
+	}
+
+	// The my app proves itself with this secret: a short one can be guessed.
+	if cfg.MyClientSecret != "" && len(cfg.MyClientSecret) < minSecretKeyLength {
+		return Config{}, fmt.Errorf("%s must be at least %d characters; make one with: openssl rand -base64 32", env("MY_CLIENT_SECRET"), minSecretKeyLength)
 	}
 
 	if mode := v.GetString(env("ADMIN_MFA")); mode != "required" && mode != "optional" {
@@ -555,26 +599,97 @@ func splitList(s string) []string {
 	return out
 }
 
+// defaultMyURL is the account app's address in development: beside a
+// loopback issuer, on the same host, at the port make dev gives it. Anywhere
+// else it has to be set.
+func defaultMyURL(issuer string) string {
+	parsed, err := url.Parse(issuer)
+	if err != nil || !loopback(parsed.Hostname()) {
+		return ""
+	}
+	return parsed.Scheme + "://" + net.JoinHostPort(parsed.Hostname(), "5174")
+}
+
+// checkListeners holds the APIs to addresses of their own: two on one port
+// would answer one API's routes where only the other's should be.
+func (c *Config) checkListeners() error {
+	seen := map[string]string{}
+	for _, listener := range []struct{ name, addr string }{
+		{env("AUTH_ADDR"), c.AuthAddr},
+		{env("MY_ADDR"), c.MyAddr},
+		{env("ADMIN_ADDR"), c.AdminAddr},
+		{env("METRICS_ADDR"), c.MetricsAddr},
+	} {
+		if listener.addr == "" {
+			if listener.name == env("METRICS_ADDR") {
+				continue
+			}
+			return errors.New(listener.name + " must not be empty")
+		}
+		if other, taken := seen[listener.addr]; taken {
+			return fmt.Errorf("%s and %s are both %q: each API needs a listener of its own", other, listener.name, listener.addr)
+		}
+		seen[listener.addr] = listener.name
+	}
+	return nil
+}
+
 // checkPasskeyRPID settles the passkey relying party ID: the sign-in pages'
 // host unless set, and otherwise that host or a domain above it, never a
 // public suffix (a browser refuses those, and every site under one would
 // share the passkeys).
 func (c *Config) checkPasskeyRPID() error {
-	account, _ := url.Parse(c.AccountURL)
-	host := strings.ToLower(account.Hostname())
-	if c.PasskeyRPID == "" {
-		c.PasskeyRPID = host
-		return nil
-	}
+	signIn := hostOf(c.SignInURL)
+	account := hostOf(c.MyURL)
 
 	id := c.PasskeyRPID
-	if id != host && !strings.HasSuffix(host, "."+id) {
-		return fmt.Errorf("%s is %q: it must be %s's host (%s) or a domain above it", env("PASSKEY_RP_ID"), id, env("ACCOUNT_URL"), host)
+	if id == "" {
+		// One host for both is that host; two need the domain they share,
+		// so a passkey made on the account works on the sign-in pages.
+		id = sharedDomain(signIn, account)
+		if id == "" {
+			return fmt.Errorf("%s (%s) and %s (%s) share no domain a passkey can be bound to: put them under one domain, or set %s",
+				env("SIGNIN_URL"), signIn, env("MY_URL"), account, env("PASSKEY_RP_ID"))
+		}
+		c.PasskeyRPID = id
 	}
-	if id != host {
+
+	for _, site := range []struct{ name, host string }{{env("SIGNIN_URL"), signIn}, {env("MY_URL"), account}} {
+		if id != site.host && !strings.HasSuffix(site.host, "."+id) {
+			return fmt.Errorf("%s is %q: it must be %s's host (%s) or a domain above it", env("PASSKEY_RP_ID"), id, site.name, site.host)
+		}
+	}
+	if id != signIn || id != account {
 		if registrable, err := publicsuffix.EffectiveTLDPlusOne(id); err != nil || !strings.HasSuffix(id, registrable) {
 			return fmt.Errorf("%s is %q, a public suffix: name a domain of your own", env("PASSKEY_RP_ID"), id)
 		}
 	}
 	return nil
+}
+
+// hostOf is a checked URL's host, in lower case.
+func hostOf(raw string) string {
+	parsed, _ := url.Parse(raw)
+	return strings.ToLower(parsed.Hostname())
+}
+
+// sharedDomain is the longest domain both hosts are at or under that is no
+// public suffix, or "" when there is none.
+func sharedDomain(a, b string) string {
+	if a == b {
+		return a
+	}
+	left, right := strings.Split(a, "."), strings.Split(b, ".")
+	var shared []string
+	for i := 1; i <= min(len(left), len(right)); i++ {
+		if left[len(left)-i] != right[len(right)-i] {
+			break
+		}
+		shared = append([]string{left[len(left)-i]}, shared...)
+	}
+	domain := strings.Join(shared, ".")
+	if registrable, err := publicsuffix.EffectiveTLDPlusOne(domain); domain == "" || err != nil || !strings.HasSuffix(domain, registrable) {
+		return ""
+	}
+	return domain
 }

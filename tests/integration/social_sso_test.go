@@ -64,7 +64,7 @@ func TestLiveSocialSignInHonoursRequiredSSO(t *testing.T) {
 	refused := func(t *testing.T, landed *url.URL) {
 		t.Helper()
 
-		if !strings.HasPrefix(landed.String(), testAccountURL+"/error") || landed.Query().Get("reason") != "social_sso_required" {
+		if !strings.HasPrefix(landed.String(), testSignInURL+"/error") || landed.Query().Get("reason") != "social_sso_required" {
 			t.Errorf("the sign-in landed on %s, want the error page saying social_sso_required", landed)
 		}
 	}
@@ -79,7 +79,7 @@ func TestLiveSocialSignInHonoursRequiredSSO(t *testing.T) {
 	// is no longer a way in.
 	enforce(false)
 	linked := f.s.browser()
-	if landed := f.signInThere(t, linked, start); strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+	if landed := f.signInThere(t, linked, start); strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 		t.Fatalf("linking with the connection not required failed: %s", landed.Query().Get("reason"))
 	}
 	if identities := f.identities(t); identities != 1 {

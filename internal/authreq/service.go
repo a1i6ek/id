@@ -12,14 +12,14 @@ import (
 )
 
 type Service struct {
-	store      *store.Store
-	log        *slog.Logger
-	issuer     string
-	accountURL string
+	store     *store.Store
+	log       *slog.Logger
+	issuer    string
+	signInURL string
 
 	now func() time.Time
 }
 
-func New(st *store.Store, issuer, accountURL string, log *slog.Logger) *Service {
-	return &Service{store: st, log: log, issuer: issuer, accountURL: accountURL, now: time.Now}
+func New(st *store.Store, issuer, signInURL string, log *slog.Logger) *Service {
+	return &Service{store: st, log: log, issuer: issuer, signInURL: signInURL, now: time.Now}
 }

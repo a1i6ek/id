@@ -84,7 +84,7 @@ func (s *Service) sendReset(ctx context.Context, email, request, language string
 		request = ""
 	}
 
-	link := authreq.WithQuery(s.accountURL+authreq.PageReset, url.Values{"token": {token}, "request": {request}})
+	link := authreq.WithQuery(s.signInURL+authreq.PageReset, url.Values{"token": {token}, "request": {request}})
 	params := map[string]any{
 		"app":     name,
 		"email":   user.Email,

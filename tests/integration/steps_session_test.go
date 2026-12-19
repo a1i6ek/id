@@ -143,7 +143,7 @@ func TestLiveAnEmailedCodeThenConsentFinishes(t *testing.T) {
 			Handle string `json:"handle"`
 		} `json:"code"`
 	}
-	if status := b.account(http.MethodPost, "/login/email", map[string]string{"request": login, "email": adaEmail}, &held); status != http.StatusOK || held.Code == nil {
+	if status := b.account(http.MethodPost, "/login/start", map[string]string{"request": login, "identifier": adaEmail}, &held); status != http.StatusOK || held.Code == nil {
 		t.Fatalf("signing in = %d %+v, want a code to be asked for", status, held)
 	}
 
@@ -193,7 +193,7 @@ func TestLiveAStepUpThenConsentFinishes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(at.String(), testAccountURL+"/consent?") {
+	if !strings.HasPrefix(at.String(), testSignInURL+"/consent?") {
 		t.Fatalf("the step-up went to %s, want the Consent page", at)
 	}
 

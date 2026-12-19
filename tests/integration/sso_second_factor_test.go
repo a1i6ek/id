@@ -124,7 +124,7 @@ func (f *fakeSAML) resigned(t *testing.T, form url.Values, change func(response 
 // fellBack reports whether a sign-in through a connection landed on the
 // second-factor page, as one falling back to the account's own factor does.
 func fellBack(at *url.URL) bool {
-	return strings.HasPrefix(at.String(), testAccountURL+"/second-factor")
+	return strings.HasPrefix(at.String(), testSignInURL+"/second-factor")
 }
 
 // The connection's own word decides nothing in local mode: a requiring flow

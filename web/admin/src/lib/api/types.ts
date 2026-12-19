@@ -649,7 +649,7 @@ export type API = {
 	role_count: number;
 	scopes: APIScope[];
 	signing_algorithm: SigningAlgorithm;
-	system: '' | 'admin' | 'account';
+	system: '' | 'admin' | 'my';
 	token_lifetime: number;
 	updated_at: string;
 };

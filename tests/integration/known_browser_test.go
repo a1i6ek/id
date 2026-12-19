@@ -14,7 +14,7 @@ import (
 )
 
 // knownCookiePath is where the known-browser cookie is kept over plain http.
-const knownCookiePath = "/api/v1/account"
+const knownCookiePath = "/api/v1/auth"
 
 // knownTo says whether the browser's known-browser cookie is one this server
 // takes for `email`: a wrong password from it is counted on a browser's own
@@ -111,7 +111,7 @@ func TestLiveEveryWayInMarksTheBrowserKnown(t *testing.T) {
 		}, &result)
 		before := b.cookieOf(session.KnownBrowserCookie, knownCookiePath)
 
-		if landed := b.visit(result.RedirectTo); strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+		if landed := b.visit(result.RedirectTo); strings.HasPrefix(landed.String(), testSignInURL+"/error") {
 			t.Fatalf("the social sign-in failed: %s", landed.Query().Get("error_description"))
 		}
 		if after := b.cookieOf(session.KnownBrowserCookie, knownCookiePath); after == "" || after == before {

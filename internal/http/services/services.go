@@ -36,7 +36,7 @@ func New(ctx context.Context, cfg config.Config, st *store.Store, sealer *jose.S
 		return nil, err
 	}
 
-	requests := authreq.New(st, cfg.Issuer, cfg.AccountURL, log)
+	requests := authreq.New(st, cfg.Issuer, cfg.SignInURL, log)
 
 	signIn, err := signin.New(cfg, st, sealer, mailer, log, requests)
 	if err != nil {

@@ -100,6 +100,10 @@ var (
 	ErrCodeAttemptsUsed = NewProblem("code_attempts_used")
 	ErrCodeTooSoon      = NewProblem("code_too_soon")
 
+	// ErrIdentifierInvalid is a sign-in field holding neither an address nor
+	// an international number.
+	ErrIdentifierInvalid = NewProblem("identifier_invalid")
+
 	// ErrEmailCodeNotOffered is a flow without the emailed code.
 	ErrEmailCodeNotOffered = NewProblem("email_code_not_offered")
 

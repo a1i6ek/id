@@ -288,3 +288,38 @@ func TestLiveANewServiceSignsWithItsKey(t *testing.T) {
 		t.Errorf("its token is for %v, want %s", claims["aud"], ordersAPI)
 	}
 }
+
+// The server makes admin-cli and the account app's client, and makes them
+// again at its next start: an administrator may turn one off, never delete it.
+func TestLiveTheBuiltInApplicationsCannotBeDeleted(t *testing.T) {
+	t.Parallel()
+
+	f := newOAuthFixture(t)
+
+	var list struct {
+		Applications []struct {
+			ID       string `json:"id"`
+			ClientID string `json:"client_id"`
+		} `json:"applications"`
+	}
+	f.super.must(http.StatusOK, http.MethodGet, "/applications", nil, &list)
+
+	found := map[string]string{}
+	for _, app := range list.Applications {
+		found[app.ClientID] = app.ID
+	}
+
+	for _, clientID := range []string{"admin-cli", "my"} {
+		id, ok := found[clientID]
+		if !ok {
+			t.Fatalf("the server did not make %s", clientID)
+		}
+		var problem struct {
+			Code string `json:"code"`
+		}
+		f.super.must(http.StatusConflict, http.MethodDelete, "/applications/"+id, nil, &problem)
+		if problem.Code != "system_application" {
+			t.Errorf("deleting %s = %q, want system_application", clientID, problem.Code)
+		}
+	}
+}

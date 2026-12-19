@@ -15,11 +15,11 @@ import (
 )
 
 type Service struct {
-	store      *store.Store
-	keys       *signing.KeySet
-	log        *slog.Logger
-	issuer     string
-	accountURL string
+	store     *store.Store
+	keys      *signing.KeySet
+	log       *slog.Logger
+	issuer    string
+	signInURL string
 
 	backchannel *backchannelLogout
 
@@ -38,7 +38,7 @@ func New(cfg config.Config, st *store.Store, keys *signing.KeySet, log *slog.Log
 		keys:          keys,
 		log:           log,
 		issuer:        cfg.Issuer,
-		accountURL:    cfg.AccountURL,
+		signInURL:     cfg.SignInURL,
 		requirePushed: cfg.RequirePushedRequests,
 		backchannel: &backchannelLogout{
 			client: newBackchannelClient(outbound.OnLoopback(cfg.Issuer)),

@@ -182,7 +182,7 @@ func TestLiveTheFirstSSOLinkAsksForTheAccountsSecondFactor(t *testing.T) {
 	// no session and no link.
 	b := s.browser()
 	result := idp.signInOIDC(b, "acme")
-	if !strings.HasPrefix(result.landed.String(), testAccountURL+"/second-factor") {
+	if !strings.HasPrefix(result.landed.String(), testSignInURL+"/second-factor") {
 		t.Fatalf("the first link landed at %s, want the second-factor page", result.landed)
 	}
 	if status := b.account(http.MethodGet, "/me", nil, nil); status == http.StatusOK {
@@ -197,7 +197,7 @@ func TestLiveTheFirstSSOLinkAsksForTheAccountsSecondFactor(t *testing.T) {
 	}
 
 	// A stranger who stops there has linked nothing: the next try asks again.
-	if again := idp.signInOIDC(s.browser(), "acme"); !strings.HasPrefix(again.landed.String(), testAccountURL+"/second-factor") {
+	if again := idp.signInOIDC(s.browser(), "acme"); !strings.HasPrefix(again.landed.String(), testSignInURL+"/second-factor") {
 		t.Fatalf("a second try after an abandoned link landed at %s, want the second-factor page again", again.landed)
 	}
 
@@ -256,7 +256,7 @@ func TestLiveAWaitingLinkEndsWhenItsConnectionIsTurnedOff(t *testing.T) {
 	idp.signs(map[string]any{"sub": "okta|ada", "email": email, "email_verified": true})
 
 	b := s.browser()
-	if result := idp.signInOIDC(b, "acme"); !strings.HasPrefix(result.landed.String(), testAccountURL+"/second-factor") {
+	if result := idp.signInOIDC(b, "acme"); !strings.HasPrefix(result.landed.String(), testSignInURL+"/second-factor") {
 		t.Fatalf("the first link landed at %s, want the second-factor page", result.landed)
 	}
 

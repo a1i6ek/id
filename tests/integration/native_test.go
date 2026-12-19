@@ -323,7 +323,7 @@ func TestLiveNativeSignInWithAnEmailedCode(t *testing.T) {
 			Handle string `json:"handle"`
 		} `json:"code"`
 	}
-	if status := f.s.native("/email", map[string]any{"request": started.Request, "email": adaEmail}, &held); status != http.StatusOK || held.Code.Handle == "" {
+	if status := f.s.native("/login/start", map[string]any{"request": started.Request, "identifier": adaEmail}, &held); status != http.StatusOK || held.Code.Handle == "" {
 		t.Fatalf("asking for a code = %d %+v", status, held)
 	}
 

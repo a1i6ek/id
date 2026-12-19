@@ -275,7 +275,7 @@ func TestLiveDesktopAppRedirectsToAnyLoopbackPort(t *testing.T) {
 			"response_type": {"code"}, "client_id": {nativeID}, "scope": {"openid"}, "redirect_uri": {redirect},
 			"state": {"s"}, "code_challenge": {challenge}, "code_challenge_method": {"S256"},
 		}.Encode())
-		if !strings.HasPrefix(login.String(), testAccountURL+"/login?") {
+		if !strings.HasPrefix(login.String(), testSignInURL+"/login?") {
 			return login, verifier
 		}
 
@@ -313,7 +313,7 @@ func TestLiveDesktopAppRedirectsToAnyLoopbackPort(t *testing.T) {
 	for _, redirect := range []string{"http://127.0.0.1:53111/other", "http://localhost:53111/callback", "http://127.0.0.1:53111/callback?x=1", "http://localhost:3000/callback"} {
 		t.Run("refused: "+redirect, func(t *testing.T) {
 			back, _ := signIn(redirect)
-			if !strings.HasPrefix(back.String(), testAccountURL+"/error?") {
+			if !strings.HasPrefix(back.String(), testSignInURL+"/error?") {
 				t.Errorf("an unregistered %s went to %s, want the error page", redirect, back)
 			}
 		})
